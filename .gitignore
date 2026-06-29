@@ -1,0 +1,8 @@
+visual/
+UI-UX/
+reference-visual-site/
+structure/
+node_modules/
+convert-photos.mjs
+package.json
+package-lock.json

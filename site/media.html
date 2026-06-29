@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media — Yaroslav Bulavin</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/main-page.css">
+  <link rel="stylesheet" href="css/media.css">
+</head>
+<body class="media-page">
+
+<!-- ─── HEADER ─── -->
+<header class="header header--scrolled" id="siteHeader">
+  <nav class="header__nav header__nav--left">
+    <a href="wallpapers.html" class="nav-line">wallpapers</a>
+    <a href="print-shop.html" class="nav-line">print shop</a>
+  </nav>
+
+  <a href="main-page.html" class="header__brand">
+    <span class="header__brand-line">Yaroslav</span>
+    <span class="header__brand-line">Bulavin</span>
+  </a>
+
+  <nav class="header__nav header__nav--right">
+    <a href="#" class="nav-line">videostock</a>
+    <a href="media.html" class="nav-line">media</a>
+    <a href="cart.html" class="header__cart mp-cart-icon" aria-label="Cart">
+      <svg width="26" height="26" viewBox="0 0 101 101" fill="none" stroke="currentColor" stroke-width="6.3125" stroke-linecap="round" stroke-linejoin="round">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M21.0425 39.1375C20.9863 35.0128 24.2824 31.6225 28.4071 31.5625H72.5946C76.7192 31.6225 80.0153 35.0128 79.9592 39.1375V73.225C80.0739 81.4753 73.4803 88.2573 65.23 88.375H35.7717C27.5214 88.2573 20.9278 81.4753 21.0425 73.225V39.1375Z"/>
+        <path d="M65.2293 42.925V27.775C65.344 19.5247 58.7504 12.7427 50.5002 12.625C42.2499 12.7427 35.6563 19.5247 35.771 27.775V42.925"/>
+      </svg>
+      <span class="cart-badge"></span>
+    </a>
+  </nav>
+</header>
+
+<!-- ─── MAIN ─── -->
+<main class="page media-page">
+  <section class="media-section">
+
+    <h1 class="media-heading">Media about</h1>
+    <p class="media-sub">Articles and features about Yaroslav Bulavin</p>
+
+    <div class="media-articles" id="mediaArticles"></div>
+
+    <div class="media-cta">
+      <a href="wallpapers.html" class="mp-pill">go to shop</a>
+    </div>
+
+  </section>
+</main>
+
+<script src="data/media.js"></script>
+<script src="js/cart-state.js"></script>
+<script src="js/cart-badge.js"></script>
+<script src="js/smooth-scroll.js"></script>
+<script>
+(function () {
+  var data = window.MEDIA_DATA;
+  if (!data) return;
+
+  var container = document.getElementById('mediaArticles');
+  if (!container) return;
+
+  data.articles.forEach(function (article) {
+
+    /* ── Card wrapper ── */
+    var card = document.createElement('article');
+    card.className = 'media-card media-card--' + article.layout;
+
+    /* ── Image block ── */
+    var imgWrap = document.createElement('div');
+    imgWrap.className = 'media-card__img-wrap';
+    imgWrap.style.backgroundColor = article.imageFallback || '#ccc';
+    if (article.imageAspect && article.layout === 'right') {
+      imgWrap.style.aspectRatio = article.imageAspect;
+    }
+
+    if (article.image) {
+      var img = document.createElement('img');
+      img.className = 'media-card__img';
+      img.src       = article.image;
+      img.alt       = article.outlet;
+      img.loading   = 'lazy';
+      if (article.imageStyle) img.style.objectFit = article.imageStyle;
+      img.onerror   = function () { this.style.display = 'none'; };
+      imgWrap.appendChild(img);
+    }
+
+    /* ── Text column ── */
+    var text = document.createElement('div');
+    text.className = 'media-card__text';
+
+    /* outlet name */
+    var outlet = document.createElement('p');
+    outlet.className   = 'media-card__outlet';
+    outlet.textContent = article.outlet.toUpperCase();
+    text.appendChild(outlet);
+
+    /* rule */
+    var rule = document.createElement('hr');
+    rule.className = 'media-card__rule';
+    text.appendChild(rule);
+
+    /* title EN */
+    var titleEn = document.createElement('p');
+    titleEn.className   = 'media-card__title-en';
+    titleEn.textContent = article.titleEn;
+    text.appendChild(titleEn);
+
+    /* title native */
+    var titleNative = document.createElement('p');
+    titleNative.className   = 'media-card__title-native';
+    titleNative.textContent = article.titleNative;
+    text.appendChild(titleNative);
+
+    /* excerpt (optional) */
+    if (article.excerpt) {
+      var excerpt = document.createElement('p');
+      excerpt.className   = 'media-card__excerpt';
+      excerpt.textContent = article.excerpt;
+      text.appendChild(excerpt);
+    }
+
+    /* footer: date + button */
+    var footer = document.createElement('div');
+    footer.className = 'media-card__footer';
+
+    if (article.date) {
+      var date = document.createElement('span');
+      date.className   = 'media-card__date';
+      date.textContent = article.date.toUpperCase();
+      footer.appendChild(date);
+    }
+
+    var btn = document.createElement('a');
+    btn.className = 'mp-pill media-card__btn';
+    btn.href      = article.url;
+    btn.target    = '_blank';
+    btn.rel       = 'noopener noreferrer';
+    btn.textContent = 'read more';
+    footer.appendChild(btn);
+
+    text.appendChild(footer);
+
+    /* ── DOM order: left layout = image first; right = text first ── */
+    if (article.layout === 'left') {
+      card.appendChild(imgWrap);
+      card.appendChild(text);
+    } else {
+      card.appendChild(text);
+      card.appendChild(imgWrap);
+    }
+
+    container.appendChild(card);
+  });
+}());
+
+// ─── Section heading parallax ─────────────────────────────────────
+(function () {
+  var heading = document.querySelector('.media-heading');
+  var sub     = document.querySelector('.media-sub');
+  if (!heading) return;
+  var raf = null;
+  function update() {
+    raf = null;
+    var rect = heading.getBoundingClientRect();
+    if (rect.bottom < -100 || rect.top > window.innerHeight + 100) return;
+    var off = Math.max(-200, Math.min(200, window.innerHeight * 0.5 - (rect.top + rect.height * 0.5)));
+    heading.style.transform = 'translateY(' + (off * 0.12) + 'px)';
+    if (sub) sub.style.transform = 'translateY(' + (off * 0.072) + 'px)';
+  }
+  window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  update();
+}());
+
+// ─── Article card parallax ────────────────────────────────────────
+(function () {
+  var cards = document.querySelectorAll('.media-card');
+  if (!cards.length) return;
+  var raf = null;
+  function update() {
+    raf = null;
+    var vh = window.innerHeight;
+    cards.forEach(function (card) {
+      var rect = card.getBoundingClientRect();
+      if (rect.bottom < -150 || rect.top > vh + 150) {
+        var img = card.querySelector('.media-card__img');
+        var txt = card.querySelector('.media-card__text');
+        if (img) img.style.transform = '';
+        if (txt) txt.style.transform = '';
+        return;
+      }
+      var off = Math.max(-200, Math.min(200, vh * 0.5 - (rect.top + rect.height * 0.5)));
+      var img = card.querySelector('.media-card__img');
+      var txt = card.querySelector('.media-card__text');
+      if (img) img.style.transform = 'scale(1.08) translateY(' + (off * 0.12) + 'px)';
+      if (txt) txt.style.transform = 'translateY(' + (off * 0.06) + 'px)';
+    });
+  }
+  window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  update();
+}());
+
+// ─── Header hide/show on scroll ──────────────────────────────────
+(function () {
+  var header  = document.getElementById('siteHeader');
+  var section = document.querySelector('.media-section');
+  if (!header || !section) return;
+  var lastY = window.scrollY, trigger = 0;
+  function measure() {
+    var heading = section.querySelector('.media-heading');
+    trigger = heading
+      ? heading.getBoundingClientRect().bottom + window.scrollY - header.offsetHeight
+      : 150;
+  }
+  measure();
+  window.addEventListener('resize', measure);
+  window.addEventListener('load', measure);
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    if (y < trigger) {
+      header.classList.remove('header--hidden');
+      header.classList.add('header--scrolled');
+    } else if (y < lastY) {
+      header.classList.remove('header--hidden');
+      header.classList.add('header--scrolled');
+    } else {
+      header.classList.add('header--hidden');
+    }
+    lastY = y;
+  }, { passive: true });
+}());
+</script>
+
+</body>
+</html>

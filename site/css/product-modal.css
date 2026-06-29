@@ -1,0 +1,440 @@
+/* ═══════════════════════════════════════════════════════
+   PRODUCT MODAL
+   Reference: 1920px → 1px = 0.05208vw
+   Design system: Gilroy (--font-ui) headings, Playfair Display (--font-display) body
+   Same font sizes as main-page.css / wallpapers.css
+═══════════════════════════════════════════════════════ */
+
+/* ── Overlay ── */
+.pmod {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: #F2F2F2;
+  color: #303030;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(20px);
+  transition:
+    opacity  0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pmod--open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* ── Toolbar — flex sibling of scroll, NEVER scrolls ── */
+.pmod__toolbar {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 2.604vw 5.208vw;
+  background: #F2F2F2;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pmod__toolbar--hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Close button ── */
+.pmod__close {
+  width: 2.917vw;
+  height: 2.917vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0.052vw solid #303030;
+  border-radius: 50%;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 1.25vw;
+  color: #303030;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.pmod__close:hover {
+  background: #303030;
+  color: #F2F2F2;
+}
+
+/* ── Scroll container ── */
+.pmod__scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+.pmod__scroll::-webkit-scrollbar { display: none; }
+
+
+/* ═══════════════════════════════════════════════════════
+   MAIN PRODUCT SECTION — 2 columns, centered on page
+   Columns: 20.83vw video + 3.646vw gap + 31vw info = 55.476vw total
+   justify-content: center → equal ~22.26vw margins each side
+   align-items: stretch → info col same height as video col
+═══════════════════════════════════════════════════════ */
+
+.pmod__main {
+  display: grid;
+  grid-template-columns: 20.83vw 31vw;
+  column-gap: 3.646vw;
+  justify-content: center;
+  align-items: stretch;
+}
+
+/* ── Left: video — same width/ratio as catalog card ── */
+.pmod__media-col {
+  overflow: hidden;
+}
+
+.pmod__video {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── Right: product info ── */
+.pmod__info-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.pmod__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 1.0vw;
+}
+
+/* Title — Gilroy, same as wp-heading on wallpapers page */
+.pmod__title {
+  font-family: var(--font-ui);
+  font-size: 1.875vw;
+  font-weight: 400;
+  color: #303030;
+  line-height: 1.15;
+}
+
+/* Price — same weight as title */
+.pmod__price {
+  font-family: var(--font-ui);
+  font-size: 1.875vw;
+  font-weight: 400;
+  color: #898989;
+  white-space: nowrap;
+  margin-left: 1.04vw;
+  flex-shrink: 0;
+}
+
+.pmod__divider {
+  border: none;
+  border-top: 0.052vw solid rgba(48, 48, 48, 0.25);
+  margin: 0 0 1.875vw;
+}
+
+/* ── Description ── */
+/* Label — Gilroy at mp-pill standard size */
+.pmod__desc-label {
+  font-family: var(--font-ui);
+  font-size: 0.948vw;
+  font-weight: 400;
+  color: #303030;
+  margin: 0 0 0.625vw;
+}
+
+/* Body text — Playfair Display, same as mp-about__bio / mp-collab__desc (1.25vw) */
+.pmod__desc-text {
+  font-family: var(--font-display);
+  font-size: 1.25vw;
+  font-weight: 400;
+  color: #303030;
+  line-height: 1.55;
+  margin: 0 0 1.875vw;
+}
+
+/* ── Tab pills — mp-pill standard ── */
+.pmod__tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.521vw;
+  margin-bottom: 1.875vw;
+}
+
+.pmod__tab {
+  font-size: 0.948vw !important;
+  padding: 0.63vw 2.1vw !important;
+}
+
+.pmod__tab--active,
+.pmod__tab--active:hover {
+  background: #303030 !important;
+  color: #F2F2F2 !important;
+}
+
+/* ── Add to cart — mp-pill style ── */
+.pmod__add-to-cart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.63vw 2.1vw;
+  border-radius: 50vw;
+  border: 0.08vw solid #303030;
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 0.948vw;
+  font-weight: 400;
+  color: #303030;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.3s ease, color 0.3s ease;
+  margin-bottom: 1.875vw;
+}
+
+.pmod__add-to-cart:hover,
+.pmod__add-to-cart--in-cart {
+  background: #303030;
+  color: #F2F2F2;
+}
+
+.pmod__add-to-cart--in-cart:hover {
+  background: #555;
+}
+
+/* ── Backstage — compact, left-aligned, bottom of info col ── */
+.pmod__bs-label {
+  font-family: var(--font-display);
+  font-size: 1.25vw;
+  font-weight: 400;
+  color: #303030;
+  margin: auto 0 0.625vw;
+  text-align: left;
+  letter-spacing: 0.04em;
+}
+
+.pmod__backstage {
+  max-width: 14.583vw;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  background: #D8D8D8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pmod__backstage-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pmod__backstage-ph {
+  font-family: var(--font-display);
+  font-size: 1.25vw;
+  color: #999;
+  font-style: italic;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   CAROUSEL SECTIONS
+═══════════════════════════════════════════════════════ */
+
+.pmod__carousel-section {
+  padding: 6.25vw 0 0;
+  overflow: hidden;
+}
+
+/* Heading — Playfair Display at mp-nl__captions size (1.458vw) */
+.pmod__carousel-heading {
+  font-family: var(--font-display);
+  font-size: 1.458vw;
+  font-weight: 400;
+  color: #303030;
+  padding: 0 5.208vw;
+  margin: 0 0 2.5vw;
+}
+
+/* Stage clips the track */
+.pmod__carousel-stage {
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.pmod__carousel-track {
+  display: flex;
+  gap: 0 2.083vw;
+  will-change: transform;
+}
+
+/* ── Carousel card — same proportions as catalog cards ── */
+.pmod__ccard {
+  flex-shrink: 0;
+  width: 20.83vw;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+
+.pmod__ccard-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  background: #1c1c1c;
+  overflow: hidden;
+}
+
+.pmod__ccard-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0);
+  transition: background 0.35s ease;
+  pointer-events: none;
+}
+
+.pmod__ccard:hover .pmod__ccard-media::after {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.pmod__ccard-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pmod__ccard-foot {
+  padding: 0.73vw 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.26vw;
+}
+
+.pmod__ccard-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.pmod__ccard-title {
+  font-family: var(--font-ui);
+  font-size: 1.0vw;
+  font-weight: 400;
+  color: #303030;
+}
+
+.pmod__ccard-price {
+  font-family: var(--font-ui);
+  font-size: 1.0vw;
+  font-weight: 400;
+  color: #303030;
+}
+
+.pmod__ccard-coll {
+  font-family: var(--font-ui);
+  font-size: 0.748vw;
+  font-weight: 400;
+  color: #888;
+}
+
+.pmod__ccard-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.13vw 0.6vw;
+  border-radius: 8.19vw;
+  border: 0.059vw solid #888;
+  font-family: var(--font-ui);
+  font-size: 0.703vw;
+  font-weight: 400;
+  color: #888;
+  white-space: nowrap;
+}
+
+/* ── Dots row — reuses mp-dot from main-page.css ── */
+.pmod__carousel-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.294vw;
+  padding: 2.083vw 5.208vw 4.167vw;
+  justify-content: center;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   VIDEO FULLSCREEN OVERLAY
+═══════════════════════════════════════════════════════ */
+
+.pmod__vid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.92);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  cursor: pointer;
+}
+
+.pmod__vid-overlay--open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pmod__vid-overlay-video {
+  height: 90vh;
+  width: auto;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  display: block;
+  cursor: default;
+  pointer-events: none;
+}
+
+.pmod__vid-overlay-close {
+  position: fixed;
+  top: 2.604vw;
+  right: 5.208vw;
+  width: 2.917vw;
+  height: 2.917vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0.052vw solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 1.25vw;
+  color: #fff;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.pmod__vid-overlay-close:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: #fff;
+}

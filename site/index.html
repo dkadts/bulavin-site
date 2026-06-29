@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yaroslav Bulavin — Fine Art Photography</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body class="home">
+
+<!-- ─── Custom cursor (follows mouse over hero) ─── -->
+<div class="hero-cursor" id="heroCursor">{Next}</div>
+
+<!-- ─── HEADER: [left-nav] [brand] [right-nav] [cart] ─── -->
+<header class="header" id="siteHeader">
+
+  <!-- col 1: left nav -->
+  <nav class="header__nav header__nav--left">
+    <a href="#" class="nav-line">wallpapers</a>
+    <a href="#" class="nav-line">print market</a>
+  </nav>
+
+  <!-- col 2: brand -->
+  <a href="index.html" class="header__brand">
+    <span class="header__brand-line">Yaroslav</span>
+    <span class="header__brand-line">Bulavin</span>
+  </a>
+
+  <!-- col 3: right nav -->
+  <nav class="header__nav header__nav--right">
+    <a href="catalog.html" class="nav-line">portfolio</a>
+    <a href="#" class="nav-line">media</a>
+  </nav>
+
+  <!-- col 4: cart -->
+  <div class="header__cart-wrap">
+    <span class="header__cart">
+      {shopping cart}
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3">
+        <path d="M1 1.5h2.2l2.4 8.5h8L15 4H5"/>
+        <circle cx="7.5" cy="15.5" r="1.2"/>
+        <circle cx="12" cy="15.5" r="1.2"/>
+      </svg>
+    </span>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- ─── BLOCK 1: HERO SLIDER (100vh, peek strip below) ─── -->
+  <section class="hero" id="hero">
+    <div class="hero__slide active" data-index="0">
+      <img
+        src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/884A0238-4.jpg"
+        alt="Yaroslav Bulavin — figure reaching toward the aurora">
+    </div>
+    <div class="hero__slide" data-index="1">
+      <img
+        src="../visual/NORTH-20260608T141130Z-3-001/NORTH/1.jpg"
+        alt="Northern Lights — aurora landscape">
+    </div>
+    <div class="hero__slide" data-index="2">
+      <img
+        src="../visual/NORTH-20260608T141130Z-3-001/NORTH/3.jpg"
+        alt="Northern Lights — aurora landscape">
+    </div>
+    <div class="hero__slide" data-index="3">
+      <img
+        src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/4_.jpg"
+        alt="Northern Lights — green aurora">
+    </div>
+
+    <!-- "Collections" label at bottom of hero -->
+    <div class="hero__collections">Collections</div>
+  </section>
+
+  <!-- Peek strip below hero -->
+  <div class="hero__indicators" id="heroIndicators"></div>
+
+  <!-- ─── BLOCK 2 — Collection pills ─── -->
+  <section class="block-2">
+    <div class="pill-wrap pill-wrap--1"><a href="#" class="collection-pill"><span class="collection-pill__label">north</span></a></div>
+    <div class="pill-wrap pill-wrap--2"><a href="#" class="collection-pill"><span class="collection-pill__label">portraits</span></a></div>
+    <div class="pill-wrap pill-wrap--3"><a href="#" class="collection-pill"><span class="collection-pill__label">black and white</span></a></div>
+    <div class="pill-wrap pill-wrap--4"><a href="#" class="collection-pill"><span class="collection-pill__label">nature</span></a></div>
+    <div class="pill-wrap pill-wrap--5"><a href="#" class="collection-pill"><span class="collection-pill__label">russian girls</span></a></div>
+    <div class="pill-wrap pill-wrap--6"><a href="#" class="collection-pill"><span class="collection-pill__label">portraits</span></a></div>
+    <div class="pill-wrap pill-wrap--7"><a href="#" class="collection-pill"><span class="collection-pill__label">nature</span></a></div>
+    <div class="pill-wrap pill-wrap--8"><a href="#" class="collection-pill"><span class="collection-pill__label">russian girls</span></a></div>
+  </section>
+
+  <!-- ─── BLOCK 3 — Northern Lights collection ─── -->
+  <section class="block-3">
+    <div class="block-3__heading">
+      <h2 class="section-title">
+        <span class="section-title__line">Northern Lights:</span>
+        <span class="section-title__line">capturing hope</span>
+        <span class="section-title__line">on rock edges.</span>
+      </h2>
+    </div>
+
+    <div class="marquee marquee--row1">
+      <div class="marquee__track">
+        <a href="#" class="marquee__card"><img src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/_84A6739.jpg" alt="Northern Lights"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/_84A9681-2-2.jpg" alt="Northern Lights"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/_84A9738-3.jpg" alt="Northern Lights"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/_84A2926.jpg" alt="Northern Lights"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/_84A6739.jpg" alt="Northern Lights"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/_84A9681-2-2.jpg" alt="Northern Lights"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/_84A9738-3.jpg" alt="Northern Lights"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/_84A2926.jpg" alt="Northern Lights"></a>
+      </div>
+    </div>
+
+    <div class="marquee marquee--row2">
+      <div class="marquee__track">
+        <a href="#" class="marquee__card"><img src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/u9Bj8AH1Bcw.jpg" alt="Northern Lights"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/PFwMI6rKVbU.jpg" alt="Northern Lights"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/2х3.jpg" alt="Northern Lights"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/_84A9774-2.jpg" alt="Northern Lights"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/u9Bj8AH1Bcw.jpg" alt="Northern Lights"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/PFwMI6rKVbU.jpg" alt="Northern Lights"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/2х3.jpg" alt="Northern Lights"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTHERN LIGHTS-20260608T124040Z-3-001/NORTHERN LIGHTS/_84A9774-2.jpg" alt="Northern Lights"></a>
+      </div>
+    </div>
+
+    <div class="block-3__cta">
+      <a href="#" class="collection-pill collection-pill--static"><span class="collection-pill__label">see full collection</span></a>
+    </div>
+
+    <div class="block-3__captions">
+      <span class="block-3__caption">{solitude}</span>
+      <span class="block-3__caption">{truth}</span>
+      <span class="block-3__caption">{hypnotic}</span>
+      <span class="block-3__caption">{raw}</span>
+    </div>
+  </section>
+
+  <!-- ─── BLOCK 4 — Russian North collection ─── -->
+  <section class="block-3">
+    <div class="block-3__heading">
+      <h2 class="section-title">
+        <span class="section-title__line">Russian North</span>
+        <span class="section-title__line">Deep personal</span>
+        <span class="section-title__line">journey through ruins.</span>
+      </h2>
+    </div>
+
+    <div class="marquee marquee--row1">
+      <div class="marquee__track">
+        <a href="#" class="marquee__card"><img src="../visual/NORTH-20260608T141130Z-3-001/NORTH/3.jpg" alt="Russian North"></a>
+        <a href="#" class="marquee__card marquee__card--h"><img src="../visual/NORTH-20260608T141130Z-3-001/NORTH/1.jpg" alt="Russian North"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTH-20260608T141130Z-3-001/NORTH/2.jpg" alt="Russian North"></a>
+        <a href="#" class="marquee__card marquee__card--h"><img src="../visual/NORTH-20260608T141130Z-3-001/NORTH/5.jpg" alt="Russian North"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTH-20260608T141130Z-3-001/NORTH/3.jpg" alt="Russian North"></a>
+        <a href="#" class="marquee__card marquee__card--h"><img src="../visual/NORTH-20260608T141130Z-3-001/NORTH/1.jpg" alt="Russian North"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTH-20260608T141130Z-3-001/NORTH/2.jpg" alt="Russian North"></a>
+        <a href="#" class="marquee__card marquee__card--h"><img src="../visual/NORTH-20260608T141130Z-3-001/NORTH/5.jpg" alt="Russian North"></a>
+      </div>
+    </div>
+
+    <div class="marquee marquee--row2">
+      <div class="marquee__track">
+        <a href="#" class="marquee__card marquee__card--h"><img src="../visual/NORTH-20260608T141130Z-3-001/NORTH/4.jpg" alt="Russian North"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTH-20260608T141130Z-3-001/NORTH/1.jpg" alt="Russian North"></a>
+        <a href="#" class="marquee__card marquee__card--h"><img src="../visual/NORTH-20260608T141130Z-3-001/NORTH/2.jpg" alt="Russian North"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTH-20260608T141130Z-3-001/NORTH/5.jpg" alt="Russian North"></a>
+        <a href="#" class="marquee__card marquee__card--h"><img src="../visual/NORTH-20260608T141130Z-3-001/NORTH/4.jpg" alt="Russian North"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTH-20260608T141130Z-3-001/NORTH/1.jpg" alt="Russian North"></a>
+        <a href="#" class="marquee__card marquee__card--h"><img src="../visual/NORTH-20260608T141130Z-3-001/NORTH/2.jpg" alt="Russian North"></a>
+        <a href="#" class="marquee__card"><img src="../visual/NORTH-20260608T141130Z-3-001/NORTH/5.jpg" alt="Russian North"></a>
+      </div>
+    </div>
+
+    <div class="block-3__cta">
+      <a href="#" class="collection-pill collection-pill--static"><span class="collection-pill__label">see full collection</span></a>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/main.js"></script>
+</body>
+</html>

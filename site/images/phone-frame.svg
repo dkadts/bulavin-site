@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 449 998" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <!-- Cuts the screen area transparent so the video shows through -->
+    <mask id="m">
+      <rect width="449" height="998" fill="white"/>
+      <rect x="10" y="17" width="430" height="957" rx="90" ry="90" fill="black"/>
+    </mask>
+  </defs>
+
+  <!-- Phone frame with transparent screen hole -->
+  <g mask="url(#m)">
+    <!-- Outer rim: #3A4245 — same proportions as Group 143.svg -->
+    <rect width="449" height="998" rx="101" ry="101" fill="#3A4245"/>
+    <!-- Inner dark body: #121515 — 2.32px inset on all sides -->
+    <rect x="2.32" y="2.32" width="444.52" height="993.36" rx="99" ry="99" fill="#121515"/>
+  </g>
+
+  <!-- Camera pill (sits inside the screen area, rendered on top of mask group) -->
+  <ellipse cx="224.5" cy="26" rx="12" ry="6" fill="#060a0b"/>
+</svg>

@@ -1,0 +1,378 @@
+/* ═══════════════════════════════════════════════════════
+   PRINT SHOP — Fine Art Prints catalog
+   Reference: 1920px → 1px = 0.05208vw
+   Photo grid with alternating h-v / v-h / h-h / 3-col layouts
+═══════════════════════════════════════════════════════ */
+
+/* ── Page shell ── */
+.ps-page {
+  background: #F2F2F2;
+  color: #303030;
+}
+
+/* Filter pill active state — mirrors wallpapers.css wp-pill--active */
+.mp-pill.wp-pill--active,
+.mp-pill.wp-pill--active:hover {
+  background: #303030;
+  color: #F2F2F2;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   PAGE HEADING
+═══════════════════════════════════════════════════════ */
+
+.ps-header {
+  padding: 10.5vw 5.208vw 2.5vw;
+}
+
+.ps-heading {
+  font-family: var(--font-ui);
+  font-size: 1.875vw;
+  font-weight: 400;
+  color: #303030;
+  text-align: left;
+  line-height: 1.15;
+  margin-bottom: 0.83vw;
+}
+
+.ps-subtitle {
+  font-family: var(--font-display);
+  font-size: 1.02vw;
+  font-weight: 400;
+  color: #303030;
+  text-align: left;
+  margin: 0;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   FILTER PILLS — reuses wp-pill / mp-pill from main-page.css
+═══════════════════════════════════════════════════════ */
+
+.ps-filters {
+  padding: 0 5.208vw 3.5vw;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.833vw 1.25vw;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   COLLECTION SECTIONS
+═══════════════════════════════════════════════════════ */
+
+.ps-sections {
+  padding: 0 5.208vw 8.333vw;
+}
+
+.ps-collection {
+  margin-bottom: 7.292vw;
+}
+
+.ps-collection--hidden {
+  display: none;
+}
+
+/* ── Collection heading area ── */
+.ps-collection__header {
+  margin-bottom: 2.083vw;
+}
+
+.ps-collection__heading {
+  font-family: var(--font-ui);
+  font-size: 1.875vw;
+  font-weight: 400;
+  color: #303030;
+  line-height: 1.1;
+  margin-bottom: 0.417vw;
+}
+
+.ps-collection__tagline {
+  font-family: var(--font-display);
+  font-size: 1.02vw;
+  font-weight: 400;
+  color: #303030;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   PHOTO ROWS
+═══════════════════════════════════════════════════════ */
+
+.ps-row {
+  display: grid;
+  gap: 2.344vw;
+  margin-bottom: 2.344vw;
+}
+
+/* 2-col: wide(H) left + narrow(V) right — ratio 2:1 */
+.ps-row--h-v {
+  grid-template-columns: 2fr 1fr;
+}
+
+/* 2-col: narrow(V) left + wide(H) right — ratio 1:2 */
+.ps-row--v-h {
+  grid-template-columns: 1fr 2fr;
+}
+
+/* 2-col equal — two horizontal or two vertical */
+.ps-row--h-h,
+.ps-row--v-v {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* 3-col equal — three vertical / portrait photos */
+.ps-row--v-v-v {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Full-width — single panoramic/dramatic image */
+.ps-row--full {
+  grid-template-columns: 1fr;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   PHOTO CELL
+═══════════════════════════════════════════════════════ */
+
+.ps-photo {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Image container — height varies by row type ── */
+.ps-photo__img-wrap {
+  position: relative;
+  width: 100%;
+  background: #1c1c1c;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* landscape rows: ~3:2 cells */
+.ps-row--h-h .ps-photo__img-wrap {
+  height: 30vw;
+}
+
+/* mixed portrait/landscape rows: taller to respect portrait proportions */
+.ps-row--h-v .ps-photo__img-wrap,
+.ps-row--v-h .ps-photo__img-wrap {
+  height: 42vw;
+}
+
+/* two-column portrait rows: ~2:3 cells */
+.ps-row--v-v .ps-photo__img-wrap {
+  height: 62vw;
+}
+
+/* three-column portrait rows: ~2:3 cells (28.3vw × 44vw) */
+.ps-row--v-v-v .ps-photo__img-wrap {
+  height: 44vw;
+}
+
+/* full-width panoramic */
+.ps-row--full .ps-photo__img-wrap {
+  height: 26vw;
+}
+
+.ps-photo__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.7s var(--ease);
+}
+
+.ps-photo:hover .ps-photo__img {
+  transform: scale(1.04);
+}
+
+/* ── Caption overlay — bottom-left of image, like wp-card + mp-ccard__label ── */
+.ps-photo__meta {
+  position: absolute;
+  bottom: 0.83vw;
+  left: 0.83vw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.26vw;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ps-photo__title {
+  font-family: var(--font-ui);
+  font-size: 1.0vw;
+  font-weight: 400;
+  color: rgba(242, 242, 242, 0.9);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.ps-photo__coll {
+  font-family: var(--font-ui);
+  font-size: 0.748vw;
+  font-weight: 400;
+  color: rgba(242, 242, 242, 0.65);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* Hover shimmer — z-index 1 keeps it above the image but below the caption (z-index 2) */
+.ps-photo__img-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(0, 0, 0, 0);
+  transition: background 0.35s ease;
+  pointer-events: none;
+}
+
+.ps-photo:hover .ps-photo__img-wrap::after {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   BOTTOM CTA — More offers: Dynamic Wallpaper Collections
+═══════════════════════════════════════════════════════ */
+
+.ps-more {
+  padding: 2.604vw 0 8.333vw;
+  border-top: 0.052vw solid #DEDEDE;
+}
+
+.ps-more__heading {
+  font-family: var(--font-display);
+  font-size: 1.458vw;
+  font-weight: 400;
+  font-style: italic;
+  color: #303030;
+  padding: 0 5.208vw;
+  margin: 0 0 2.5vw;
+}
+
+/* Dots row — uses mp-dot from main-page.css */
+.ps-more__dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.294vw;
+  padding: 2.083vw 5.208vw 4.167vw;
+}
+
+/* CTA button row */
+.ps-more__cta {
+  display: flex;
+  justify-content: center;
+}
+
+/* ── Back to photo collections CTA — centered, main-page rhythm ── */
+.ps-back-cta {
+  padding: 2.604vw 0 1.563vw;
+  display: flex;
+  justify-content: center;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   PHOTO POPUP MODAL — frame/interior mockup left column
+   Overrides .pmod__main column widths; reuses all other
+   pmod__ styles from product-modal.css
+═══════════════════════════════════════════════════════ */
+
+.psmod__main {
+  grid-template-columns: 25vw 31vw;
+}
+
+/* Left column wrapper */
+.psmod__frame-col {
+  overflow: hidden;
+}
+
+/* White room wall background — fills the stretched grid cell */
+.psmod__room {
+  background: url('../../UI-UX/white-wall-with-gray-floor-product-background 1.png') center top / cover;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3vw 3.5vw 10vw;
+  box-sizing: border-box;
+}
+
+/* Frame: thin dark border + cream mat + natural wall shadow */
+.psmod__frame-wrap {
+  border: 0.313vw solid #2D2D2D;
+  box-shadow:
+    0 0.3vw 1.5vw rgba(0, 0, 0, 0.2),
+    0 0.1vw 0.3vw rgba(0, 0, 0, 0.12);
+  padding: 0.833vw;
+  background: #EFECE7;
+}
+
+/* Photo inside frame — natural size capped to fit column */
+.psmod__photo {
+  display: block;
+  max-width: 16vw;
+  max-height: 26vw;
+  width: auto;
+  height: auto;
+}
+
+/* Photo cards inside print-shop modal carousels */
+.pmod__ccard-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Pre-order note — same size and color as pmod__desc-text */
+.psmod__order-note {
+  font-family: var(--font-display);
+  font-size: 1.25vw;
+  font-weight: 400;
+  color: #303030;
+  line-height: 1.55;
+  margin: 0 0 1.875vw;
+}
+
+/* WhatsApp / Telegram buttons — mp-pill base style (outlined, transparent bg) */
+.psmod__social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625vw;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.63vw 2.1vw;
+  border-radius: 8.19vw;
+  background: transparent;
+  color: #303030;
+  border: 0.08vw solid #303030;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 0.948vw;
+  font-weight: 400;
+  text-decoration: none;
+  margin-bottom: 0.521vw;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.psmod__social-btn:hover {
+  background: #303030;
+  color: #F2F2F2;
+}
+
+.psmod__social-btn svg {
+  flex-shrink: 0;
+  width: 1.25vw;
+  height: 1.25vw;
+}

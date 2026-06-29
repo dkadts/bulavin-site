@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart — Yaroslav Bulavin</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/main-page.css">
+  <link rel="stylesheet" href="css/cart.css">
+</head>
+<body class="cart-page">
+
+<!-- ─── HEADER ─── -->
+<header class="header header--scrolled" id="siteHeader">
+  <nav class="header__nav header__nav--left">
+    <a href="wallpapers.html" class="nav-line">wallpapers</a>
+    <a href="print-shop.html" class="nav-line">print shop</a>
+  </nav>
+
+  <a href="main-page.html" class="header__brand">
+    <span class="header__brand-line">Yaroslav</span>
+    <span class="header__brand-line">Bulavin</span>
+  </a>
+
+  <nav class="header__nav header__nav--right">
+    <a href="#" class="nav-line">videostock</a>
+    <a href="media.html" class="nav-line">media</a>
+    <a href="cart.html" class="header__cart mp-cart-icon" aria-label="Cart">
+      <svg width="26" height="26" viewBox="0 0 101 101" fill="none" stroke="currentColor" stroke-width="6.3125" stroke-linecap="round" stroke-linejoin="round">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M21.0425 39.1375C20.9863 35.0128 24.2824 31.6225 28.4071 31.5625H72.5946C76.7192 31.6225 80.0153 35.0128 79.9592 39.1375V73.225C80.0739 81.4753 73.4803 88.2573 65.23 88.375H35.7717C27.5214 88.2573 20.9278 81.4753 21.0425 73.225V39.1375Z"/>
+        <path d="M65.2293 42.925V27.775C65.344 19.5247 58.7504 12.7427 50.5002 12.625C42.2499 12.7427 35.6563 19.5247 35.771 27.775V42.925"/>
+      </svg>
+      <span class="cart-badge"></span>
+    </a>
+  </nav>
+</header>
+
+<!-- ─── MAIN ─── -->
+<main class="page cart-page">
+
+  <!-- ── Cart Table ── -->
+  <section class="cart-section">
+
+    <!-- Column headers -->
+    <div class="cart-table__head">
+      <div class="ct-col-label">Product</div>
+      <div class="ct-col-label ct-col-label--center">Quantity</div>
+      <div class="ct-col-label ct-col-label--center">Total Price</div>
+      <div class="ct-col-label ct-col-label--center">
+        <button class="ct-clear-all" id="ctClearAll">Clear all</button>
+      </div>
+    </div>
+
+    <!-- Item rows — injected by JS -->
+    <div id="cartBody">
+      <div class="cart-empty" id="cartEmpty">Your cart is empty.
+        <a href="wallpapers.html" style="color:#303030; text-decoration:underline; margin-left:0.4em;">Browse wallpapers →</a>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="cart-summary" id="cartSummary">
+      <div class="cart-summary__row">
+        <span class="cart-summary__label">Subtotal :</span>
+        <span class="cart-summary__val" id="csSubtotal">€0</span>
+      </div>
+      <div class="cart-summary__row">
+        <span class="cart-summary__label">Shipping :</span>
+        <span class="cart-summary__val">Free</span>
+      </div>
+    </div>
+
+    <div class="cart-total-row">
+      <span class="cart-total-label">Total :</span>
+      <span class="cart-total-val" id="ctTotalVal">€0</span>
+    </div>
+
+  </section>
+
+  <!-- ── Payment Form Card ── -->
+  <section class="cart-payment-section">
+    <form class="cart-payment-card" id="payForm" novalidate>
+
+      <!-- Payment Method -->
+      <div class="cf cf--method">
+        <label class="cf__label">Payment<br>Method</label>
+        <div class="cart-card-icons">
+          <span class="cart-card-icon cart-card--mc" title="Mastercard"></span>
+          <span class="cart-card-icon cart-card--visa" title="Visa">VISA</span>
+          <span class="cart-card-icon cart-card--amex" title="American Express">AMEX</span>
+          <span class="cart-card-icon cart-card--disc" title="Discover"></span>
+        </div>
+      </div>
+
+      <!-- ── Credit Card Details ── -->
+      <div class="cf-section">
+        <h2 class="cf-section__heading">Credit Card Details</h2>
+        <div class="cf-fields">
+
+          <div class="cf">
+            <label class="cf__label" for="ccName">Name on card</label>
+            <input class="cf__input" id="ccName" type="text" placeholder="Meet Patel" autocomplete="cc-name">
+          </div>
+
+          <div class="cf">
+            <label class="cf__label" for="ccNumber">Card number</label>
+            <input class="cf__input" id="ccNumber" type="text" placeholder="0000 0000 0000 0000" maxlength="19" autocomplete="cc-number">
+          </div>
+
+          <div class="cf">
+            <label class="cf__label">Card expiration</label>
+            <div class="cf__split-row">
+              <select class="cf__select" id="ccMonth" autocomplete="cc-exp-month">
+                <option value="">Month</option>
+                <option>01</option><option>02</option><option>03</option>
+                <option>04</option><option>05</option><option>06</option>
+                <option>07</option><option>08</option><option>09</option>
+                <option>10</option><option>11</option><option>12</option>
+              </select>
+              <div class="cf__vdivider"></div>
+              <select class="cf__select" id="ccYear" autocomplete="cc-exp-year">
+                <option value="">Year</option>
+                <option>2025</option><option>2026</option><option>2027</option>
+                <option>2028</option><option>2029</option><option>2030</option>
+                <option>2031</option><option>2032</option><option>2033</option>
+                <option>2034</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="cf">
+            <label class="cf__label" for="ccCvc">Card Security Code</label>
+            <input class="cf__input" id="ccCvc" type="text" placeholder="Code" maxlength="4" autocomplete="cc-csc">
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── Billing Address ── -->
+      <div class="cf-section">
+        <h2 class="cf-section__heading">Billing address</h2>
+        <div class="cf-fields">
+
+          <div class="cf">
+            <label class="cf__label" for="baCountry">Country</label>
+            <select class="cf__select" id="baCountry" autocomplete="country-name">
+              <option value="">Country</option>
+              <option>Ukraine</option>
+              <option>Germany</option>
+              <option>France</option>
+              <option>Spain</option>
+              <option>Italy</option>
+              <option>Poland</option>
+              <option>United Kingdom</option>
+              <option>United States</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="cf">
+            <label class="cf__label" for="baAddress">Address</label>
+            <input class="cf__input" id="baAddress" type="text" placeholder="Address" autocomplete="street-address">
+          </div>
+
+          <div class="cf">
+            <label class="cf__label" for="baCity">City</label>
+            <input class="cf__input" id="baCity" type="text" placeholder="City" autocomplete="address-level2">
+          </div>
+
+          <div class="cf">
+            <label class="cf__label" for="baState">State</label>
+            <input class="cf__input" id="baState" type="text" placeholder="State" autocomplete="address-level1">
+          </div>
+
+          <div class="cf">
+            <label class="cf__label" for="baZip">ZIP CODE</label>
+            <input class="cf__input" id="baZip" type="text" placeholder="ZIP CODE" autocomplete="postal-code">
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── Contact Information ── -->
+      <div class="cf-section">
+        <h2 class="cf-section__heading">Contact information</h2>
+        <div class="cf-fields">
+
+          <div class="cf">
+            <label class="cf__label" for="ciEmail">Email</label>
+            <input class="cf__input" id="ciEmail" type="email" placeholder="Email" autocomplete="email">
+          </div>
+
+          <div class="cf">
+            <label class="cf__label" for="ciPhone">Phone</label>
+            <input class="cf__input" id="ciPhone" type="tel" placeholder="Phone" autocomplete="tel">
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── Pay button ── -->
+      <button class="cart-pay-btn" id="payBtn" type="submit">Pay</button>
+
+    </form>
+  </section>
+
+</main>
+
+<script src="js/cart-state.js"></script>
+<script src="js/cart-badge.js"></script>
+<script src="js/smooth-scroll.js"></script>
+<script>
+(function () {
+  var cart = window.CART;
+  if (!cart) return;
+
+  /* ── Path encoder (same as product-modal.js) ── */
+  function encodePath(raw) {
+    return raw.split('/').map(function (seg) {
+      return (seg === '..' || seg === '.') ? seg : encodeURIComponent(seg);
+    }).join('/');
+  }
+
+  /* ── Price formatter ── */
+  function fmt(n) {
+    var s = n.toFixed(2);
+    return '€ ' + (s.endsWith('.00') ? String(Math.round(n)) : s);
+  }
+
+  /* ── DOM refs ── */
+  var cartBody   = document.getElementById('cartBody');
+  var cartEmpty  = document.getElementById('cartEmpty');
+  var csSubtotal = document.getElementById('csSubtotal');
+  var ctTotalVal = document.getElementById('ctTotalVal');
+  var payBtn     = document.getElementById('payBtn');
+
+  /* ── Update totals ── */
+  function updateTotals() {
+    var sub = cart.subtotal();
+    if (csSubtotal) csSubtotal.textContent = fmt(sub);
+    if (ctTotalVal)  ctTotalVal.textContent  = fmt(sub);
+  }
+
+  /* ── Render the full cart table body ── */
+  function renderCart() {
+    /* clear dynamic rows */
+    var existing = cartBody.querySelectorAll('.cart-row');
+    for (var i = 0; i < existing.length; i++) existing[i].remove();
+
+    var ids = Object.keys(cart.items);
+
+    if (ids.length === 0) {
+      if (cartEmpty) cartEmpty.style.display = '';
+      updateTotals();
+      return;
+    }
+
+    if (cartEmpty) cartEmpty.style.display = 'none';
+
+    ids.forEach(function (id) {
+      var entry = cart.items[id];
+      var item  = entry.item;
+
+      /* ─ Row ─ */
+      var row = document.createElement('div');
+      row.className = 'cart-row';
+      row.setAttribute('data-id', id);
+
+      /* ─ Product column: thumb + info ─ */
+      var vid = document.createElement('video');
+      vid.className    = 'cart-thumb';
+      vid.muted        = true;
+      vid.preload      = 'auto';
+      vid.setAttribute('playsinline', '');
+      vid.src = encodePath(item.video);
+      vid.addEventListener('canplay', function () {
+        vid.currentTime = 0;
+        vid.pause();
+      });
+
+      var info = document.createElement('div');
+      info.className   = 'cart-item-info';
+      var titleSpan    = document.createElement('span');
+      titleSpan.className = 'cart-item-title';
+      titleSpan.textContent = item.title;
+      var catSpan      = document.createElement('span');
+      catSpan.className = 'cart-item-cat';
+      var rawCat = item.category || 'dynamic wallpaper';
+      catSpan.textContent = rawCat.charAt(0).toUpperCase() + rawCat.slice(1);
+      info.appendChild(titleSpan);
+      info.appendChild(catSpan);
+
+      var productCol = document.createElement('div');
+      productCol.className = 'ct-col--product';
+      productCol.appendChild(vid);
+      productCol.appendChild(info);
+
+      /* ─ Quantity column ─ */
+      var btnMinus = document.createElement('button');
+      btnMinus.className   = 'cart-stepper__btn';
+      btnMinus.textContent = '−';
+      btnMinus.type        = 'button';
+
+      var qtyEl = document.createElement('span');
+      qtyEl.className   = 'cart-stepper__val';
+      qtyEl.textContent = entry.qty;
+
+      var btnPlus = document.createElement('button');
+      btnPlus.className   = 'cart-stepper__btn';
+      btnPlus.textContent = '+';
+      btnPlus.type        = 'button';
+
+      var stepper = document.createElement('div');
+      stepper.className = 'cart-stepper';
+      stepper.appendChild(btnMinus);
+      stepper.appendChild(qtyEl);
+      stepper.appendChild(btnPlus);
+
+      var qtyCol = document.createElement('div');
+      qtyCol.className = 'ct-col--qty';
+      qtyCol.appendChild(stepper);
+
+      /* ─ Price column ─ */
+      var priceEl = document.createElement('span');
+      priceEl.className   = 'cart-item-price';
+      priceEl.textContent = fmt(cart.priceOf(id) * entry.qty);
+
+      var priceCol = document.createElement('div');
+      priceCol.className = 'ct-col--price';
+      priceCol.appendChild(priceEl);
+
+      /* ─ Remove column ─ */
+      var removeBtn = document.createElement('button');
+      removeBtn.className   = 'cart-remove-btn';
+      removeBtn.textContent = '×';
+      removeBtn.type        = 'button';
+
+      var delCol = document.createElement('div');
+      delCol.className = 'ct-col--del';
+      delCol.appendChild(removeBtn);
+
+      row.appendChild(productCol);
+      row.appendChild(qtyCol);
+      row.appendChild(priceCol);
+      row.appendChild(delCol);
+      cartBody.appendChild(row);
+
+      /* ─ Stepper / remove event handlers ─ */
+      (function (itemId, priceEl, qtyEl) {
+        btnMinus.addEventListener('click', function () {
+          var e = cart.items[itemId];
+          if (!e) return;
+          if (e.qty <= 1) {
+            cart.remove(itemId);
+            renderCart();
+            window.updateCartBadge && window.updateCartBadge();
+          } else {
+            cart.setQty(itemId, e.qty - 1);
+            qtyEl.textContent  = cart.items[itemId].qty;
+            priceEl.textContent = fmt(cart.priceOf(itemId) * cart.items[itemId].qty);
+            updateTotals();
+          }
+        });
+
+        btnPlus.addEventListener('click', function () {
+          var e = cart.items[itemId];
+          if (!e) return;
+          cart.setQty(itemId, e.qty + 1);
+          qtyEl.textContent  = cart.items[itemId].qty;
+          priceEl.textContent = fmt(cart.priceOf(itemId) * cart.items[itemId].qty);
+          updateTotals();
+        });
+
+        removeBtn.addEventListener('click', function () {
+          cart.remove(itemId);
+          renderCart();
+          window.updateCartBadge && window.updateCartBadge();
+        });
+      }(id, priceEl, qtyEl));
+    });
+
+    updateTotals();
+  }
+
+  /* ── Clear all ── */
+  var clearAllBtn = document.getElementById('ctClearAll');
+  if (clearAllBtn) {
+    clearAllBtn.addEventListener('click', function () {
+      cart.clear();
+      renderCart();
+      window.updateCartBadge && window.updateCartBadge();
+    });
+  }
+
+  /* ── Pay form submit ── */
+  var payForm = document.getElementById('payForm');
+  if (payForm) {
+    payForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (payBtn) {
+        payBtn.textContent = 'processing...';
+        payBtn.disabled    = true;
+        setTimeout(function () {
+          payBtn.textContent = '✓ payment sent';
+          cart.clear();
+        }, 1800);
+      }
+    });
+  }
+
+  /* ── Initial render ── */
+  renderCart();
+}());
+</script>
+
+</body>
+</html>

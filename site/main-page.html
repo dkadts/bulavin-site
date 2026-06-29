@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yaroslav Bulavin — Fine Art Photography</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/main-page.css">
+</head>
+<body class="home">
+
+<!-- ─── Custom cursor ─── -->
+<div class="hero-cursor" id="heroCursor">{Next}</div>
+
+<!-- ─── HEADER ─── -->
+<header class="header" id="siteHeader">
+  <nav class="header__nav header__nav--left">
+    <a href="wallpapers.html" class="nav-line">wallpapers</a>
+    <a href="print-shop.html" class="nav-line">print shop</a>
+  </nav>
+  <a href="main-page.html" class="header__brand">
+    <span class="header__brand-line">Yaroslav</span>
+    <span class="header__brand-line">Bulavin</span>
+  </a>
+  <nav class="header__nav header__nav--right">
+    <a href="#" class="nav-line">videostock</a>
+    <a href="media.html" class="nav-line">media</a>
+    <a href="cart.html" class="header__cart mp-cart-icon" aria-label="Cart">
+      <svg width="26" height="26" viewBox="0 0 101 101" fill="none" stroke="currentColor" stroke-width="6.3125" stroke-linecap="round" stroke-linejoin="round">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M21.0425 39.1375C20.9863 35.0128 24.2824 31.6225 28.4071 31.5625H72.5946C76.7192 31.6225 80.0153 35.0128 79.9592 39.1375V73.225C80.0739 81.4753 73.4803 88.2573 65.23 88.375H35.7717C27.5214 88.2573 20.9278 81.4753 21.0425 73.225V39.1375Z"/>
+        <path d="M65.2293 42.925V27.775C65.344 19.5247 58.7504 12.7427 50.5002 12.625C42.2499 12.7427 35.6563 19.5247 35.771 27.775V42.925"/>
+      </svg>
+      <span class="cart-badge"></span>
+    </a>
+  </nav>
+</header>
+
+<main class="page">
+
+  <!-- ═══════════════════════════════════════════════════
+       BLOCK 1 — HERO
+  ════════════════════════════════════════════════════ -->
+  <section class="mp-hero" id="mpHero">
+    <div class="mp-hero__slide mp-hero__slide--active">
+      <img src="../visual/photo collections/03_NORTHERN_LIGHTS/nor_03_light.jpg" alt="Yaroslav Bulavin — Northern Lights">
+    </div>
+    <div class="mp-hero__slide">
+      <img src="../visual/photo collections/03_NORTHERN_LIGHTS/nor_04_stargazer.jpg" alt="Yaroslav Bulavin — Northern Lights">
+    </div>
+    <div class="mp-hero__slide">
+      <img src="../visual/photo collections/03_NORTHERN_LIGHTS/nor_05_abyss.jpg" alt="Yaroslav Bulavin — Northern Lights">
+    </div>
+    <div class="mp-hero__slide">
+      <img src="../visual/photo collections/03_NORTHERN_LIGHTS/nor_06_schaman.jpg" alt="Yaroslav Bulavin — Northern Lights">
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       BLOCK 2 — WALLPAPER VIDEOS
+  ════════════════════════════════════════════════════ -->
+  <section class="mp-wallpapers">
+
+    <div class="mp-wallpapers__meta">
+      <span class="mp-wallpapers__meta-l">{curated personally by the author}</span>
+      <span class="mp-wallpapers__meta-r">{exclusive videos sets}</span>
+    </div>
+
+    <h2 class="mp-wallpapers__heading section-title">
+      <span class="section-title__line">Wallpaper videos:</span>
+      <span class="section-title__line">premium atmospheric</span>
+      <span class="section-title__line">wallpapers</span>
+    </h2>
+
+    <div class="mp-wallpapers__stage">
+
+      <!-- All 10 video cards in a sliding track — populated by JS -->
+      <div class="mp-wtrack" id="mpWtrack"></div>
+
+      <div class="mp-phone" id="mpPhone">
+        <!-- Screen area: video crossfade layers + HUD -->
+        <div class="mp-phone__screen">
+          <video class="mp-phone__vid mp-phone__vid--a" id="mpVidA" autoplay muted loop playsinline></video>
+          <video class="mp-phone__vid mp-phone__vid--b" id="mpVidB" autoplay muted loop playsinline></video>
+          <div class="mp-phone__hud">
+            <div class="mp-phone__time">12:00</div>
+            <div class="mp-phone__date">Wednesday, 13 July</div>
+            <div class="mp-phone__swipe">Swipe up &amp; unlock</div>
+          </div>
+        </div>
+        <!-- Inline SVG frame — exact paths from Group 143.svg -->
+        <svg class="mp-phone__frame-img" viewBox="0 0 449 998" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <mask id="phoneMask">
+              <rect width="449" height="998" fill="white"/>
+              <path d="M10.4414 58.1582C10.4414 35.6742 28.6219 17.4473 51.0486 17.4473H399.111C421.537 17.4473 439.718 35.6742 439.718 58.1582V932.862C439.718 955.346 421.537 973.573 399.111 973.573H51.0486C28.6219 973.573 10.4414 955.346 10.4414 932.862V58.1582Z" fill="black"/>
+            </mask>
+          </defs>
+          <g mask="url(#phoneMask)">
+            <path d="M0 101.661C0 56.398 0 33.7665 12.787 18.7566C14.6028 16.6252 16.5828 14.6401 18.7088 12.8197C33.6805 0 56.2543 0 101.402 0H348.758C393.906 0 416.48 0 431.451 12.8197C433.577 14.6401 435.557 16.6252 437.373 18.7566C450.16 33.7665 450.16 56.398 450.16 101.661V896.339C450.16 941.602 450.16 964.234 437.373 979.244C435.557 981.375 433.577 983.36 431.451 985.18C416.48 998 393.906 998 348.758 998H101.402C56.2543 998 33.6805 998 18.7088 985.18C16.5828 983.36 14.6028 981.375 12.787 979.244C0 964.234 0 941.602 0 896.339V101.661Z" fill="#3A4245"/>
+            <path d="M2.32031 94.0428C2.32031 55.9936 2.32031 36.9689 12.5325 23.9818C14.8481 21.0369 17.5021 18.3762 20.4394 16.0546C33.3935 5.81641 52.3696 5.81641 90.322 5.81641H359.838C397.79 5.81641 416.767 5.81641 429.721 16.0546C432.658 18.3762 435.312 21.0369 437.628 23.9818C447.84 36.9689 447.84 55.9936 447.84 94.0429V903.958C447.84 942.007 447.84 961.032 437.628 974.019C435.312 976.964 432.658 979.625 429.721 981.946C416.767 992.185 397.79 992.185 359.838 992.185H90.322C52.3696 992.185 33.3935 992.185 20.4394 981.946C17.5021 979.625 14.8481 976.964 12.5325 974.019C2.32031 961.032 2.32031 942.008 2.32031 903.958V94.0428Z" fill="#121515"/>
+          </g>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M222.76 47.6892C229.168 47.6892 234.362 42.4815 234.362 36.0575C234.362 29.6335 229.168 24.4258 222.76 24.4258C216.353 24.4258 211.158 29.6335 211.158 36.0575C211.158 42.4815 216.353 47.6892 222.76 47.6892Z" fill="#262C2D"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M222.761 43.3267C226.766 43.3267 230.012 40.0719 230.012 36.0569C230.012 32.0419 226.766 28.7871 222.761 28.7871C218.756 28.7871 215.51 32.0419 215.51 36.0569C215.51 40.0719 218.756 43.3267 222.761 43.3267Z" fill="#121515"/>
+          <path opacity="0.4" fill-rule="evenodd" clip-rule="evenodd" d="M222.761 34.6032C223.562 34.6032 224.211 33.9523 224.211 33.1493C224.211 32.3463 223.562 31.6953 222.761 31.6953C221.96 31.6953 221.311 32.3463 221.311 33.1493C221.311 33.9523 221.96 34.6032 222.761 34.6032Z" fill="#636F73"/>
+        </svg>
+      </div>
+
+    </div>
+
+    <div class="mp-dots" id="mpWpDots"></div>
+
+    <div class="mp-cta">
+      <a href="wallpapers.html" class="mp-pill">see all packs</a>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       BLOCK 3 — COLLECTIONS PHOTOS
+  ════════════════════════════════════════════════════ -->
+  <section class="mp-collections">
+
+    <h2 class="mp-collections__heading section-title">
+      <span class="section-title__line">Collections</span>
+      <span class="section-title__line">Photos</span>
+    </h2>
+
+    <div class="mp-collections__stage">
+      <div class="mp-ctrack" id="mpColTrack"></div>
+    </div>
+
+    <div class="mp-dots" id="mpColDots"></div>
+
+    <div class="mp-cta">
+      <a href="#" class="mp-pill">see all collections</a>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       BLOCK 4 — NORTHERN LIGHTS CAROUSEL
+  ════════════════════════════════════════════════════ -->
+  <section class="mp-nl">
+
+    <h2 class="mp-nl__heading section-title">
+      <span class="section-title__line">Northern Lights:</span>
+      <span class="section-title__line">сapturing hope</span>
+      <span class="section-title__line">on rock edges.</span>
+    </h2>
+
+    <div class="mp-nl__stage">
+      <div class="mp-nl__track" id="mpNlTrack"></div>
+    </div>
+
+    <div class="mp-cta">
+      <a href="#" class="mp-pill">see full collection</a>
+    </div>
+
+    <div class="mp-nl__captions">
+      <span>{solitude}</span>
+      <span>{truth}</span>
+      <span>{hypnotic}</span>
+      <span>{fourth}</span>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       BLOCK 5 — RUSSIAN NORTH CAROUSEL
+  ════════════════════════════════════════════════════ -->
+  <section class="mp-rn">
+
+    <h2 class="mp-rn__heading section-title">
+      <span class="section-title__line">Russian North</span>
+      <span class="section-title__line">Deep personal</span>
+      <span class="section-title__line">journey through ruins.</span>
+    </h2>
+
+    <div class="mp-rn__stage">
+      <div class="mp-rn__track" id="mpRnTrack"></div>
+    </div>
+
+    <div class="mp-cta">
+      <a href="#" class="mp-pill">see full collection</a>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       BLOCK 6 — RUSSIAN YOUTH
+  ════════════════════════════════════════════════════ -->
+  <section class="mp-ry">
+
+    <div class="mp-ry__heading-wrap">
+      <h2 class="mp-ry__heading section-title">
+        <span class="section-title__line">Russian Youth</span>
+      </h2>
+      <p class="mp-ry__sub">{exclusive photo sets}</p>
+    </div>
+
+    <div class="mp-ry__stage" id="mpRyStage">
+      <div class="mp-ry__tcard mp-ry__tcard--active" id="mpRySlotA">
+        <img src="" alt="Russian Youth" loading="eager">
+      </div>
+      <div class="mp-ry__tcard mp-ry__tcard--preview" id="mpRySlotB">
+        <img src="" alt="Russian Youth" loading="lazy">
+      </div>
+      <div class="mp-ry__tcard mp-ry__tcard--hidden" id="mpRySlotC">
+        <img src="" alt="Russian Youth" loading="lazy">
+      </div>
+      <p class="mp-ry__note">{most famous project from 2020}</p>
+    </div>
+
+    <div class="mp-cta">
+      <a href="#" class="mp-pill">see full collection</a>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       BLOCK 7 — ABOUT AUTHOR
+  ════════════════════════════════════════════════════ -->
+  <section class="mp-about">
+
+    <h2 class="mp-about__heading section-title">
+      <span class="section-title__line">About author</span>
+    </h2>
+
+    <div class="mp-about__body">
+      <div class="mp-about__portrait">
+        <img src="../visual/photo_2026-06-26_18-11-44.jpg" alt="Yaroslav Bulavin">
+      </div>
+      <div class="mp-about__text">
+        <h3 class="mp-about__name">
+          <span>Yaroslav</span>
+          <span>Bulavin</span>
+        </h3>
+        <p class="mp-about__label">{about the artist}</p>
+        <p class="mp-about__bio">I make documentary films that bless your eyes. The kind of films that bring back a sense of wonder and make you want to watch them again and again.</p>
+        <p class="mp-about__bio">I look for the beauty that makes you feel the way you did as a child — when the world still seemed vast, mysterious and full of things worth discovering.</p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       BLOCK 8 — COLLABORATION CTA
+  ════════════════════════════════════════════════════ -->
+  <section class="mp-collab">
+
+    <h2 class="mp-collab__heading section-title">
+      <span class="section-title__line">Do you have any interesting suggestions</span>
+      <span class="section-title__line">about collaborations?</span>
+    </h2>
+
+    <div class="mp-collab__body">
+      <p class="mp-collab__desc">{Yaroslav's team will be happy to discuss<br>your project in more details}</p>
+      <div class="mp-collab__form-col">
+        <form class="mp-collab__form" action="#" method="post">
+          <div class="mp-collab__field">
+            <input type="email" class="mp-collab__input" id="collabEmail" name="email">
+            <label class="mp-collab__label" for="collabEmail">{email}</label>
+          </div>
+          <div class="mp-collab__field">
+            <input type="text" class="mp-collab__input" id="collabContacts" name="contacts">
+            <label class="mp-collab__label" for="collabContacts">{contacts}</label>
+          </div>
+          <div class="mp-collab__field mp-collab__field--ta">
+            <textarea class="mp-collab__textarea" id="collabDesc" name="description"></textarea>
+            <label class="mp-collab__label" for="collabDesc">{description}</label>
+          </div>
+        </form>
+        <a href="#" class="mp-pill mp-collab__apply">apply form</a>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       BLOCK 9 — CONTACTS
+  ════════════════════════════════════════════════════ -->
+  <section class="mp-contacts">
+    <h2 class="mp-contacts__heading section-title">
+      <span class="section-title__line">Contacts</span>
+    </h2>
+  </section>
+
+</main>
+
+<!-- ═══════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════ -->
+<footer class="mp-footer">
+
+  <div class="mp-footer__top">
+    <p class="mp-footer__follow">{follow author on social networks}</p>
+    <div class="mp-footer__socials">
+      <a href="#" data-social="instagram" class="mp-footer__icon" aria-label="Instagram">
+        <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M37.5 12.5H22.5C16.9772 12.5 12.5 16.9772 12.5 22.5V37.5C12.5 43.0228 16.9772 47.5 22.5 47.5H37.5C43.0228 47.5 47.5 43.0228 47.5 37.5V22.5C47.5 16.9772 43.0228 12.5 37.5 12.5Z" stroke="#303030" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M30 37.5C25.8579 37.5 22.5 34.1421 22.5 30C22.5 25.8579 25.8579 22.5 30 22.5C34.1421 22.5 37.5 25.8579 37.5 30C37.5 31.9891 36.7098 33.8968 35.3033 35.3033C33.8968 36.7098 31.9891 37.5 30 37.5Z" stroke="#303030" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="37.5" y="22.5" width="5" height="5" rx="2.5" transform="rotate(-90 37.5 22.5)" fill="#303030"/>
+          <rect x="38.75" y="21.25" width="2.5" height="2.5" rx="1.25" transform="rotate(-90 38.75 21.25)" stroke="#303030" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </a>
+      <a href="#" data-social="patreon" class="mp-footer__icon" aria-label="Patreon">
+        <svg width="35" height="35" viewBox="0 0 35 35" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2.91602 3.4668H8.05842V31.534H2.91602V3.4668Z" fill="#303030"/>
+          <path d="M32.0827 13.9876C32.0827 19.7981 27.3723 24.5085 21.5619 24.5085C15.7514 24.5085 11.041 19.7981 11.041 13.9876C11.041 8.17714 15.7514 3.4668 21.5619 3.4668C27.3723 3.4668 32.0827 8.17714 32.0827 13.9876Z" fill="#303030"/>
+        </svg>
+      </a>
+      <a href="#" data-social="youtube" class="mp-footer__icon" aria-label="YouTube">
+        <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M44.17 47.5071C49.9309 47.7168 54.775 43.2249 55 37.4646V22.5496C54.775 16.7892 49.9309 12.2973 44.17 12.5071H15.83C10.0691 12.2973 5.22495 16.7892 5 22.5496V37.4646C5.22495 43.2249 10.0691 47.7168 15.83 47.5071H44.17Z" stroke="#303030" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M28.77 22.9438L36.6725 28.3138C37.1844 28.6127 37.4992 29.1609 37.4992 29.7538C37.4992 30.3466 37.1844 30.8948 36.6725 31.1938L28.77 37.0688C27.27 38.0862 25 37.2138 25 35.6288V24.3788C25 22.7963 27.2725 21.9263 28.77 22.9438Z" stroke="#303030" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="mp-footer__links">
+    <div class="mp-footer__col">
+      <a href="#">terms of service and conditions of sale</a>
+      <a href="#">refund and cancellation policy</a>
+      <a href="#">shipping and delivery policy</a>
+    </div>
+    <div class="mp-footer__col">
+      <a href="#">privacy policy</a>
+      <a href="#">legal notice</a>
+    </div>
+    <div class="mp-footer__col mp-footer__col--right">
+      <a href="mailto:yasastudios@gmail.com">email: yasastudios@gmail.com</a>
+    </div>
+  </div>
+
+</footer>
+
+<script src="js/cart-state.js"></script>
+<script src="js/cart-badge.js"></script>
+<script src="js/main.js"></script>
+<script src="js/main-page.js"></script>
+<script src="js/social.js"></script>
+</body>
+</html>
