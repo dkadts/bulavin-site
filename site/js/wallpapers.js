@@ -4,7 +4,7 @@
   var pills  = document.querySelectorAll('.wp-pill[data-filter]');
   if (!data || !grid) return;
 
-  var activeFilter = 'all';
+  var activeFilter = 'waves';
 
   // Encode a raw file path: each segment encoded, slashes and .. preserved
   function encodePath(raw) {
@@ -12,6 +12,8 @@
       return (seg === '..' || seg === '.') ? seg : encodeURIComponent(seg);
     }).join('/');
   }
+
+  var vidObserver; // declared before loop so mouseenter can reference it
 
   // Build all cards once
   data.items.forEach(function (item) {
@@ -29,7 +31,7 @@
     video.loop      = true;
     video.setAttribute('playsinline', '');
     video.setAttribute('preload', 'metadata');
-    video.src = encodePath(item.video);
+    video.dataset.src = encodePath(item.video); // lazy: src set by IntersectionObserver
     media.appendChild(video);
 
     var foot = document.createElement('footer');
@@ -54,8 +56,13 @@
     article.appendChild(foot);
     grid.appendChild(article);
 
-    // Video hover: play on enter, pause+reset on leave
+    // Video hover: load src on demand if not yet loaded, then play
     media.addEventListener('mouseenter', function () {
+      if (video.dataset.src) {
+        video.src = video.dataset.src;
+        delete video.dataset.src;
+        if (vidObserver) vidObserver.unobserve(video);
+      }
       video.play().catch(function () {});
     });
     media.addEventListener('mouseleave', function () {
@@ -71,13 +78,32 @@
     });
   });
 
+  // Lazy-load video src via IntersectionObserver (600px pre-load margin)
+  var lazyVids = grid.querySelectorAll('.wp-card__video[data-src]');
+  if ('IntersectionObserver' in window) {
+    vidObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var v = entry.target;
+          if (v.dataset.src) {
+            v.src = v.dataset.src;
+            delete v.dataset.src;
+          }
+          vidObserver.unobserve(v);
+        }
+      });
+    }, { rootMargin: '600px 0px' });
+    lazyVids.forEach(function (v) { vidObserver.observe(v); });
+  } else {
+    lazyVids.forEach(function (v) { v.src = v.dataset.src; });
+  }
+
   // Filter logic
   function applyFilter(filter) {
     activeFilter = filter;
     grid.querySelectorAll('.wp-card').forEach(function (card) {
-      var col  = card.getAttribute('data-collection');
-      var show = (filter === 'all' || col === filter);
-      card.classList.toggle('wp-card--hidden', !show);
+      var col = card.getAttribute('data-collection');
+      card.classList.toggle('wp-card--hidden', col !== filter);
     });
     pills.forEach(function (pill) {
       pill.classList.toggle('wp-pill--active', pill.getAttribute('data-filter') === filter);
@@ -92,8 +118,10 @@
     });
   });
 
-  // Init: show all
-  applyFilter('all');
+  // Init: use URL ?filter= param if present and valid, else default to waves
+  var urlFilter = new URLSearchParams(window.location.search).get('filter');
+  var validFilters = Array.from(pills).map(function (p) { return p.getAttribute('data-filter'); });
+  applyFilter(urlFilter && validFilters.indexOf(urlFilter) !== -1 ? urlFilter : 'waves');
 })();
 
 

@@ -64,7 +64,7 @@
 ═══════════════════════════════════════════════════════ */
 
 .ps-sections {
-  padding: 0 5.208vw 8.333vw;
+  padding: 0 5.208vw 0;
 }
 
 .ps-collection {
@@ -134,6 +134,12 @@
 }
 
 
+/* Etudes h-v row: Moscow (landscape) + Spot (portrait) need extra height */
+.ps-collection[data-id="etudes"] .ps-row--h-v .ps-photo__img-wrap,
+.ps-collection[data-id="etudes"] .ps-row--v-h .ps-photo__img-wrap {
+  height: 52vw;
+}
+
 /* ═══════════════════════════════════════════════════════
    PHOTO CELL
 ═══════════════════════════════════════════════════════ */
@@ -175,7 +181,7 @@
 
 /* full-width panoramic */
 .ps-row--full .ps-photo__img-wrap {
-  height: 26vw;
+  height: 44vw;
 }
 
 .ps-photo__img {
@@ -241,7 +247,7 @@
 ═══════════════════════════════════════════════════════ */
 
 .ps-more {
-  padding: 2.604vw 0 8.333vw;
+  padding: 1.302vw 0 8.333vw;
   border-top: 0.052vw solid #DEDEDE;
 }
 
@@ -249,19 +255,19 @@
   font-family: var(--font-display);
   font-size: 1.458vw;
   font-weight: 400;
-  font-style: italic;
   color: #303030;
   padding: 0 5.208vw;
   margin: 0 0 2.5vw;
 }
 
 /* Dots row — uses mp-dot from main-page.css */
+/* gap slider→button = 4.167 ÷ 1.5 = 2.778vw */
 .ps-more__dots {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.294vw;
-  padding: 2.083vw 5.208vw 4.167vw;
+  padding: 2.083vw 5.208vw 2.778vw;
 }
 
 /* CTA button row */
@@ -272,7 +278,7 @@
 
 /* ── Back to photo collections CTA — centered, main-page rhythm ── */
 .ps-back-cta {
-  padding: 2.604vw 0 1.563vw;
+  padding: 2.604vw 0 0.781vw;
   display: flex;
   justify-content: center;
 }
@@ -284,8 +290,9 @@
    pmod__ styles from product-modal.css
 ═══════════════════════════════════════════════════════ */
 
-.psmod__main {
-  grid-template-columns: 25vw 31vw;
+.pmod__main.psmod__main {
+  grid-template-columns: 41.6vw 31vw;
+  align-items: start;
 }
 
 /* Left column wrapper */
@@ -293,11 +300,11 @@
   overflow: hidden;
 }
 
-/* White room wall background — fills the stretched grid cell */
+/* White room wall background — fixed height so width increase doesn't change proportions */
 .psmod__room {
   background: url('../../UI-UX/white-wall-with-gray-floor-product-background 1.png') center top / cover;
   width: 100%;
-  height: 100%;
+  height: 42.7vw;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -305,23 +312,35 @@
   box-sizing: border-box;
 }
 
-/* Frame: thin dark border + cream mat + natural wall shadow */
+/* Frame: thin dark border + natural wall shadow (no mat) */
 .psmod__frame-wrap {
   border: 0.313vw solid #2D2D2D;
   box-shadow:
     0 0.3vw 1.5vw rgba(0, 0, 0, 0.2),
     0 0.1vw 0.3vw rgba(0, 0, 0, 0.12);
-  padding: 0.833vw;
-  background: #EFECE7;
+  overflow: hidden;      /* clips sub-pixel rounding gaps */
+  background: #2D2D2D;   /* any 1px bleed matches border color, not white */
+  line-height: 0;        /* kills inline baseline gap */
 }
 
-/* Photo inside frame — natural size capped to fit column */
+/* Photo inside frame — natural size capped to fit column; cursor signals clickable */
 .psmod__photo {
   display: block;
-  max-width: 16vw;
+  max-width: 26vw;
   max-height: 26vw;
   width: auto;
   height: auto;
+  cursor: zoom-in;
+}
+
+/* Carousel cards in print-shop popup: +30% width, same height as default */
+/* Default height = 20.83vw × 16/9 = 37.03vw; keep it while widening */
+.psmod .pmod__ccard {
+  width: 27.08vw !important;
+}
+.psmod .pmod__ccard-media {
+  aspect-ratio: unset !important;
+  height: 37.03vw !important;
 }
 
 /* Photo cards inside print-shop modal carousels */
@@ -375,4 +394,50 @@
   flex-shrink: 0;
   width: 1.25vw;
   height: 1.25vw;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   PHOTO LIGHTBOX — fullscreen view on photo click
+═══════════════════════════════════════════════════════ */
+
+.psmod__lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(0, 0, 0, 0.92);
+  align-items: center;
+  justify-content: center;
+}
+
+.psmod__lightbox--open {
+  display: flex;
+}
+
+.psmod__lightbox-img {
+  max-width: 90vw;
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.psmod__lightbox-close {
+  position: absolute;
+  top: 1.5vw;
+  right: 1.5vw;
+  background: none;
+  border: none;
+  color: rgba(242, 242, 242, 0.85);
+  font-size: 1.667vw;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.5vw;
+  transition: color 0.2s ease;
+}
+
+.psmod__lightbox-close:hover {
+  color: #F2F2F2;
 }

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="css/reset.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/main-page.css">
+  <link rel="stylesheet" href="css/wallpapers.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script defer src="js/mobile-menu.js"></script>
 </head>
 <body class="home">
 
@@ -35,8 +38,19 @@
       <span class="cart-badge"></span>
     </a>
   </nav>
+  <button class="header__burger" aria-label="Menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
 </header>
 
+<nav class="header__mobile-menu" aria-hidden="true">
+  <a href="main-page.html">home</a>
+  <a href="wallpapers.html">wallpapers</a>
+  <a href="print-shop.html">print shop</a>
+  <a href="#">videostock</a>
+  <a href="media.html">media</a>
+  <a href="cart.html">cart</a>
+</nav>
 <main class="page">
 
   <!-- ═══════════════════════════════════════════════════
@@ -44,16 +58,31 @@
   ════════════════════════════════════════════════════ -->
   <section class="mp-hero" id="mpHero">
     <div class="mp-hero__slide mp-hero__slide--active">
-      <img src="../visual/photo collections/03_NORTHERN_LIGHTS/nor_03_light.jpg" alt="Yaroslav Bulavin — Northern Lights">
+      <img src="../visual/site preview/swamp_01_guardian_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Swamps">
     </div>
     <div class="mp-hero__slide">
-      <img src="../visual/photo collections/03_NORTHERN_LIGHTS/nor_04_stargazer.jpg" alt="Yaroslav Bulavin — Northern Lights">
+      <img src="../visual/site preview/puddle_08_alien_world_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Puddle" loading="lazy">
     </div>
     <div class="mp-hero__slide">
-      <img src="../visual/photo collections/03_NORTHERN_LIGHTS/nor_05_abyss.jpg" alt="Yaroslav Bulavin — Northern Lights">
+      <img src="../visual/site preview/com_01_grandad's_kitchen_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Russian Youth" loading="lazy">
     </div>
     <div class="mp-hero__slide">
-      <img src="../visual/photo collections/03_NORTHERN_LIGHTS/nor_06_schaman.jpg" alt="Yaroslav Bulavin — Northern Lights">
+      <img src="../visual/site preview/mn_01_wildfire_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Montenegro" loading="lazy">
+    </div>
+    <div class="mp-hero__slide">
+      <img src="../visual/site preview/portrait_02_white_night_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Nature Portraits" loading="lazy">
+    </div>
+    <div class="mp-hero__slide">
+      <img src="../visual/site preview/north_01_visitor_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Russian North" loading="lazy">
+    </div>
+    <div class="mp-hero__slide">
+      <img src="../visual/site preview/nor_01_ring_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Northern Lights" loading="lazy">
+    </div>
+    <div class="mp-hero__slide">
+      <img src="../visual/site preview/bel_01_neon_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Belgrade" loading="lazy">
+    </div>
+    <div class="mp-hero__slide">
+      <img src="../visual/site preview/swamp_02_inversion_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Swamps" loading="lazy">
     </div>
   </section>
 
@@ -69,8 +98,8 @@
 
     <h2 class="mp-wallpapers__heading section-title">
       <span class="section-title__line">Wallpaper videos:</span>
-      <span class="section-title__line">premium atmospheric</span>
-      <span class="section-title__line">wallpapers</span>
+      <span class="section-title__line">Open your phone</span>
+      <span class="section-title__line">to something you actually chose</span>
     </h2>
 
     <div class="mp-wallpapers__stage">
@@ -81,8 +110,7 @@
       <div class="mp-phone" id="mpPhone">
         <!-- Screen area: video crossfade layers + HUD -->
         <div class="mp-phone__screen">
-          <video class="mp-phone__vid mp-phone__vid--a" id="mpVidA" autoplay muted loop playsinline></video>
-          <video class="mp-phone__vid mp-phone__vid--b" id="mpVidB" autoplay muted loop playsinline></video>
+          <video class="mp-phone__vid" id="mpVidA" autoplay muted loop playsinline preload="auto"></video>
           <div class="mp-phone__hud">
             <div class="mp-phone__time">12:00</div>
             <div class="mp-phone__date">Wednesday, 13 July</div>
@@ -98,12 +126,9 @@
             </mask>
           </defs>
           <g mask="url(#phoneMask)">
-            <path d="M0 101.661C0 56.398 0 33.7665 12.787 18.7566C14.6028 16.6252 16.5828 14.6401 18.7088 12.8197C33.6805 0 56.2543 0 101.402 0H348.758C393.906 0 416.48 0 431.451 12.8197C433.577 14.6401 435.557 16.6252 437.373 18.7566C450.16 33.7665 450.16 56.398 450.16 101.661V896.339C450.16 941.602 450.16 964.234 437.373 979.244C435.557 981.375 433.577 983.36 431.451 985.18C416.48 998 393.906 998 348.758 998H101.402C56.2543 998 33.6805 998 18.7088 985.18C16.5828 983.36 14.6028 981.375 12.787 979.244C0 964.234 0 941.602 0 896.339V101.661Z" fill="#3A4245"/>
-            <path d="M2.32031 94.0428C2.32031 55.9936 2.32031 36.9689 12.5325 23.9818C14.8481 21.0369 17.5021 18.3762 20.4394 16.0546C33.3935 5.81641 52.3696 5.81641 90.322 5.81641H359.838C397.79 5.81641 416.767 5.81641 429.721 16.0546C432.658 18.3762 435.312 21.0369 437.628 23.9818C447.84 36.9689 447.84 55.9936 447.84 94.0429V903.958C447.84 942.007 447.84 961.032 437.628 974.019C435.312 976.964 432.658 979.625 429.721 981.946C416.767 992.185 397.79 992.185 359.838 992.185H90.322C52.3696 992.185 33.3935 992.185 20.4394 981.946C17.5021 979.625 14.8481 976.964 12.5325 974.019C2.32031 961.032 2.32031 942.008 2.32031 903.958V94.0428Z" fill="#121515"/>
+            <path d="M0 101.661C0 56.398 0 33.7665 12.787 18.7566C14.6028 16.6252 16.5828 14.6401 18.7088 12.8197C33.6805 0 56.2543 0 101.402 0H348.758C393.906 0 416.48 0 431.451 12.8197C433.577 14.6401 435.557 16.6252 437.373 18.7566C450.16 33.7665 450.16 56.398 450.16 101.661V896.339C450.16 941.602 450.16 964.234 437.373 979.244C435.557 981.375 433.577 983.36 431.451 985.18C416.48 998 393.906 998 348.758 998H101.402C56.2543 998 33.6805 998 18.7088 985.18C16.5828 983.36 14.6028 981.375 12.787 979.244C0 964.234 0 941.602 0 896.339V101.661Z" fill="#F2F2F2"/>
+            <path d="M2.32031 94.0428C2.32031 55.9936 2.32031 36.9689 12.5325 23.9818C14.8481 21.0369 17.5021 18.3762 20.4394 16.0546C33.3935 5.81641 52.3696 5.81641 90.322 5.81641H359.838C397.79 5.81641 416.767 5.81641 429.721 16.0546C432.658 18.3762 435.312 21.0369 437.628 23.9818C447.84 36.9689 447.84 55.9936 447.84 94.0429V903.958C447.84 942.007 447.84 961.032 437.628 974.019C435.312 976.964 432.658 979.625 429.721 981.946C416.767 992.185 397.79 992.185 359.838 992.185H90.322C52.3696 992.185 33.3935 992.185 20.4394 981.946C17.5021 979.625 14.8481 976.964 12.5325 974.019C2.32031 961.032 2.32031 942.008 2.32031 903.958V94.0428Z" fill="#F2F2F2"/>
           </g>
-          <path fill-rule="evenodd" clip-rule="evenodd" d="M222.76 47.6892C229.168 47.6892 234.362 42.4815 234.362 36.0575C234.362 29.6335 229.168 24.4258 222.76 24.4258C216.353 24.4258 211.158 29.6335 211.158 36.0575C211.158 42.4815 216.353 47.6892 222.76 47.6892Z" fill="#262C2D"/>
-          <path fill-rule="evenodd" clip-rule="evenodd" d="M222.761 43.3267C226.766 43.3267 230.012 40.0719 230.012 36.0569C230.012 32.0419 226.766 28.7871 222.761 28.7871C218.756 28.7871 215.51 32.0419 215.51 36.0569C215.51 40.0719 218.756 43.3267 222.761 43.3267Z" fill="#121515"/>
-          <path opacity="0.4" fill-rule="evenodd" clip-rule="evenodd" d="M222.761 34.6032C223.562 34.6032 224.211 33.9523 224.211 33.1493C224.211 32.3463 223.562 31.6953 222.761 31.6953C221.96 31.6953 221.311 32.3463 221.311 33.1493C221.311 33.9523 221.96 34.6032 222.761 34.6032Z" fill="#636F73"/>
         </svg>
       </div>
 
@@ -112,7 +137,7 @@
     <div class="mp-dots" id="mpWpDots"></div>
 
     <div class="mp-cta">
-      <a href="wallpapers.html" class="mp-pill">see all packs</a>
+      <a href="wallpapers.html" class="mp-pill">find your wallpaper</a>
     </div>
 
   </section>
@@ -123,8 +148,8 @@
   <section class="mp-collections">
 
     <h2 class="mp-collections__heading section-title">
+      <span class="section-title__line">Photo</span>
       <span class="section-title__line">Collections</span>
-      <span class="section-title__line">Photos</span>
     </h2>
 
     <div class="mp-collections__stage">
@@ -134,7 +159,7 @@
     <div class="mp-dots" id="mpColDots"></div>
 
     <div class="mp-cta">
-      <a href="#" class="mp-pill">see all collections</a>
+      <a href="print-shop.html" class="mp-pill">choose your print</a>
     </div>
 
   </section>
@@ -155,7 +180,7 @@
     </div>
 
     <div class="mp-cta">
-      <a href="#" class="mp-pill">see full collection</a>
+      <a href="print-shop.html#northern-lights" class="mp-pill">see full collection</a>
     </div>
 
     <div class="mp-nl__captions">
@@ -183,7 +208,7 @@
     </div>
 
     <div class="mp-cta">
-      <a href="#" class="mp-pill">see full collection</a>
+      <a href="print-shop.html#russian-north" class="mp-pill">see full collection</a>
     </div>
 
   </section>
@@ -197,7 +222,6 @@
       <h2 class="mp-ry__heading section-title">
         <span class="section-title__line">Russian Youth</span>
       </h2>
-      <p class="mp-ry__sub">{exclusive photo sets}</p>
     </div>
 
     <div class="mp-ry__stage" id="mpRyStage">
@@ -214,7 +238,7 @@
     </div>
 
     <div class="mp-cta">
-      <a href="#" class="mp-pill">see full collection</a>
+      <a href="print-shop.html#russian-youth" class="mp-pill">see full collection</a>
     </div>
 
   </section>
@@ -237,7 +261,6 @@
           <span>Yaroslav</span>
           <span>Bulavin</span>
         </h3>
-        <p class="mp-about__label">{about the artist}</p>
         <p class="mp-about__bio">I make documentary films that bless your eyes. The kind of films that bring back a sense of wonder and make you want to watch them again and again.</p>
         <p class="mp-about__bio">I look for the beauty that makes you feel the way you did as a child — when the world still seemed vast, mysterious and full of things worth discovering.</p>
       </div>
@@ -322,13 +345,13 @@
 
   <div class="mp-footer__links">
     <div class="mp-footer__col">
-      <a href="#">terms of service and conditions of sale</a>
-      <a href="#">refund and cancellation policy</a>
-      <a href="#">shipping and delivery policy</a>
+      <a href="terms-of-service.html">terms of service and conditions of sale</a>
+      <a href="refund-and-cancellation-policy.html">refund and cancellation policy</a>
+      <a href="shipping-and-delivery-policy.html">shipping and delivery policy</a>
     </div>
     <div class="mp-footer__col">
-      <a href="#">privacy policy</a>
-      <a href="#">legal notice</a>
+      <a href="privacy-policy.html">privacy policy</a>
+      <a href="legal-notice.html">legal notice</a>
     </div>
     <div class="mp-footer__col mp-footer__col--right">
       <a href="mailto:yasastudios@gmail.com">email: yasastudios@gmail.com</a>

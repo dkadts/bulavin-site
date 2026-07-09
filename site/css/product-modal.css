@@ -28,31 +28,31 @@
   transform: translateY(0);
 }
 
-/* ── Toolbar — flex sibling of scroll, NEVER scrolls ── */
+/* ── Toolbar — fixed inside modal (transform ancestor = containing block) ── */
 .pmod__toolbar {
-  flex-shrink: 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
   justify-content: flex-end;
   align-items: center;
   padding: 2.604vw 5.208vw;
-  background: #F2F2F2;
-  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.pmod__toolbar--hidden {
-  opacity: 0;
+  background: transparent;
+  z-index: 10;
   pointer-events: none;
 }
 
 /* ── Close button ── */
 .pmod__close {
+  pointer-events: auto;
   width: 2.917vw;
   height: 2.917vw;
   display: flex;
   align-items: center;
   justify-content: center;
   background: transparent;
-  border: 0.052vw solid #303030;
+  border: 0.083vw solid #303030;
   border-radius: 50%;
   cursor: pointer;
   font-family: var(--font-ui);
@@ -60,11 +60,23 @@
   color: #303030;
   line-height: 1;
   flex-shrink: 0;
-  transition: background 0.3s ease, color 0.3s ease;
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
 .pmod__close:hover {
   background: #303030;
+  color: #F2F2F2;
+}
+
+/* Light state — when close button overlaps dark photo/video content */
+.pmod__close--light {
+  border-color: rgba(242, 242, 242, 0.8);
+  color: #F2F2F2;
+}
+
+.pmod__close--light:hover {
+  background: rgba(242, 242, 242, 0.2);
+  border-color: #F2F2F2;
   color: #F2F2F2;
 }
 
@@ -74,6 +86,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: none;
+  padding-top: 8.125vw;
 }
 
 .pmod__scroll::-webkit-scrollbar { display: none; }
@@ -216,17 +229,7 @@
   background: #555;
 }
 
-/* ── Backstage — compact, left-aligned, bottom of info col ── */
-.pmod__bs-label {
-  font-family: var(--font-display);
-  font-size: 1.25vw;
-  font-weight: 400;
-  color: #303030;
-  margin: auto 0 0.625vw;
-  text-align: left;
-  letter-spacing: 0.04em;
-}
-
+/* ── Backstage — compact, bottom of info col ── */
 .pmod__backstage {
   max-width: 14.583vw;
   width: 100%;
@@ -236,6 +239,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  margin-top: auto;
 }
 
 .pmod__backstage-img {
@@ -243,6 +247,7 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  cursor: zoom-in;
 }
 
 .pmod__backstage-ph {
@@ -250,6 +255,49 @@
   font-size: 1.25vw;
   color: #999;
   font-style: italic;
+  cursor: default;
+}
+
+/* ── Backstage lightbox ── */
+.pmod__lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(0, 0, 0, 0.92);
+  align-items: center;
+  justify-content: center;
+}
+
+.pmod__lightbox--open {
+  display: flex;
+}
+
+.pmod__lightbox-img {
+  max-width: 90vw;
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.pmod__lightbox-close {
+  position: absolute;
+  top: 1.5vw;
+  right: 1.5vw;
+  background: none;
+  border: none;
+  color: rgba(242, 242, 242, 0.85);
+  font-size: 1.667vw;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.5vw;
+  transition: color 0.2s ease;
+}
+
+.pmod__lightbox-close:hover {
+  color: #F2F2F2;
 }
 
 

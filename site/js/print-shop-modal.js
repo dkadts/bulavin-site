@@ -13,6 +13,35 @@
   var currentCollections = null;
   var resizeHandlers = [];
 
+  // ── Photo lightbox (full-size view on click) ──
+  (function () {
+    var lightbox     = document.getElementById('psmodLightbox');
+    var lightboxImg  = document.getElementById('psmodLightboxImg');
+    var lightboxClose = document.getElementById('psmodLightboxClose');
+    if (!lightbox || !lightboxImg || !lightboxClose || !photoEl) return;
+
+    photoEl.addEventListener('click', function () {
+      if (!photoEl.src) return;
+      lightboxImg.src = photoEl.src;
+      lightboxImg.alt = photoEl.alt;
+      lightbox.classList.add('psmod__lightbox--open');
+    });
+
+    function closeLightbox() {
+      lightbox.classList.remove('psmod__lightbox--open');
+    }
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', function (e) {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && lightbox.classList.contains('psmod__lightbox--open')) {
+        closeLightbox();
+      }
+    });
+  }());
+
   // ── Build photo carousel (infinite-scroll, same pattern as wallpaper modal) ──
   function buildPhotoCarousel(stageId, trackId, dotsId, photos) {
     var stage    = document.getElementById(stageId);
@@ -197,7 +226,7 @@
     modal.classList.add('pmod--open');
     document.body.classList.add('modal-open');
     if (scrollEl) scrollEl.scrollTop = 0;
-    if (toolbar)  toolbar.classList.remove('pmod__toolbar--hidden');
+    if (closeBtn) closeBtn.classList.remove('pmod__close--light');
   }
 
   // ── Close modal ──
@@ -227,17 +256,19 @@
     });
   });
 
-  // Toolbar hide/show on modal scroll
+  // Close button light/dark on modal scroll
   var lastScrollY = 0;
-  if (scrollEl && toolbar) {
+  if (scrollEl && closeBtn) {
     scrollEl.addEventListener('scroll', function () {
-      var y = scrollEl.scrollTop;
-      if (y > lastScrollY && y > 80) {
-        toolbar.classList.add('pmod__toolbar--hidden');
+      lastScrollY = scrollEl.scrollTop;
+      var firstStage = scrollEl.querySelector('.pmod__carousel-stage');
+      if (firstStage) {
+        var stageTop = firstStage.getBoundingClientRect().top;
+        var btnBottom = closeBtn.getBoundingClientRect().bottom;
+        closeBtn.classList.toggle('pmod__close--light', stageTop < btnBottom);
       } else {
-        toolbar.classList.remove('pmod__toolbar--hidden');
+        closeBtn.classList.remove('pmod__close--light');
       }
-      lastScrollY = y;
     }, { passive: true });
   }
 

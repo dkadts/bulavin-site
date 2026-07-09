@@ -20,22 +20,6 @@
     section.className = 'ps-collection';
     section.setAttribute('data-id', col.id);
 
-    /* ─ Collection header ─ */
-    var head = document.createElement('div');
-    head.className = 'ps-collection__header';
-
-    var h2 = document.createElement('h2');
-    h2.className = 'ps-collection__heading';
-    h2.textContent = col.label;
-    head.appendChild(h2);
-
-    var tagline = document.createElement('p');
-    tagline.className = 'ps-collection__tagline';
-    tagline.textContent = '{exclusive photo sets}';
-    head.appendChild(tagline);
-
-    section.appendChild(head);
-
     /* ─ Photo rows ─ */
     col.rows.forEach(function (row) {
       var rowEl = document.createElement('div');
@@ -134,6 +118,14 @@
     if (i > 0) sec.classList.add('ps-collection--hidden');
   });
 
+  /* Deep-link from collections carousel: print-shop.html#collection-id */
+  (function () {
+    var hash = window.location.hash.slice(1);
+    if (!hash) return;
+    var btn = document.querySelector('.ps-filter-btn[data-filter="' + hash + '"]');
+    if (btn) btn.click();
+  }());
+
   /* ── Header hide/show on scroll ── */
   (function () {
     var header   = document.getElementById('siteHeader');
@@ -177,9 +169,19 @@
     var dotsEl  = document.getElementById('psMoreDots');
     if (!stage || !trackEl || !dotsEl) return;
 
-    /* Shuffle items randomly */
-    var items = wData.items.slice().sort(function () { return Math.random() - 0.5; });
-    var N      = items.length;
+    /* Pick 2 random items per collection (5 collections × 2 = 10 total), then shuffle */
+    var byCol = {};
+    wData.items.forEach(function (item) {
+      if (!byCol[item.collection]) byCol[item.collection] = [];
+      byCol[item.collection].push(item);
+    });
+    var items = [];
+    Object.keys(byCol).forEach(function (col) {
+      var pool = byCol[col].slice().sort(function () { return Math.random() - 0.5; });
+      items = items.concat(pool.slice(0, 2));
+    });
+    items.sort(function () { return Math.random() - 0.5; });
+    var N = items.length;
     var BUFFER = Math.min(4, N);
     var curPos = BUFFER;
 

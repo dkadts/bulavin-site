@@ -1,0 +1,1174 @@
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE OVERLAY
+   Loaded LAST — overrides desktop vw-based styles.
+   Breakpoints: 1024 (tablet landscape) / 768 (tablet
+   portrait, hamburger kicks in) / 480 (phone).
+═══════════════════════════════════════════════════════ */
+
+/* ── Hamburger button: hidden on desktop, shown at ≤768 ── */
+.header__burger {
+  display: none;
+  position: relative;
+  z-index: 220;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+}
+.header__burger span {
+  display: block;
+  width: 24px;
+  height: 1.5px;
+  background: #151515;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.2s ease,
+              background 0.4s ease;
+  transform-origin: center;
+}
+.header__burger[aria-expanded="true"] span { background: #303030; }
+.header__burger[aria-expanded="true"] span:nth-child(1) {
+  transform: translateY(6.5px) rotate(45deg);
+}
+.header__burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.header__burger[aria-expanded="true"] span:nth-child(3) {
+  transform: translateY(-6.5px) rotate(-45deg);
+}
+
+/* ── Mobile menu: fullscreen overlay from ≤768 ──
+   Default state (desktop): fully hidden.
+   ≤768: participates in flow, opens via .is-open. */
+.header__mobile-menu {
+  display: none;
+}
+@media (max-width: 768px) {
+  .header__mobile-menu {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 210;
+    background: #F2F2F2;
+    padding: 88px 24px 40px;
+    flex-direction: column;
+    gap: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-100%);
+    transition: opacity 0.3s ease,
+                visibility 0.3s ease,
+                transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .header__mobile-menu.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+}
+.header__mobile-menu a {
+  font-family: var(--font-ui);
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: #151515;
+  text-decoration: none;
+  padding: 16px 0;
+  border-bottom: 1px solid #DEDEDE;
+  transition: color 0.25s ease;
+}
+.header__mobile-menu a:hover,
+.header__mobile-menu a:active { color: #404040; }
+body.is-menu-open { overflow: hidden; }
+
+/* ═══════════════════════════════════════════════════════
+   ≤1024px — TABLET LANDSCAPE
+═══════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .header {
+    padding: 40px 48px 0;
+  }
+  .header__cart-wrap {
+    top: 20px;
+    right: 48px;
+  }
+  .header__brand-line { font-size: 1.75rem; }
+
+  /* 4-col grids collapse to 3-col */
+  .wp-grid,
+  .catalog-grid,
+  .mp-collections__grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   ≤768px — TABLET PORTRAIT / LARGE PHONE
+   Header transforms into hamburger + brand + cart.
+═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* ── Header: compact 3-col hamburger | brand | cart ── */
+  .header {
+    padding: 0 20px;
+    height: 56px;
+    grid-template-columns: 44px 1fr 44px;
+    grid-template-rows: 56px;
+    grid-auto-rows: 0;
+    align-items: center;
+    background: #F2F2F2;
+    border-bottom: 1px solid #DEDEDE;
+    overflow: hidden;
+  }
+  .header > * { grid-row: 1; }
+  /* Hide the left nav entirely */
+  .header__nav--left { display: none; }
+
+  /* Right nav: keep visible (holds cart) but hide its text links */
+  .header__nav--right {
+    display: flex;
+    grid-column: 3;
+    justify-self: end;
+    gap: 0;
+    padding: 0;
+  }
+  .header__nav--right .nav-line { display: none; }
+
+  .header__burger {
+    display: flex;
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .header__brand {
+    grid-column: 2;
+    justify-self: center;
+    transform: none;
+    flex-direction: row;
+    gap: 6px;
+    align-items: baseline;
+  }
+  .header__brand-line {
+    font-size: 18px;
+    color: #151515 !important;
+    line-height: 1;
+    padding-left: 0 !important;
+  }
+
+  /* Cart-wrap variant (index.html, cart.html, product.html) */
+  .header__cart-wrap {
+    position: static;
+    grid-column: 3;
+    justify-self: end;
+    top: auto;
+    right: auto;
+  }
+  .header__cart { color: #151515 !important; padding-top: 0; }
+  .header__cart svg { width: 22px; height: 22px; }
+
+  /* Hide the "{shopping cart}" text label from index.html cart */
+  .header__cart-wrap .header__cart > :not(svg):not(.cart-badge) { display: none; }
+
+  /* On mobile the header is always solid — cancel scroll transitions */
+  .header--scrolled { background: #F2F2F2; }
+
+  /* Prevent horizontal overflow */
+  html, body { overflow-x: hidden; }
+
+  /* Push content below the fixed 56px header on catalog-style pages.
+     Skip .home — its hero fills viewport with header transparent on top. */
+  body:not(.home) main.page,
+  body:not(.home) .legal-content,
+  body:not(.home) .policy-content {
+    padding-top: 56px;
+  }
+
+  /* ── Grids: 4→2, 3→2 ── */
+  .wp-grid,
+  .catalog-grid,
+  .mp-collections__grid,
+  .mp-collections-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  /* ── Modals: stack, no vw-columns ── */
+  .product-modal__grid,
+  .print-shop-modal__grid,
+  .ps-modal__grid {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+
+  /* ── Filter pills: matches desktop 3.3:1 padding ratio ── */
+  .pill,
+  .filter-pill,
+  .mp-pill,
+  .ps-filter,
+  .wp-filter {
+    font-size: 13px !important;
+    padding: 9px 26px !important;
+    border-radius: 999px !important;
+    min-height: 36px;
+    line-height: 1.2 !important;
+  }
+
+  /* Touch targets */
+  button,
+  .btn-ghost,
+  .btn-primary,
+  a.header__cart { min-height: 44px; }
+
+  /* ── Section padding: kill the 13vw+ blowout ── */
+  .media-section,
+  .mp-section,
+  .ps-section,
+  .wp-section { padding-left: 20px !important; padding-right: 20px !important; }
+
+  /* ── Left-margin rule: 5.208vw → 20px on mobile ── */
+  .section-title,
+  .mp-section__title,
+  .ps-filters,
+  .wp-filters,
+  .mp-filters { padding-left: 20px !important; }
+}
+
+/* ═══════════════════════════════════════════════════════
+   ≤480px — PHONE
+   Grids collapse to 1-col, modals go full-screen.
+═══════════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  /* ── Grids: everything to single column ── */
+  .wp-grid,
+  .catalog-grid,
+  .mp-collections__grid,
+  .mp-collections-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  /* ── Modals: go full-screen ── */
+  .product-modal,
+  .print-shop-modal,
+  .ps-modal {
+    inset: 0 !important;
+    padding: 16px !important;
+  }
+  .product-modal__grid,
+  .print-shop-modal__grid,
+  .ps-modal__grid { gap: 16px !important; }
+
+  /* ── Filter pills: horizontal scroll instead of wrap ── */
+  .ps-filters,
+  .wp-filters,
+  .mp-filters,
+  .filter-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px !important;
+    padding-right: 20px !important;
+  }
+  .ps-filters::-webkit-scrollbar,
+  .wp-filters::-webkit-scrollbar,
+  .mp-filters::-webkit-scrollbar,
+  .filter-row::-webkit-scrollbar { display: none; }
+  .pill, .filter-pill, .mp-pill, .ps-filter, .wp-filter {
+    flex-shrink: 0;
+  }
+
+  /* ── Footer: single column ── */
+  .footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 32px 20px !important;
+  }
+  .footer__links {
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   MAIN-PAGE-SPECIFIC (mp-*) — ≤768
+   Every vw heading gets clamped, wide sections stack.
+═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Custom cursor: irrelevant on touch */
+  .hero-cursor { display: none !important; }
+
+  /* Hero — fills viewport minus 56px header */
+  .mp-hero {
+    height: calc(100vh - 56px);
+    height: calc(100dvh - 56px);
+    min-height: 480px;
+    cursor: default;
+  }
+
+  /* Typographic scale: keep desktop staggered padding-left (in vw) intact
+     so each line's unique offset scales down proportionally. Only font-size
+     is clamped for readability. */
+  .mp-wallpapers__heading,
+  .mp-collections__heading,
+  .mp-nl__heading,
+  .mp-rn__heading,
+  .mp-ry__heading,
+  .mp-about__heading,
+  .mp-collab__heading,
+  .mp-contacts__heading {
+    font-size: clamp(15px, 4vw, 32px) !important;
+    margin-bottom: 18px !important;  /* −25% from 24px */
+    line-height: 1.15 !important;
+  }
+  /* Do NOT reset per-line padding-left — preserve the desktop
+     compositional rhythm. Only bump collections/about which are
+     centered on desktop. */
+  .mp-collections__heading,
+  .mp-about__heading {
+    text-align: center !important;
+    padding: 0 20px !important;
+  }
+  .mp-contacts__heading {
+    text-align: center !important;
+    padding: 0 20px !important;
+  }
+
+  /* Sections — universal side padding & vertical reset.
+     padding-top reduced by 35% to match desktop rhythm change (48 → 32). */
+  .mp-wallpapers,
+  .mp-collections,
+  .mp-nl,
+  .mp-rn,
+  .mp-ry,
+  .mp-about,
+  .mp-collab,
+  .mp-contacts,
+  .mp-footer {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-top: 32px !important;   /* −35% from 48px */
+    padding-bottom: 24px !important;
+  }
+
+  /* Meta labels row (wallpapers) — margin-bottom is "distance from
+     top-object to heading", so it takes the 35% reduction. */
+  .mp-wallpapers__meta {
+    padding: 0 20px !important;
+    margin-bottom: 16px !important;  /* −35% from 24px */
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mp-wallpapers__meta-l,
+  .mp-wallpapers__meta-r { font-size: 13px !important; }
+
+  /* ═══════════════════════════════════════════════════
+     WALLPAPER VIDEOS CAROUSEL
+     Bigger phone + wider cards (match desktop card:phone ≈ 0.83).
+     Touch-scrollable — user swipes horizontally through cards.
+     ═══════════════════════════════════════════════════ */
+  .mp-wallpapers__stage {
+    height: 680px !important;
+    padding: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .mp-wallpapers__stage::-webkit-scrollbar { display: none; }
+  /* Disable JS-controlled transform on the track — native scroll wins.
+     !important beats inline style set by main-page.js. */
+  .mp-wtrack {
+    transform: none !important;
+    position: relative !important;
+    padding: 0 24px !important;
+    gap: 3.5vw !important;
+  }
+  .mp-phone {
+    width: 68vw !important;
+    max-width: 320px !important;
+    /* Position absolute stays — phone floats center over scrolling cards */
+  }
+  .mp-phone__screen { border-radius: 22px !important; }
+  .mp-phone__time { font-size: clamp(28px, 8.5vw, 42px) !important; }
+  .mp-phone__date { font-size: clamp(10px, 2.6vw, 14px) !important; margin-top: 6px !important; }
+  .mp-phone__swipe { font-size: clamp(9px, 2vw, 12px) !important; }
+  /* Cards: proportional to phone (0.83 ratio matches desktop 14.95/18) */
+  .mp-wcard {
+    width: 56vw !important;
+    max-width: 265px !important;
+  }
+  .mp-wcard--active,
+  .mp-wcard--fading { margin-left: 0 !important; margin-right: 0 !important; }
+
+  .mp-wallpapers .mp-dots { margin: 24px 0 12px !important; }
+  .mp-wallpapers .mp-cta { padding: 16px 0 32px !important; }
+
+  /* ═══════════════════════════════════════════════════
+     PHOTO COLLECTIONS CAROUSEL
+     Larger cards, native swipe, label with shadow for readability.
+     ═══════════════════════════════════════════════════ */
+  .mp-collections__stage {
+    height: auto !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    cursor: default;
+    padding: 24px 0 !important;
+  }
+  .mp-collections__stage::-webkit-scrollbar { display: none; }
+  .mp-ctrack {
+    transform: none !important;
+    position: relative !important;
+    top: auto !important;
+    margin-top: 0 !important;
+    padding: 0 20px !important;
+    gap: 12px !important;
+  }
+  .mp-ccard {
+    width: 78vw !important;
+    max-width: 320px !important;
+  }
+  .mp-ccard__img {
+    height: auto !important;
+    aspect-ratio: 3 / 2;
+  }
+  /* Don't zoom active card on mobile — every card is fully readable */
+  .mp-ccard--active { transform: none !important; }
+  /* Label: visible on any photo via text-shadow, bigger font */
+  .mp-ccard__label {
+    font-size: 15px !important;
+    bottom: 12px !important;
+    left: 14px !important;
+    color: #F2F2F2 !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65),
+                 0 0 12px rgba(0, 0, 0, 0.35) !important;
+    opacity: 1 !important;
+  }
+  .mp-ccard:not(.mp-ccard--active) .mp-ccard__label { opacity: 1 !important; }
+  .mp-collections .mp-dots { margin: 12px 0 !important; }
+  .mp-collections .mp-cta { padding: 16px 0 32px !important; }
+
+  /* ═══════════════════════════════════════════════════
+     NORTHERN LIGHTS / RUSSIAN NORTH / RUSSIAN YOUTH
+     Native touch-scroll, cards keep proportional ratios.
+     ═══════════════════════════════════════════════════ */
+  .mp-nl__stage,
+  .mp-rn__stage,
+  .mp-ry__stage {
+    height: auto !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    cursor: default;
+    padding: 0 !important;
+  }
+  .mp-nl__stage::-webkit-scrollbar,
+  .mp-rn__stage::-webkit-scrollbar,
+  .mp-ry__stage::-webkit-scrollbar { display: none; }
+  .mp-nl__track,
+  .mp-rn__track {
+    transform: none !important;
+    position: relative !important;
+    top: auto !important;
+    padding: 0 20px !important;
+    gap: 12px !important;
+  }
+  /* Cards proportional to desktop: 48vw landscape / 24vw portrait = 2:1 */
+  .mp-nl__card,
+  .mp-rn__card { height: 55vw !important; max-height: 380px !important; }
+  .mp-nl__card--ls,
+  .mp-rn__card--ls { width: 82vw !important; max-width: 560px !important; }
+  .mp-nl__card--pt,
+  .mp-rn__card--pt { width: 41vw !important; max-width: 280px !important; }
+  .mp-nl .mp-cta,
+  .mp-rn .mp-cta,
+  .mp-ry .mp-cta { padding: 20px 0 12px !important; }
+
+  /* NL/RN captions — 2×2 grid, keep readable font (16-18px) */
+  .mp-nl__captions,
+  .mp-rn__captions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 16px;
+    padding: 16px 20px !important;
+    font-size: clamp(14px, 3.8vw, 22px) !important;
+    text-align: left !important;
+    justify-content: unset !important;
+  }
+  .mp-nl__captions > *:nth-child(even),
+  .mp-rn__captions > *:nth-child(even) { text-align: right; }
+
+  /* About section — stack portrait + text */
+  .mp-about__heading { text-align: center !important; margin-bottom: 32px !important; }
+  .mp-about__body {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 24px !important;
+    padding: 0 20px !important;
+  }
+  .mp-about__portrait {
+    width: 100% !important;
+    max-width: 300px !important;
+    height: auto !important;
+    aspect-ratio: 26.25 / 32.24;
+  }
+  .mp-about__text { padding-top: 0 !important; width: 100%; }
+  .mp-about__name {
+    align-items: flex-start !important;
+    font-size: 28px !important;
+    margin-bottom: 16px !important;
+  }
+  .mp-about__name span:first-child { padding-right: 0 !important; }
+  .mp-about__label { font-size: 18px !important; margin-bottom: 12px !important; }
+  .mp-about__bio {
+    font-size: 15px !important;
+    line-height: 1.6 !important;
+    text-align: left !important;
+    margin-bottom: 12px !important;
+  }
+
+  /* Collaboration form — stack */
+  .mp-collab { padding: 40px 20px !important; }
+  .mp-collab__heading { padding: 0 !important; margin-bottom: 24px !important; }
+  .mp-collab__body {
+    flex-direction: column !important;
+    gap: 24px !important;
+  }
+  .mp-collab__desc {
+    flex: 1 1 auto !important;
+    font-size: 15px !important;
+    line-height: 1.55 !important;
+  }
+  .mp-collab__form-col { width: 100%; }
+  .mp-collab__form { gap: 16px !important; }
+  .mp-collab__field {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  .mp-collab__label {
+    width: auto !important;
+    font-size: 14px !important;
+    padding-top: 0 !important;
+  }
+  .mp-collab__input,
+  .mp-collab__textarea {
+    font-size: 15px !important;
+    padding: 12px 16px !important;
+    border-width: 1px !important;
+  }
+  .mp-collab__input { height: 44px !important; border-radius: 999px !important; }
+  .mp-collab__textarea { height: 140px !important; border-radius: 8px !important; }
+  /* Apply button: inherit pill sizing, right-align, don't stretch */
+  .mp-collab__apply {
+    display: inline-block !important;
+    margin: 16px 0 0 auto !important;
+    align-self: flex-end;
+    width: auto !important;
+    padding: 9px 26px !important;
+    font-size: 13px !important;
+    border-radius: 999px !important;
+    min-height: 36px !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Contacts + footer */
+  .mp-contacts { padding: 32px 20px !important; }
+  .mp-contacts__heading {
+    font-size: 20px !important;
+    padding: 0 !important;
+    text-align: center !important;
+    line-height: 1.5 !important;
+    word-break: break-word;
+  }
+
+  .mp-footer { padding: 32px 20px 24px !important; }
+  .mp-footer__top {
+    flex-direction: column !important;
+    gap: 20px !important;
+    margin-bottom: 32px !important;
+    align-items: flex-start !important;
+  }
+  .mp-footer__follow { font-size: 14px !important; }
+  .mp-footer__socials { gap: 24px !important; }
+  .mp-footer__icon { width: 40px !important; height: 40px !important; }
+  .mp-footer__icon[aria-label="Patreon"] { width: 30px !important; height: 30px !important; }
+  .mp-footer__links {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    padding-bottom: 24px !important;
+  }
+  .mp-footer__col { gap: 8px !important; }
+  .mp-footer__col a { font-size: 15px !important; }
+  .mp-footer__col--right { text-align: left !important; }
+}
+
+/* ═══════════════════════════════════════════════════════
+   MAIN-PAGE-SPECIFIC — ≤480 refinements
+   Preserve big carousels — user wants them larger, not smaller.
+═══════════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  /* Wallpapers: phone slightly smaller so more of side-cards fit */
+  .mp-wallpapers__stage { height: 620px !important; }
+  .mp-phone { width: 62vw !important; }
+  .mp-phone__screen { border-radius: 18px !important; }
+  .mp-wcard { width: 52vw !important; }
+
+  /* Photo cards keep desktop proportions */
+  .mp-nl__card--ls,
+  .mp-rn__card--ls { width: 84vw !important; }
+  .mp-nl__card--pt,
+  .mp-rn__card--pt { width: 42vw !important; }
+
+  /* Collections: cards larger for readability */
+  .mp-ccard { width: 82vw !important; }
+}
+
+/* ═══════════════════════════════════════════════════════
+   WALLPAPERS PAGE (wp-*) — ≤768
+═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .wp-header {
+    padding: 24px 20px 16px !important;
+  }
+  .wp-heading {
+    font-size: clamp(22px, 5.5vw, 32px) !important;
+    margin-bottom: 8px !important;
+    line-height: 1.15 !important;
+  }
+  .wp-subtitle {
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+  }
+  .wp-filters {
+    padding: 0 20px 20px !important;
+    gap: 8px !important;
+  }
+  /* Grid: 2-col on 768 (not just default 4→2 rule; make sure padding fits) */
+  .wp-grid {
+    padding: 0 20px 40px !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    column-gap: 12px !important;
+    row-gap: 20px !important;
+  }
+  .wp-card__foot {
+    padding: 8px 0 0 !important;
+    gap: 2px !important;
+  }
+  .wp-card__title,
+  .wp-card__price {
+    font-size: 14px !important;
+  }
+  .wp-card__coll { font-size: 11px !important; }
+  .wp-badge {
+    padding: 2px 8px !important;
+    border-radius: 999px !important;
+    border-width: 1px !important;
+    font-size: 10px !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   WALLPAPERS PAGE — ≤480 (single col too tall — keep 2-col)
+═══════════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  /* Override the earlier .wp-grid 1-col rule — 9:16 cards too tall at 375 width */
+  .wp-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    column-gap: 10px !important;
+    row-gap: 16px !important;
+    padding: 0 20px 32px !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   PRODUCT MODAL (pmod-*) — ≤768
+═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .pmod__toolbar {
+    padding: 12px 20px !important;
+  }
+  .pmod__close {
+    width: 40px !important;
+    height: 40px !important;
+    border-width: 1px !important;
+    font-size: 16px !important;
+  }
+  .pmod__scroll {
+    padding-top: 64px !important;
+  }
+  .pmod__main {
+    display: block !important;
+    grid-template-columns: 1fr !important;
+    padding: 0 20px !important;
+  }
+  .pmod__media-col {
+    margin-bottom: 20px;
+  }
+  .pmod__video {
+    aspect-ratio: 9 / 16;
+    max-height: 60vh;
+    width: 100%;
+    object-fit: cover;
+  }
+  .pmod__top {
+    margin-bottom: 12px !important;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .pmod__title { font-size: 22px !important; }
+  .pmod__price { font-size: 20px !important; margin-left: 8px !important; }
+  .pmod__divider { margin: 0 0 20px !important; border-width: 1px !important; }
+  .pmod__desc-label { font-size: 12px !important; margin: 0 0 8px !important; letter-spacing: 0.05em; }
+  .pmod__desc-text {
+    font-size: 15px !important;
+    line-height: 1.6 !important;
+    margin: 0 0 20px !important;
+  }
+  .pmod__tabs { gap: 8px !important; margin-bottom: 20px !important; }
+  .pmod__tab {
+    font-size: 13px !important;
+    padding: 8px 16px !important;
+  }
+  .pmod__add-to-cart {
+    padding: 14px 20px !important;
+    border-radius: 999px !important;
+    border-width: 1px !important;
+    font-size: 14px !important;
+    min-height: 48px;
+  }
+  .pmod__carousel-section {
+    padding: 0 20px !important;
+    margin-top: 40px !important;
+  }
+  .pmod__carousel-heading {
+    font-size: 18px !important;
+    margin-bottom: 16px !important;
+    padding: 0 !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   PRINT SHOP PAGE (ps-*) — ≤768
+═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .ps-header {
+    padding: 24px 20px 16px !important;
+  }
+  .ps-heading {
+    font-size: clamp(22px, 5.5vw, 32px) !important;
+    margin-bottom: 8px !important;
+    line-height: 1.15 !important;
+  }
+  .ps-subtitle {
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+  }
+  .ps-filters {
+    padding: 0 20px 20px !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .ps-filters::-webkit-scrollbar { display: none; }
+  .ps-filters > * { flex-shrink: 0; }
+
+  .ps-sections {
+    padding: 0 !important;
+  }
+  .ps-collection {
+    margin-bottom: 40px !important;
+  }
+  .ps-collection__header {
+    padding: 0 20px !important;
+    margin-bottom: 16px !important;
+  }
+  .ps-collection__heading {
+    font-size: clamp(20px, 5vw, 28px) !important;
+    margin-bottom: 6px !important;
+  }
+  .ps-collection__tagline {
+    font-size: 13px !important;
+  }
+
+  /* Photo rows — all stack to 1-col on mobile; height auto */
+  .ps-row {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    margin-bottom: 12px !important;
+    padding: 0 20px !important;
+  }
+  /* All row-type height overrides — use aspect-ratio instead of fixed vw */
+  .ps-row--h-h .ps-photo__img-wrap,
+  .ps-row--h-v .ps-photo__img-wrap,
+  .ps-row--v-h .ps-photo__img-wrap,
+  .ps-row--v-v .ps-photo__img-wrap,
+  .ps-row--v-v-v .ps-photo__img-wrap,
+  .ps-row--full .ps-photo__img-wrap,
+  .ps-collection[data-id="etudes"] .ps-row--h-v .ps-photo__img-wrap,
+  .ps-collection[data-id="etudes"] .ps-row--v-h .ps-photo__img-wrap {
+    height: auto !important;
+    aspect-ratio: 3 / 2;
+  }
+  /* Portrait cells use 2:3 */
+  .ps-row--v-v .ps-photo__img-wrap,
+  .ps-row--v-v-v .ps-photo__img-wrap {
+    aspect-ratio: 2 / 3;
+  }
+
+  /* Photo caption */
+  .ps-photo__meta {
+    bottom: 10px !important;
+    left: 12px !important;
+    gap: 2px !important;
+  }
+  .ps-photo__title { font-size: 13px !important; }
+  .ps-photo__coll { font-size: 11px !important; }
+
+  /* Bottom "more offers" section */
+  .ps-more {
+    padding: 24px 0 48px !important;
+  }
+  .ps-more__heading {
+    font-size: 16px !important;
+    padding: 0 20px !important;
+    margin: 0 0 16px !important;
+  }
+  .ps-more__dots { padding: 16px 20px !important; }
+  .ps-back-cta { padding: 24px 20px 12px !important; }
+}
+
+/* ═══════════════════════════════════════════════════════
+   PRINT SHOP — ≤480 photo rows can go 2-col for landscape
+   to preserve density
+═══════════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  /* Keep h-h landscape as 2-col — full-width portraits waste space */
+  .ps-row--h-h {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+  .ps-row--h-h .ps-photo__img-wrap {
+    aspect-ratio: 3 / 2 !important;
+  }
+  /* v-v-v (3-col portraits): 2-col on 480 */
+  .ps-row--v-v-v {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   PRINT SHOP MODAL (psmod-*) — ≤768
+   Frame mockup + info stack vertically
+═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .pmod__main.psmod__main {
+    display: block !important;
+    grid-template-columns: 1fr !important;
+    padding: 0 20px !important;
+  }
+  .psmod__frame-col { margin-bottom: 20px; }
+  .psmod__room {
+    height: auto !important;
+    aspect-ratio: 4 / 3;
+    padding: 24px 24px 40px !important;
+  }
+  .psmod__frame-wrap {
+    border-width: 3px !important;
+    padding: 8px !important;
+    box-shadow:
+      0 4px 20px rgba(0, 0, 0, 0.18),
+      0 2px 6px rgba(0, 0, 0, 0.12) !important;
+  }
+  .psmod__photo {
+    max-width: min(60vw, 240px) !important;
+    max-height: min(60vw, 240px) !important;
+  }
+  .psmod__order-note {
+    font-size: 15px !important;
+    line-height: 1.6 !important;
+    margin: 0 0 20px !important;
+  }
+  .psmod__social-btn {
+    font-size: 14px !important;
+    padding: 12px 20px !important;
+    gap: 8px !important;
+    border-radius: 999px !important;
+    border-width: 1px !important;
+    margin-bottom: 8px !important;
+    min-height: 44px;
+  }
+  .psmod__social-btn svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  .psmod__lightbox-close {
+    top: 16px !important;
+    right: 16px !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   MEDIA PAGE (media-*) — ≤768
+   Article cards stack: image top, text bottom.
+═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .media-brand-label {
+    font-size: 15px !important;
+    margin-top: 4px !important;
+    line-height: 1.4 !important;
+  }
+  .media-section {
+    padding: 24px 20px 40px !important;
+  }
+  .media-heading {
+    font-size: clamp(22px, 5.5vw, 30px) !important;
+    margin-bottom: 8px !important;
+  }
+  .media-sub {
+    font-size: 15px !important;
+    margin-bottom: 32px !important;
+  }
+  .media-articles {
+    gap: 40px !important;
+  }
+  /* Force both left/right variants into a single stacked layout */
+  .media-card,
+  .media-card--left,
+  .media-card--right {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    grid-template-columns: none !important;
+    column-gap: 0 !important;
+  }
+  .media-card--right .media-card__text { order: 2 !important; }
+  .media-card--right .media-card__img-wrap { order: 1 !important; }
+
+  .media-card--left .media-card__img-wrap,
+  .media-card__img-wrap {
+    height: auto !important;
+    min-height: 220px !important;
+    width: 100%;
+  }
+  .media-card__img {
+    position: absolute;
+    top: 0 !important;
+    height: 100% !important;
+  }
+
+  .media-card__text {
+    padding-top: 0 !important;
+  }
+  .media-card__outlet {
+    font-size: clamp(28px, 8vw, 40px) !important;
+    margin-bottom: 8px !important;
+  }
+  .media-card__rule {
+    border-top-width: 1px !important;
+    margin: 0 0 16px !important;
+  }
+  .media-card__title-en {
+    font-size: 16px !important;
+    line-height: 1.4 !important;
+    margin-bottom: 8px !important;
+  }
+  .media-card__title-native {
+    font-size: 14px !important;
+    line-height: 1.45 !important;
+    margin-bottom: 12px !important;
+  }
+  .media-card__excerpt {
+    font-size: 15px !important;
+    line-height: 1.55 !important;
+    margin-bottom: 16px !important;
+  }
+  .media-card__footer {
+    gap: 12px !important;
+    padding-top: 12px !important;
+    flex-wrap: wrap;
+  }
+  .media-card__date {
+    font-size: 11px !important;
+  }
+  .media-cta {
+    margin-top: 24px !important;
+    padding-bottom: 24px !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   POLICY PAGES (terms-of-service, privacy, refund, etc.)
+   Uses .tos-* classes from terms-of-service.css — ≤768
+═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .tos-body {
+    padding: 24px 20px 40px !important;
+    max-width: 100% !important;
+  }
+  .tos-body__title {
+    font-size: clamp(22px, 5.5vw, 30px) !important;
+    margin-bottom: 20px !important;
+    line-height: 1.25 !important;
+  }
+  .tos-body__intro {
+    font-size: 16px !important;
+    line-height: 1.65 !important;
+    text-align: left !important;
+    margin-bottom: 24px !important;
+  }
+  .tos-section {
+    margin-bottom: 24px !important;
+  }
+  .tos-section__heading {
+    font-size: 17px !important;
+    line-height: 1.4 !important;
+    margin-bottom: 12px !important;
+    font-weight: 500;
+  }
+  .tos-section__text,
+  .tos-section__list li,
+  .tos-section__sublist li {
+    font-size: 15px !important;
+    line-height: 1.65 !important;
+    text-align: left !important;
+  }
+  .tos-section__list {
+    gap: 8px !important;
+  }
+  .tos-section__list li,
+  .tos-section__sublist li {
+    padding-left: 20px !important;
+  }
+  .tos-section__list li::before,
+  .tos-section__sublist li::before {
+    font-size: 15px !important;
+  }
+  .tos-section__sublist {
+    margin: 8px 0 0 0 !important;
+    gap: 6px !important;
+  }
+  .tos-section__date {
+    font-size: 14px !important;
+    margin-bottom: 20px !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   CART PAGE (cart-*, ct-*, cf-*) — ≤768
+   Stack table into cards, payment form full-width.
+═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .cart-section {
+    padding: 24px 20px !important;
+  }
+  .cart-brand-label {
+    font-size: 15px !important;
+    margin-top: 4px !important;
+  }
+  /* Table head: hide labels; each row becomes a card */
+  .cart-table__head { display: none !important; }
+
+  .cart-row {
+    display: grid !important;
+    grid-template-columns: 60px 1fr auto !important;
+    grid-template-areas:
+      "thumb info remove"
+      "thumb stepper price";
+    column-gap: 12px !important;
+    row-gap: 8px !important;
+    padding: 16px 0 !important;
+    border-bottom: 1px solid #D9D9D9 !important;
+    align-items: start !important;
+  }
+  .ct-col--product {
+    grid-area: info;
+    gap: 12px !important;
+    align-items: center !important;
+  }
+  .cart-thumb {
+    grid-area: thumb;
+    width: 60px !important;
+  }
+  .cart-item-title { font-size: 14px !important; line-height: 1.35 !important; }
+  .cart-item-cat { font-size: 11px !important; }
+
+  .ct-col--qty { grid-area: stepper; justify-content: flex-start !important; }
+  .ct-col--price { grid-area: price; justify-content: flex-end !important; }
+  .ct-col--del { grid-area: remove; justify-content: flex-end !important; }
+  .cart-stepper__val { font-size: 14px !important; }
+  .cart-item-price { font-size: 14px !important; }
+
+  .cart-empty {
+    padding: 24px 0 !important;
+    font-size: 15px !important;
+    text-align: center !important;
+  }
+
+  /* Summary block */
+  .cart-summary {
+    align-items: flex-end !important;
+    padding: 16px 0 !important;
+    gap: 6px !important;
+  }
+  .cart-summary__label,
+  .cart-total-label { font-size: 13px !important; }
+  .cart-summary__val { font-size: 14px !important; }
+  .cart-total-val { font-size: 20px !important; }
+  .cart-total-row { padding-top: 16px !important; margin-bottom: 32px !important; }
+
+  /* Payment card — full width, no left offset */
+  .cart-payment-section {
+    padding: 0 0 40px 0 !important;
+  }
+  .cart-payment-card {
+    width: 100% !important;
+    border-radius: 12px !important;
+    padding: 20px !important;
+  }
+  .cf {
+    padding: 12px 14px !important;
+    border-radius: 8px !important;
+    border-width: 1px !important;
+    gap: 6px !important;
+  }
+  .cf--method { min-height: 52px !important; }
+  .cf__label { font-size: 12px !important; }
+  .cf__input,
+  .cf__select { font-size: 15px !important; }
+  .cf__vdivider { width: 1px !important; height: 14px !important; }
+}
+
+/* ═══════════════════════════════════════════════════════
+   PRODUCT PAGE — ≤768
+═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .product {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+    padding: 24px 20px !important;
+  }
+  .product__title { font-size: 24px !important; }
+  .product__price { font-size: 18px !important; margin-left: 12px !important; }
+  .product__section { margin-bottom: 24px !important; }
+  .product__section-title {
+    font-size: 16px !important;
+    padding-bottom: 8px !important;
+    margin-bottom: 12px !important;
+  }
+  .product__text { font-size: 15px !important; line-height: 1.6 !important; }
+  .product__add { margin-top: 24px !important; }
+  .more-offers { padding: 32px 20px !important; }
+  .more-offers__label { font-size: 16px !important; margin-bottom: 20px !important; }
+}

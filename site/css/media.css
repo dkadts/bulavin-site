@@ -29,7 +29,7 @@
 ═══════════════════════════════════════════════════════ */
 
 .media-section {
-  padding: 13vw 5.208vw 8.333vw;
+  padding: 13vw 5.208vw 6.25vw;
 }
 
 .media-heading {
@@ -188,5 +188,8 @@
 ═══════════════════════════════════════════════════════ */
 
 .media-cta {
-  margin-top: 6.25vw;
+  display: flex;
+  justify-content: center;
+  margin-top: 2.86vw;
+  padding-bottom: 2.86vw;
 }

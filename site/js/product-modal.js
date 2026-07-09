@@ -13,10 +13,35 @@
   var scrollEl     = document.getElementById('pmodScroll');
   var bsImg        = document.getElementById('pmodBsImg');
   var bsPh         = document.getElementById('pmodBsPh');
+  var bsWrap       = bsImg ? bsImg.parentElement : null;
+  var lightbox     = document.getElementById('pmodLightbox');
+  var lightboxImg  = document.getElementById('pmodLightboxImg');
+  var lightboxClose = document.getElementById('pmodLightboxClose');
   var vidOverlay   = document.getElementById('pmodVidOverlay');
   var vidOverlayV  = document.getElementById('pmodVidOverlayV');
   var vidOverlayX  = document.getElementById('pmodVidOverlayClose');
   if (!modal) return;
+
+  // ── Backstage lightbox ──
+  if (lightbox && lightboxImg && lightboxClose && bsImg) {
+    bsImg.addEventListener('click', function () {
+      if (!bsImg.src || bsImg.style.display === 'none') return;
+      lightboxImg.src = bsImg.src;
+      lightboxImg.alt = bsImg.alt;
+      lightbox.classList.add('pmod__lightbox--open');
+    });
+    lightboxClose.addEventListener('click', function () {
+      lightbox.classList.remove('pmod__lightbox--open');
+    });
+    lightbox.addEventListener('click', function (e) {
+      if (e.target === lightbox) lightbox.classList.remove('pmod__lightbox--open');
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && lightbox.classList.contains('pmod__lightbox--open')) {
+        lightbox.classList.remove('pmod__lightbox--open');
+      }
+    });
+  }
 
   // ── Cart state (delegates to global CART if available) ──
   var currentItem = null;
@@ -26,6 +51,22 @@
     waves:   '../visual/backstages/photo_2026-06-27_17-06-53.jpg',
     spheres: '../visual/backstages/photo_2026-06-27_17-16-22.jpg'
   };
+
+  // Visual affinity between collections (higher = more similar style/mood).
+  // waves   = warm golden light reflections on water, natural, calm
+  // spheres = abstract iridescent 3D objects, dark bg, artificial glow
+  // astro   = real night-sky photography, aurora, cosmic, landscape
+  // solaris = macro liquid surfaces (lava texture + dark ocean), abstract natural
+  // urban   = city night, neon architecture, atmospheric Belgrade
+  var AFFINITY = {
+    waves:   { spheres: 3, astro: 7, solaris: 8, urban: 2 },
+    spheres: { waves:   3, astro: 4, solaris: 6, urban: 7 },
+    astro:   { waves:   7, spheres: 4, solaris: 4, urban: 8 },
+    solaris: { waves:   8, spheres: 6, astro:   4, urban: 2 },
+    urban:   { waves:   2, spheres: 7, astro:   8, solaris: 2 },
+  };
+  var MAX_SUGG      = 8;
+  var ITEMS_PER_COL = 2; // pick this many from each other collection for diversity
 
   // ── Single resize handler array — rebuilt on each openModal call ──
   var resizeHandlers = [];
@@ -206,22 +247,38 @@
     // Restore cart button state for this item
     updateCartBtn(item.id);
 
-    // Backstage photo — per collection
+    // Backstage photo — per collection; hide entire block if none
     var bsSrc = BACKSTAGES[item.collection];
-    if (bsImg && bsPh) {
+    if (bsWrap) {
       if (bsSrc) {
-        bsImg.src          = encodePath(bsSrc);
-        bsImg.style.display = 'block';
-        bsPh.style.display  = 'none';
+        bsWrap.style.display = '';
+        if (bsImg) { bsImg.src = encodePath(bsSrc); bsImg.style.display = 'block'; }
+        if (bsPh)  { bsPh.style.display = 'none'; }
       } else {
-        bsImg.style.display = 'none';
-        bsPh.style.display  = '';
+        bsWrap.style.display = 'none';
       }
     }
 
     // Carousels
     var sameCol  = data.items.filter(function (i) { return i.collection === item.collection && i.id !== item.id; });
-    var otherCol = data.items.filter(function (i) { return i.collection !== item.collection; });
+    // Build diverse suggestions: ITEMS_PER_COL items from each other collection,
+    // collections ordered by visual affinity so most similar appear first.
+    var affinity = AFFINITY[item.collection] || {};
+    var byCol = {};
+    data.items.forEach(function (i) {
+      if (i.collection !== item.collection) {
+        if (!byCol[i.collection]) byCol[i.collection] = [];
+        byCol[i.collection].push(i);
+      }
+    });
+    var collIds = Object.keys(byCol).sort(function (a, b) {
+      return (affinity[b] || 0) - (affinity[a] || 0);
+    });
+    var otherCol = [];
+    collIds.forEach(function (colId) {
+      otherCol = otherCol.concat(byCol[colId].slice(0, ITEMS_PER_COL));
+    });
+    otherCol = otherCol.slice(0, MAX_SUGG);
 
     resizeHandlers.length = 0;
     var rfMore = buildCarousel('pmodMoreStage', 'pmodMoreTrack', 'pmodMoreDots', sameCol);
@@ -238,7 +295,7 @@
     document.body.classList.add('modal-open');
     if (scrollEl) scrollEl.scrollTop = 0;
     lastScrollY = 0;
-    if (toolbar) toolbar.classList.remove('pmod__toolbar--hidden');
+    if (closeBtn) closeBtn.classList.remove('pmod__close--light');
   }
 
   // ── Close modal ──
@@ -247,7 +304,6 @@
     document.body.classList.remove('modal-open');
     resizeHandlers.length = 0;
     if (mainVideo) { mainVideo.pause(); mainVideo.removeAttribute('src'); mainVideo.load(); }
-    if (toolbar) toolbar.classList.remove('pmod__toolbar--hidden');
   }
 
   // ── Expose globally so wallpapers.js card-click can call it ──
@@ -290,17 +346,19 @@
     });
   }
 
-  // ── Toolbar hide/show on scroll (same rule as site header) ──
+  // ── Close button light/dark on scroll ──
   var lastScrollY = 0;
-  if (scrollEl && toolbar) {
+  if (scrollEl && closeBtn) {
     scrollEl.addEventListener('scroll', function () {
-      var y = scrollEl.scrollTop;
-      if (y > lastScrollY && y > 80) {
-        toolbar.classList.add('pmod__toolbar--hidden');
+      lastScrollY = scrollEl.scrollTop;
+      var firstStage = scrollEl.querySelector('.pmod__carousel-stage');
+      if (firstStage) {
+        var stageTop = firstStage.getBoundingClientRect().top;
+        var btnBottom = closeBtn.getBoundingClientRect().bottom;
+        closeBtn.classList.toggle('pmod__close--light', stageTop < btnBottom);
       } else {
-        toolbar.classList.remove('pmod__toolbar--hidden');
+        closeBtn.classList.remove('pmod__close--light');
       }
-      lastScrollY = y;
     }, { passive: true });
   }
 

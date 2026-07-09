@@ -6,3 +6,4 @@ node_modules/
 convert-photos.mjs
 package.json
 package-lock.json
+.gstack/

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="css/reset.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/product.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script defer src="js/mobile-menu.js"></script>
 </head>
 <body>
 
@@ -26,8 +28,19 @@
     <a href="catalog.html">catalog</a>
     <a href="#">portfolio</a>
   </nav>
+  <button class="header__burger" aria-label="Menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
 </header>
 
+<nav class="header__mobile-menu" aria-hidden="true">
+  <a href="main-page.html">home</a>
+  <a href="wallpapers.html">wallpapers</a>
+  <a href="print-shop.html">print shop</a>
+  <a href="#">videostock</a>
+  <a href="media.html">media</a>
+  <a href="cart.html">cart</a>
+</nav>
 <main class="page">
 
   <!-- ─── PRODUCT ─── -->

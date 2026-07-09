@@ -1,20 +1,24 @@
 // ─── Smooth scroll (lerp) ─────────────────────────────────────────
-// Extracted from main-page.js; works on all site pages.
+// Used by: media.html, print-shop.html, cart.html
+// main-page.js has its own inline copy kept in sync with this.
 (function () {
   var targetY  = window.scrollY;
   var currentY = window.scrollY;
   var ease     = 0.10;
   var running  = false;
+  var ignoreScroll = 0;  // counts pending scroll events we triggered ourselves
 
   function step() {
     var diff = targetY - currentY;
     if (Math.abs(diff) < 0.5) {
       currentY = targetY;
+      ignoreScroll++;
       window.scrollTo(0, currentY);
       running = false;
       return;
     }
     currentY += diff * ease;
+    ignoreScroll++;
     window.scrollTo(0, currentY);
     requestAnimationFrame(step);
   }
@@ -31,4 +35,12 @@
     ));
     if (!running) { running = true; requestAnimationFrame(step); }
   }, { passive: false });
-})();
+
+  // Sync when native scroll occurs (scrollbar drag, keyboard arrows, touch swipe)
+  window.addEventListener('scroll', function () {
+    if (ignoreScroll > 0) { ignoreScroll--; return; }
+    currentY = window.scrollY;
+    targetY  = window.scrollY;
+    running  = false;
+  }, { passive: true });
+}());

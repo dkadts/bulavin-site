@@ -90,17 +90,31 @@ body.home {
 }
 .mp-dot {
   display: block;
+  position: relative;
+  box-sizing: content-box;
   height: 0.574vw;
+  width: 1.19vw;
+  border-radius: 1.15vw;
+  background: transparent;
+  background-clip: content-box;
+  cursor: pointer;
+  /* padding extends hit area 2× without affecting layout (negative margin compensates) */
+  padding: 0.574vw 0.3vw;
+  margin: -0.574vw -0.3vw;
+  transition: width 0.3s ease, background 0.3s ease;
+}
+.mp-dot::before {
+  content: '';
+  position: absolute;
+  inset: 0.574vw 0.3vw;       /* sits exactly over content area */
   border-radius: 1.15vw;
   border: 0.04vw solid #303030;
-  transition: width 0.3s ease, background 0.3s ease;
-  width: 1.19vw;
-  background: transparent;
-  cursor: pointer;
+  pointer-events: none;
 }
 .mp-dot--active {
   width: 2.58vw;
   background: #303030;
+  background-clip: content-box;
 }
 
 /* {Next} overlay label inside cards */
@@ -138,11 +152,12 @@ body.home {
   opacity: 1;
   pointer-events: auto;
 }
+
 .mp-hero__slide img {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
   object-fit: cover;
-  object-position: center 40%;
+  object-position: center center;
   display: block;
 }
 
@@ -161,12 +176,12 @@ body.home {
   display: flex;
   justify-content: space-between;
   padding: 0 5.208vw;    /* 100px — aligned with header nav left/right edges */
-  margin-bottom: 9.58vw;
+  margin-bottom: 6.227vw;  /* −35% from 9.58vw */
 }
 .mp-wallpapers__meta-l,
 .mp-wallpapers__meta-r {
   font-family: var(--font-display);
-  font-size: 0.9375vw;   /* same as nav links (1.125rem @ 1920px) */
+  font-size: 1.02vw;
   color: #303030;
   clip-path: inset(0 100% 0 0);
 }
@@ -184,7 +199,7 @@ body.home {
 /* heading */
 .mp-wallpapers__heading {
   line-height: 1.15;
-  margin-bottom: 5vw;
+  margin-bottom: 3.75vw;   /* −25% from 5vw */
   pointer-events: none;
   font-family: var(--font-ui);
   font-size: 2.5vw;
@@ -193,12 +208,12 @@ body.home {
 }
 .mp-wallpapers__heading .section-title__line:nth-child(1) { padding-left: 46.09vw; }
 .mp-wallpapers__heading .section-title__line:nth-child(2) { padding-left: 30.73vw; }
-.mp-wallpapers__heading .section-title__line:nth-child(3) { padding-left: 53.49vw; }
+.mp-wallpapers__heading .section-title__line:nth-child(3) { padding-left: 37.26vw; margin-top: 0.5vw; }
 
 /* ── Cards + Phone stage ── */
 .mp-wallpapers__stage {
   position: relative;
-  height: 36.5vw;         /* phone height: 16.37vw × 998/449 */
+  height: 40.5vw;         /* phone height: 18.007vw × 998/449 ≈ 40.03vw */
   overflow: hidden;
 }
 .mp-wtrack {
@@ -208,109 +223,58 @@ body.home {
   display: flex;
   align-items: flex-end;
   gap: 1.46vw;
-  isolation: isolate; /* contain card stacking contexts so video layers stay below phone */
+  will-change: transform;
+  isolation: isolate;
+  backface-visibility: hidden;
 }
 
-/* product card */
+/* product card — inner styled with .wp-card__* from wallpapers.css */
 .mp-wcard {
   flex-shrink: 0;
-  width: 14.95vw;           /* 287px @ 1920 */
+  width: 14.95vw;
   display: flex;
   flex-direction: column;
+  cursor: pointer;
+  will-change: opacity;
+  transition: opacity 0.35s ease;
 }
-.mp-wcard__media {
-  width: 100%;
-  height: 26.54vw;          /* 510px @ 1920 */
-  background: #878787;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-.mp-wcard__media video,
-.mp-wcard__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* card info below image */
-.mp-wcard__info {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-rows: auto auto;
-  gap: 0.06vw 0;
-  margin-top: 0.55vw;
-  padding: 0 0.35vw;
-}
-.mp-wcard__name {
-  font-family: var(--font-ui);
-  font-size: 0.7vw;
-  color: #303030;
-  grid-column: 1;
-  grid-row: 1;
-}
-.mp-wcard__price {
-  font-family: var(--font-ui);
-  font-size: 0.7vw;
-  color: #303030;
-  grid-column: 2;
-  grid-row: 1;
-  text-align: right;
-}
-.mp-wcard__collection {
-  font-family: var(--font-ui);
-  font-size: 0.525vw;
-  color: #898989;
-  grid-column: 1;
-  grid-row: 2;
-}
-.mp-wcard__badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.08vw 0.77vw;
-  border-radius: 9vw;
-  border: 0.041vw solid #898989;
-  font-family: var(--font-ui);
-  font-size: 0.49vw;
-  color: #898989;
-  grid-column: 2;
-  grid-row: 2;
-  white-space: nowrap;
-}
+/* keep foot text dimmed for non-active cards */
+.mp-wtrack .wp-card__foot { transition: opacity 0.4s ease; will-change: opacity; }
+.mp-wcard:not(.mp-wcard--active) .wp-card__foot { opacity: 0.55; }
 
 /* phone mockup — centered absolute over the card track */
 .mp-phone {
   position: absolute;
   left: 50%;
-  transform: translateX(-50%) translateZ(0); /* translateZ promotes to compositor layer above card videos */
+  transform: translateX(-50%) translateZ(0);
   bottom: 0;
-  width: 16.37vw;           /* 314px @ 1920 */
+  width: 18.007vw;
   aspect-ratio: 449 / 998;
   z-index: 2;
 }
-/* Screen area: matches Group 143.svg mask path (x=10.44,y=17.45 → 439.72,973.57) */
+/* Screen area: matches Group 143.svg mask path */
 .mp-phone__screen {
   position: absolute;
-  top: 1.748%;     /* 17.4473/998 */
-  left: 2.326%;    /* 10.4414/449 */
-  width: 95.607%;  /* 429.277/449 */
-  height: 95.804%; /* 956.126/998 */
+  top: 1.748%;
+  left: 2.326%;
+  width: 95.607%;
+  height: 95.804%;
   overflow: hidden;
-  border-radius: 1.484vw; /* bezier corner ≈40.65px → 40.65/449 × 16.37vw */
+  border-radius: 1.632vw;
   background: #0a0e0f;
 }
-/* Two crossfade video layers */
+/* Phone video layers (vidA + vidB created in JS — A/B crossfade) */
 .mp-phone__vid {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: opacity 0.7s ease;
+  z-index: 1;
+  transition: opacity 0.3s ease;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
-.mp-phone__vid--a { z-index: 1; opacity: 1; }
-.mp-phone__vid--b { z-index: 0; opacity: 0; }
 /* HUD overlay (clock + date + swipe) */
 .mp-phone__hud {
   position: absolute;
@@ -324,7 +288,7 @@ body.home {
 .mp-phone__time {
   margin-top: 15%;
   font-family: -apple-system, 'Helvetica Neue', sans-serif;
-  font-size: 2.5vw;
+  font-size: 2.75vw;
   font-weight: 100;
   color: rgba(255,255,255,0.95);
   line-height: 1;
@@ -332,7 +296,7 @@ body.home {
 }
 .mp-phone__date {
   font-family: -apple-system, 'Helvetica Neue', sans-serif;
-  font-size: 0.52vw;
+  font-size: 0.572vw;
   font-weight: 400;
   color: rgba(255,255,255,0.82);
   margin-top: 0.38vw;
@@ -341,11 +305,11 @@ body.home {
   margin-top: auto;
   margin-bottom: 7%;
   font-family: -apple-system, 'Helvetica Neue', sans-serif;
-  font-size: 0.38vw;
+  font-size: 0.418vw;
   color: rgba(255,255,255,0.6);
   letter-spacing: 0.06em;
 }
-/* SVG frame image overlay (transparent screen shows videos through) */
+/* SVG frame image overlay */
 .mp-phone__frame-img {
   position: absolute;
   inset: 0;
@@ -356,18 +320,17 @@ body.home {
   display: block;
 }
 
-/* active card highlight — info dims for non-active cards */
-.mp-wcard { cursor: pointer; }
-.mp-wcard__info { transition: opacity 0.4s ease; }
-.mp-wcard--active .mp-wcard__info { opacity: 1; }
-.mp-wcard:not(.mp-wcard--active) .mp-wcard__info { opacity: 0.55; }
+/* margin 2.015vw each side = (18.98 - 14.95) / 2 — preserves original phone gap without width change.
+   Both classes share same margin so the fading→active swap in transitionend is layout-neutral (no snap). */
+.mp-wcard--active  { opacity: 0; pointer-events: none; margin-left: 2.015vw; margin-right: 2.015vw; }
+.mp-wcard--fading  { opacity: 0; pointer-events: none; margin-left: 2.015vw; margin-right: 2.015vw; transition-delay: 0.25s; }
 
-/* dots + CTA below wallpapers */
+/* dots + CTA below wallpapers — gap slider→button = 0.73+1.18 = 1.91vw (prev 2.86vw ÷ 1.5) */
 .mp-wallpapers .mp-dots {
-  margin: 2.11vw 0 1.09vw;
+  margin: 2.11vw 0 0.73vw;
 }
 .mp-wallpapers .mp-cta {
-  padding-bottom: 3.5vw;
+  padding: 1.18vw 0 3.5vw;
 }
 
 
@@ -376,7 +339,7 @@ body.home {
 ───────────────────────────────────────────────────── */
 .mp-collections {
   background: linear-gradient(180deg, rgba(242,242,242,0) 0%, rgba(137,137,137,0.03) 100%);
-  padding: 6.2vw 0 0;
+  padding: 4.03vw 0 0;    /* padding-top −35% from 6.2vw */
 }
 
 .mp-collections__heading {
@@ -386,42 +349,50 @@ body.home {
   font-weight: 400;
   color: #303030;
   line-height: 1.15;
-  margin-bottom: 5vw;
+  margin-bottom: 3.75vw;  /* −25% from 5vw */
 }
-/* stage */
+/* stage — 36vw gives 2vw clearance above and below the 32vw active card */
 .mp-collections__stage {
   position: relative;
-  height: 36.5vw;
+  height: 36vw;
   overflow: hidden;
+  cursor: none;
 }
 
+/* gap: 1.46vw — matches Russian North block spacing */
 .mp-ctrack {
   position: absolute;
-  bottom: 0;
+  top: 50%;
+  margin-top: -12.308vw; /* -24.615vw/2: centers track so active card (32vw) fits symmetrically */
   left: 0;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 1.46vw;
+  will-change: transform;
   isolation: isolate;
 }
 
 .mp-ccard {
   flex-shrink: 0;
-  width: 20.31vw;
+  width: 36.923vw;  /* active 48vw ÷ 1.3 */
   position: relative;
-  cursor: pointer;
+  cursor: none;
+  transform-origin: center;
+  transition: transform 0.5s ease;
+  z-index: 1;
 }
 
 .mp-ccard__img {
   width: 100%;
-  height: 27.92vw;
+  height: 24.615vw;  /* active 32vw ÷ 1.3 */
   overflow: hidden;
   background: #878787;
-  transition: height 0.5s ease;
 }
 
-.mp-ccard--active .mp-ccard__img {
-  height: 35.16vw;
+/* scale only — margin set via JS inline style for deterministic offsetLeft reads */
+.mp-ccard--active {
+  transform: scale(1.3);
+  z-index: 2;
 }
 
 .mp-ccard__img img {
@@ -451,12 +422,13 @@ body.home {
   opacity: 0.55;
 }
 
-/* same spacing rhythm as wallpaper block */
+/* 0.11vw: stage has 2vw empty space below active card, 0.11+2=2.11vw visual gap = wallpapers reference */
+/* gap slider→button = 0.73+1.18 = 1.91vw (prev 2.86vw ÷ 1.5) */
 .mp-collections .mp-dots {
-  margin: 2.11vw 0 1.09vw;
+  margin: 0.11vw 0 0.73vw;
 }
 .mp-collections .mp-cta {
-  padding-bottom: 3.5vw;
+  padding: 1.18vw 0 3.5vw;
 }
 
 
@@ -464,13 +436,13 @@ body.home {
    BLOCK 4 — NORTHERN LIGHTS CAROUSEL
 ───────────────────────────────────────────────────── */
 .mp-nl {
-  padding: 9.1vw 0 0;
+  padding: 5.915vw 0 0;   /* padding-top −35% from 9.1vw */
 }
 
 /* heading stagger */
 .mp-nl__heading {
   line-height: 1.15;
-  margin-bottom: 7.08vw;
+  margin-bottom: 5.31vw;  /* −25% from 7.08vw */
   font-family: var(--font-ui);
   font-size: 2.5vw;
   font-weight: 400;
@@ -480,10 +452,10 @@ body.home {
 .mp-nl__heading .section-title__line:nth-child(2) { padding-left: 33.8vw; }
 .mp-nl__heading .section-title__line:nth-child(3) { padding-left: 48.65vw; }
 
-/* carousel stage */
+/* carousel stage — same dimensions as Russian North */
 .mp-nl__stage {
   position: relative;
-  height: 34vw;
+  height: 32vw;
   overflow: hidden;
   cursor: none;
 }
@@ -494,15 +466,16 @@ body.home {
   display: flex;
   align-items: flex-start;
   gap: 1.46vw;
+  will-change: transform;
 }
 
 /* card base */
 .mp-nl__card {
   flex-shrink: 0;
   position: relative;
-  display: block;
   overflow: hidden;
   background: #878787;
+  height: 32vw;
   cursor: none;
 }
 .mp-nl__card img {
@@ -514,12 +487,10 @@ body.home {
 }
 .mp-nl__card:hover img { transform: scale(1.03); }
 
-/* margin-top per card is set via inline style in JS — each photo gets a unique value */
-.mp-nl__card--lg    { width: 24vw; height: 32vw;   }
-.mp-nl__card--md    { width: 20vw; height: 26.7vw; }
-.mp-nl__card--sm    { width: 15vw; height: 20vw;   }
-.mp-nl__card--ls    { width: 30vw; height: 20vw;   }
-.mp-nl__card--ls-sm { width: 20vw; height: 13.3vw; }
+/* landscape 3:2 — same as Russian North ls */
+.mp-nl__card--ls { width: 48vw; }
+/* portrait 2:3 — same as Russian North pt */
+.mp-nl__card--pt { width: 24vw; }
 
 .mp-nl .mp-cta { padding: 2.86vw 0; }
 
@@ -538,13 +509,13 @@ body.home {
    BLOCK 5 — RUSSIAN NORTH CAROUSEL
 ───────────────────────────────────────────────────── */
 .mp-rn {
-  padding: 6vw 0 0;
+  padding: 3.9vw 0 0;    /* padding-top −35% from 6vw */
 }
 
 /* heading stagger */
 .mp-rn__heading {
   line-height: 1.15;
-  margin-bottom: 5vw;
+  margin-bottom: 3.75vw;  /* −25% from 5vw */
   font-family: var(--font-ui);
   font-size: 2.5vw;
   font-weight: 400;
@@ -568,6 +539,7 @@ body.home {
   display: flex;
   align-items: flex-start;
   gap: 1.46vw;
+  will-change: transform;
 }
 
 /* base card — same height for all, top/bottom edges aligned */
@@ -600,12 +572,12 @@ body.home {
    BLOCK 6 — RUSSIAN YOUTH
 ───────────────────────────────────────────────────── */
 .mp-ry {
-  padding: 3.54vw 0 0;
+  padding: 2.301vw 0 0;   /* padding-top −35% from 3.54vw */
 }
 
 .mp-ry__heading-wrap {
   text-align: center;
-  margin-bottom: 2vw;
+  margin-bottom: 1.5vw;   /* −25% from 2vw */
 }
 .mp-ry__heading {
   font-family: var(--font-ui);
@@ -617,7 +589,7 @@ body.home {
   font-family: var(--font-display);
   font-size: 1.458vw;       /* 28px */
   color: #303030;
-  margin-top: 0.3vw;
+  margin-top: 0.15vw;
 }
 
 /* stage: full width, clips the 3 absolutely-positioned slots */
@@ -740,7 +712,7 @@ body.home {
    BLOCK 7 — ABOUT AUTHOR
 ───────────────────────────────────────────────────── */
 .mp-about {
-  padding: 4.58vw 0 5vw;
+  padding: 2.977vw 0 5vw;  /* padding-top −35% from 4.58vw */
 }
 
 .mp-about__heading {
@@ -749,12 +721,12 @@ body.home {
   font-weight: 400;
   color: #303030;
   text-align: center;
-  margin-bottom: 4.79vw;
+  margin-bottom: 3.5925vw;  /* −25% from 4.79vw */
 }
 
 .mp-about__body {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 8.7vw;
   padding: 0 18.33vw 0 18.33vw;  /* 352px left */
 }
@@ -819,7 +791,7 @@ body.home {
    BLOCK 8 — COLLABORATION CTA
 ───────────────────────────────────────────────────── */
 .mp-collab {
-  padding: 5.21vw 5.208vw;  /* 100px — flush with header nav */
+  padding: 3.3865vw 5.208vw 3.91vw;  /* padding-top −35% from 5.21vw */
 }
 
 .mp-collab__heading {
@@ -829,7 +801,7 @@ body.home {
   color: #303030;
   text-align: left;
   line-height: 1.15;
-  margin-bottom: 5.21vw;
+  margin-bottom: 3.9075vw;  /* −25% from 5.21vw */
 }
 .mp-collab__heading .section-title__line:nth-child(1) { padding-left: 22vw; }
 .mp-collab__heading .section-title__line:nth-child(2) { padding-left: 17vw; }
@@ -860,8 +832,10 @@ body.home {
 }
 
 .mp-collab__apply {
-  display: inline-block;
+  display: table;
   margin-top: 2vw;
+  margin-left: auto;
+  margin-right: calc(9vw + 1.5vw);
 }
 
 .mp-collab__field {
@@ -912,7 +886,7 @@ body.home {
    BLOCK 9 — CONTACTS
 ───────────────────────────────────────────────────── */
 .mp-contacts {
-  padding: 5.21vw 0 3vw;
+  padding: 1.9045vw 0 3vw;  /* padding-top −35% from 2.93vw */
   text-align: center;
 }
 .mp-contacts__heading {

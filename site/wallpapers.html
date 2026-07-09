@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="css/main-page.css">
   <link rel="stylesheet" href="css/wallpapers.css">
   <link rel="stylesheet" href="css/product-modal.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script defer src="js/mobile-menu.js"></script>
 </head>
 <body class="wp-page">
 
@@ -37,8 +39,19 @@
       <span class="cart-badge"></span>
     </a>
   </nav>
+  <button class="header__burger" aria-label="Menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
 </header>
 
+<nav class="header__mobile-menu" aria-hidden="true">
+  <a href="main-page.html">home</a>
+  <a href="wallpapers.html">wallpapers</a>
+  <a href="print-shop.html">print shop</a>
+  <a href="#">videostock</a>
+  <a href="media.html">media</a>
+  <a href="cart.html">cart</a>
+</nav>
 <main class="page">
 
   <!-- ─── Page heading ─── -->
@@ -46,15 +59,18 @@
     <h1 class="wp-heading section-title">
       <span class="section-title__line">Dynamic wallpaper</span>
     </h1>
-    <p class="wp-subtitle">All setpacks allowed in quality 720p</p>
+    <p class="wp-subtitle">{All setpacks allowed in quality 720p. The minimum order amount is 15 euros}</p>
   </section>
 
   <!-- ─── Filter pills ─── -->
   <div class="wp-filters">
-    <button class="mp-pill wp-pill wp-pill--active" data-filter="all">all</button>
-    <button class="mp-pill wp-pill" data-filter="waves">waves</button>
-    <button class="mp-pill wp-pill" data-filter="spheres">spheres</button>
-    <button class="mp-pill wp-pill wp-pill--soon" data-filter="bubbles" disabled>bubbles <span class="wp-pill__tag">coming soon</span></button>
+    <button class="mp-pill wp-pill wp-pill--active" data-filter="waves">Waves</button>
+    <button class="mp-pill wp-pill" data-filter="spheres">Spheres</button>
+    <button class="mp-pill wp-pill" data-filter="astro">Astro</button>
+    <button class="mp-pill wp-pill" data-filter="solaris">Solaris</button>
+    <button class="mp-pill wp-pill" data-filter="urban">Urban</button>
+    <button class="mp-pill wp-pill" data-filter="alien-puddle">Alien Puddle</button>
+    <button class="mp-pill wp-pill" data-filter="bubbles">Bubbles</button>
   </div>
 
   <!-- ─── Card grid (populated by wallpapers.js) ─── -->
@@ -93,7 +109,6 @@
           <button class="mp-pill pmod__tab">Delivery and return</button>
         </div>
         <button class="pmod__add-to-cart" id="pmodAddBtn">add to cart</button>
-        <p class="pmod__bs-label">{backstage}</p>
         <div class="pmod__backstage">
           <img class="pmod__backstage-img" id="pmodBsImg" alt="backstage" style="display:none">
           <span class="pmod__backstage-ph" id="pmodBsPh">coming soon</span>
@@ -151,13 +166,13 @@
 
       <div class="mp-footer__links">
         <div class="mp-footer__col">
-          <a href="#">terms of service and conditions of sale</a>
-          <a href="#">refund and cancellation policy</a>
-          <a href="#">shipping and delivery policy</a>
+          <a href="terms-of-service.html">terms of service and conditions of sale</a>
+          <a href="refund-and-cancellation-policy.html">refund and cancellation policy</a>
+          <a href="shipping-and-delivery-policy.html">shipping and delivery policy</a>
         </div>
         <div class="mp-footer__col">
-          <a href="#">privacy policy</a>
-          <a href="#">legal notice</a>
+          <a href="privacy-policy.html">privacy policy</a>
+          <a href="legal-notice.html">legal notice</a>
         </div>
         <div class="mp-footer__col mp-footer__col--right">
           <a href="mailto:yasastudios@gmail.com">email: yasastudios@gmail.com</a>
@@ -206,13 +221,13 @@
 
   <div class="mp-footer__links">
     <div class="mp-footer__col">
-      <a href="#">terms of service and conditions of sale</a>
-      <a href="#">refund and cancellation policy</a>
-      <a href="#">shipping and delivery policy</a>
+      <a href="terms-of-service.html">terms of service and conditions of sale</a>
+      <a href="refund-and-cancellation-policy.html">refund and cancellation policy</a>
+      <a href="shipping-and-delivery-policy.html">shipping and delivery policy</a>
     </div>
     <div class="mp-footer__col">
-      <a href="#">privacy policy</a>
-      <a href="#">legal notice</a>
+      <a href="privacy-policy.html">privacy policy</a>
+      <a href="legal-notice.html">legal notice</a>
     </div>
     <div class="mp-footer__col mp-footer__col--right">
       <a href="mailto:yasastudios@gmail.com">email: yasastudios@gmail.com</a>
@@ -229,5 +244,10 @@
 <script src="js/wallpapers.js"></script>
 <script src="js/product-modal.js"></script>
 <script src="js/social.js"></script>
+
+<div class="pmod__lightbox" id="pmodLightbox" role="dialog" aria-modal="true" aria-label="Full size photo">
+  <button class="pmod__lightbox-close" id="pmodLightboxClose" aria-label="Close">✕</button>
+  <img class="pmod__lightbox-img" id="pmodLightboxImg" src="" alt="">
+</div>
 </body>
 </html>

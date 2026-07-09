@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/main-page.css">
   <link rel="stylesheet" href="css/media.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script defer src="js/mobile-menu.js"></script>
 </head>
 <body class="media-page">
 
@@ -35,8 +37,19 @@
       <span class="cart-badge"></span>
     </a>
   </nav>
+  <button class="header__burger" aria-label="Menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
 </header>
 
+<nav class="header__mobile-menu" aria-hidden="true">
+  <a href="main-page.html">home</a>
+  <a href="wallpapers.html">wallpapers</a>
+  <a href="print-shop.html">print shop</a>
+  <a href="#">videostock</a>
+  <a href="media.html">media</a>
+  <a href="cart.html">cart</a>
+</nav>
 <!-- ─── MAIN ─── -->
 <main class="page media-page">
   <section class="media-section">
@@ -47,16 +60,71 @@
     <div class="media-articles" id="mediaArticles"></div>
 
     <div class="media-cta">
-      <a href="wallpapers.html" class="mp-pill">go to shop</a>
+      <a href="wallpapers.html" class="mp-pill">back to shop</a>
     </div>
 
   </section>
+
+  <!-- ── Contacts ── -->
+  <section class="mp-contacts">
+    <h2 class="mp-contacts__heading section-title">
+      <span class="section-title__line">Contacts</span>
+    </h2>
+  </section>
+
 </main>
+
+<!-- ─── FOOTER ─── -->
+<footer class="mp-footer">
+
+  <div class="mp-footer__top">
+    <p class="mp-footer__follow">{follow author on social networks}</p>
+    <div class="mp-footer__socials">
+      <a href="#" data-social="instagram" class="mp-footer__icon" aria-label="Instagram">
+        <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M37.5 12.5H22.5C16.9772 12.5 12.5 16.9772 12.5 22.5V37.5C12.5 43.0228 16.9772 47.5 22.5 47.5H37.5C43.0228 47.5 47.5 43.0228 47.5 37.5V22.5C47.5 16.9772 43.0228 12.5 37.5 12.5Z" stroke="#303030" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M30 37.5C25.8579 37.5 22.5 34.1421 22.5 30C22.5 25.8579 25.8579 22.5 30 22.5C34.1421 22.5 37.5 25.8579 37.5 30C37.5 31.9891 36.7098 33.8968 35.3033 35.3033C33.8968 36.7098 31.9891 37.5 30 37.5Z" stroke="#303030" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="37.5" y="22.5" width="5" height="5" rx="2.5" transform="rotate(-90 37.5 22.5)" fill="#303030"/>
+          <rect x="38.75" y="21.25" width="2.5" height="2.5" rx="1.25" transform="rotate(-90 38.75 21.25)" stroke="#303030" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </a>
+      <a href="#" data-social="patreon" class="mp-footer__icon" aria-label="Patreon">
+        <svg width="35" height="35" viewBox="0 0 35 35" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2.91602 3.4668H8.05842V31.534H2.91602V3.4668Z" fill="#303030"/>
+          <path d="M32.0827 13.9876C32.0827 19.7981 27.3723 24.5085 21.5619 24.5085C15.7514 24.5085 11.041 19.7981 11.041 13.9876C11.041 8.17714 15.7514 3.4668 21.5619 3.4668C27.3723 3.4668 32.0827 8.17714 32.0827 13.9876Z" fill="#303030"/>
+        </svg>
+      </a>
+      <a href="#" data-social="youtube" class="mp-footer__icon" aria-label="YouTube">
+        <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M44.17 47.5071C49.9309 47.7168 54.775 43.2249 55 37.4646V22.5496C54.775 16.7892 49.9309 12.2973 44.17 12.5071H15.83C10.0691 12.2973 5.22495 16.7892 5 22.5496V37.4646C5.22495 43.2249 10.0691 47.7168 15.83 47.5071H44.17Z" stroke="#303030" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M28.77 22.9438L36.6725 28.3138C37.1844 28.6127 37.4992 29.1609 37.4992 29.7538C37.4992 30.3466 37.1844 30.8948 36.6725 31.1938L28.77 37.0688C27.27 38.0862 25 37.2138 25 35.6288V24.3788C25 22.7963 27.2725 21.9263 28.77 22.9438Z" stroke="#303030" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="mp-footer__links">
+    <div class="mp-footer__col">
+      <a href="terms-of-service.html">terms of service and conditions of sale</a>
+      <a href="refund-and-cancellation-policy.html">refund and cancellation policy</a>
+      <a href="shipping-and-delivery-policy.html">shipping and delivery policy</a>
+    </div>
+    <div class="mp-footer__col">
+      <a href="privacy-policy.html">privacy policy</a>
+      <a href="legal-notice.html">legal notice</a>
+    </div>
+    <div class="mp-footer__col mp-footer__col--right">
+      <a href="mailto:yasastudios@gmail.com">email: yasastudios@gmail.com</a>
+    </div>
+  </div>
+
+</footer>
 
 <script src="data/media.js"></script>
 <script src="js/cart-state.js"></script>
 <script src="js/cart-badge.js"></script>
 <script src="js/smooth-scroll.js"></script>
+<script src="js/social.js"></script>
 <script>
 (function () {
   var data = window.MEDIA_DATA;
@@ -233,6 +301,18 @@
     }
     lastY = y;
   }, { passive: true });
+}());
+
+// ─── Section title line reveal (IntersectionObserver) ────────────────
+(function () {
+  var lines = document.querySelectorAll('.section-title__line');
+  if (!lines.length) return;
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.15 });
+  lines.forEach(function (l) { obs.observe(l); });
 }());
 </script>
 

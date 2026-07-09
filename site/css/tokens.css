@@ -1,5 +1,21 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&display=swap');
-@import url('https://fonts.bunny.net/css?family=gilroy:400,500,700,800');
+
+/* Gilroy — self-hosted, licensed. Regular (400) + Medium (500).
+   Bold (700+) still synthesizes until Gilroy-Bold.woff2 is added. */
+@font-face {
+  font-family: 'Gilroy';
+  src: url('../fonts/Gilroy-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Gilroy';
+  src: url('../fonts/Gilroy-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   --bg:       #F2F2F2;

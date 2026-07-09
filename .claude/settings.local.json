@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/danil/.claude/skills/gstack/**)",
+      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\danil\\\\.claude\\\\skills\\\\gstack\" -Directory | Where-Object { $_.Name -notmatch \"node_modules|\\\\.git\" } | Select-Object Name | Sort-Object Name)",
+      "PowerShell(head -50)"
+    ]
+  }
+}
