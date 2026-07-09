@@ -69,13 +69,6 @@
         desc: 'The opener: slow rotation in deep black, violet light catching one edge at a time. A surface that holds everything and shows nothing — presence through the minimal logic of a perfect form.'
       },
       {
-        id: 'sp02', collection: 'spheres',
-        title: 'Blue Sphere II',    price: '15 €', badge: 'special offer',
-        video:     BASE + 'spheres/preview/ЛУП сфера2 prv.mp4',
-        videoFull: BASE + 'spheres/ЛУП сфера2.mp4',
-        desc: 'Closer in, cooler tones. The sphere breathes slightly in deep blue, as if something inside it is alive and unhurried. The light arrives from a direction that keeps changing.'
-      },
-      {
         id: 'sp03', collection: 'spheres',
         title: 'Gold Sphere III',   price: '15 €', badge: 'bestseller',
         video:     BASE + 'spheres/preview/ЛУП сфера3 prv.mp4',
@@ -95,13 +88,6 @@
         video:     BASE + 'spheres/preview/ЛУП сфера 5 prv.mp4',
         videoFull: BASE + 'spheres/ЛУП сфера 5-1.mp4',
         desc: 'Slower, more colour — the feeling of something completing a cycle. End of loop, beginning again in deepest green. The sphere that feels most like something growing.'
-      },
-      {
-        id: 'sp06', collection: 'spheres',
-        title: 'Rose Sphere VI',    price: '15 €', badge: 'special offer',
-        video:     BASE + 'spheres/preview/ЛУП сфера6 prv.mp4',
-        videoFull: BASE + 'spheres/ЛУП сфера6.mp4',
-        desc: 'Soft and persistent — a rose-tinted surface that absorbs light differently at every angle. Gentle but impossible to ignore. The most quietly confident object in the collection.'
       },
       {
         id: 'sp07', collection: 'spheres',

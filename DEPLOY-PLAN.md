@@ -109,11 +109,9 @@ full    → {id}.mp4        (wr01.mp4)
 | wr05 | ЛУП блики5 prv.mp4 | wr05-prv.mp4 | ЛУП блики5.mp4 | wr05.mp4 |
 | wr06 | ЛУП блики6 prv.mp4 | wr06-prv.mp4 | ЛУП блики6.mp4 | wr06.mp4 |
 | sp01 | ЛУП сфера1 prv.mp4 | sp01-prv.mp4 | ЛУП сфера1.mp4 | sp01.mp4 |
-| sp02 | ЛУП сфера2 prv.mp4 | sp02-prv.mp4 | ЛУП сфера2.mp4 | sp02.mp4 |
 | sp03 | ЛУП сфера3 prv.mp4 | sp03-prv.mp4 | ЛУП сфера3.mp4 | sp03.mp4 |
 | sp04 | ЛУП сфера4 prv.mp4 | sp04-prv.mp4 | ЛУП сфера4.mp4 | sp04.mp4 |
 | sp05 | ЛУП сфера 5 prv.mp4 | sp05-prv.mp4 | ЛУП сфера 5-1.mp4 | sp05.mp4 |
-| sp06 | ЛУП сфера6 prv.mp4 | sp06-prv.mp4 | ЛУП сфера6.mp4 | sp06.mp4 |
 | sp07 | ЛУП сфера7 prv.mp4 | sp07-prv.mp4 | ЛУП сфера7.mp4 | sp07.mp4 |
 | sp08 | ЛУП сфера8 prv.mp4 | sp08-prv.mp4 | ЛУП сфера8.mp4 | sp08.mp4 |
 | sp09 | ЛУП сфера 8 черная prv.mp4 | sp09-prv.mp4 | ЛУП сфера 8 черная.mp4 | sp09.mp4 |
@@ -240,8 +238,8 @@ ALLOWED_ORIGIN=https://[домен]
 module.exports = {
   PRICES: {
     wr01:15, wr02:15, wr03:15, wr04:15, wr05:15, wr06:15,
-    sp01:15, sp02:15, sp03:15, sp04:15, sp05:15,
-    sp06:15, sp07:15, sp08:15, sp09:15,
+    sp01:15, sp03:15, sp04:15, sp05:15,
+    sp07:15, sp08:15, sp09:15,
     at01:5, at02:5, at03:5,
     sl01:5, sl02:5, sl03:5, sl04:5,
     ur01:5, ur02:5, ur03:5, ur04:5, ur05:5,
