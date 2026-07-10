@@ -23,4 +23,41 @@
 ## Формат коммита
 
 Атомарный, императивное настоящее, scope из имени элемента.
+Формат: `<type>(<scope>): <imperative>` — `type` ∈ {`fix`, `feat`, `perf`, `chore`, `refactor`, `docs`}; `scope` = имя элемента/страницы (`cart`, `catalog`, `product`, `header`, `tokens`, `deploy`, `session`).
 Примеры: `fix(cart): align filter pills to left margin`, `fix(catalog): switch price to Playfair 1.25vw`.
+
+При `git commit` — всегда указывать файлы явно (`git commit -o <file1> <file2> -m "..."`), не полагаться на состояние индекса. Голый `git commit` может захватить чужую WIP-работу и нарушить Правило №4.
+
+## Start of session (для ИИ-агентов)
+
+Не читать `site/**/*.{html,css,js}` без явной необходимости — это нарушает Правило №1 и жжёт токены. Вместо этого:
+
+1. `git log --oneline -20` — что менялось последним.
+2. `git status` — что в работе прямо сейчас.
+3. Прочитать [DESIGN.md](DESIGN.md) и [site/css/tokens.css](site/css/tokens.css) — единственный источник правды по дизайн-системе.
+4. По задаче пользователя восстановить контекст через scope-фильтр: `git log --grep="<scope>" --oneline` (например, `git log --grep="cart"`).
+5. Только теперь читать конкретный файл, который нужно править.
+
+## File architecture
+
+**Root** (git-tracked): [CLAUDE.md](CLAUDE.md), [DESIGN.md](DESIGN.md), [README.md](README.md), [vercel.json](vercel.json), `.gitignore`.
+
+**Локально только** (в `.gitignore`): `visual/` (фото-исходники), `UI-UX/` (рабочие заметки), `structure/`, `reference-visual-site/`, `node_modules/`, `.gstack/`, `package.json`, `convert-photos.mjs`.
+
+**Deployed content** — всё внутри [site/](site/):
+
+| Категория | Файлы | Назначение |
+|---|---|---|
+| Pages | `index.html`, `main-page.html`, `catalog.html`, `product.html`, `cart.html`, `wallpapers.html`, `print-shop.html`, `media.html`, `legal-notice.html`, `privacy-policy.html`, `terms-of-service.html`, `refund-and-cancellation-policy.html`, `shipping-and-delivery-policy.html` | HTML-страницы |
+| Global CSS | `css/reset.css`, `css/tokens.css`, `css/layout.css`, `css/responsive.css`, `css/page-transition.css` | Общий каркас, дизайн-переменные |
+| Page CSS | `css/main-page.css`, `css/catalog.css`, `css/product.css`, `css/cart.css`, `css/wallpapers.css`, `css/print-shop.css`, `css/media.css`, `css/product-modal.css`, `css/terms-of-service.css`, `css/main.css` | Одна CSS на страницу/компонент |
+| Global JS | `js/main.js`, `js/cart-state.js`, `js/cart-badge.js`, `js/mobile-menu.js`, `js/smooth-scroll.js`, `js/page-transition.js`, `js/social.js` | Общий бутстрап, корзина, навигация |
+| Page JS | `js/main-page.js`, `js/product-modal.js`, `js/print-shop.js`, `js/print-shop-modal.js`, `js/wallpapers.js` | Логика интерактивной страницы |
+| Assets | `fonts/`, `media/` | Self-hosted шрифты (Gilroy) и изображения |
+
+## Design source of truth
+
+- **Императив:** [site/css/tokens.css](site/css/tokens.css) — единственный источник цветов, шрифтов, spacing, easing, durations, breakpoints, z-index. Изменение любой дизайн-константы начинается **здесь**.
+- **Спек:** [DESIGN.md](DESIGN.md) — что и почему (aesthetic, anti-patterns, decisions log).
+- **Рабочие заметки:** `UI-UX/*.md` — локально, gitignored, **не** source of truth.
+- **JS ↔ CSS:** JS обращается к дизайн-переменным через `getComputedStyle(document.documentElement).getPropertyValue('--ease')`. Хардкод cubic-bezier / ms / hex в JS — нарушение Правила №2.
