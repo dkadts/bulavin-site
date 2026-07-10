@@ -52,4 +52,14 @@
   --dur-medium: 400ms;
   --dur-long:   700ms;
   --dur-reveal: 900ms;
+
+  --bp-sm:  600px;
+  --bp-md:  900px;
+  --bp-lg:  1200px;
+  --bp-xl:  1600px;
+
+  --z-base:   0;
+  --z-header: 100;
+  --z-modal:  1000;
+  --z-cursor: 9999;
 }
