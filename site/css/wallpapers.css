@@ -225,20 +225,21 @@
 
 
 /* ═══════════════════════════════════════════════════════
-   OVERVIEW — dots pulled up close to the carousel labels.
-   Carousel padding-bottom (3vw) is preserved; negative
-   margin-top eats into it so dots sit ~1vw below labels.
-   Page footer top padding is zeroed in tandem so contacts
-   rise to the slidebar's previous vertical position.
+   OVERVIEW — dots BELOW the carousel.
+   Carousel→dots gap: 2.11vw (mirrors main-page wallpapers
+   block: .mp-wallpapers .mp-dots margin-top).
+   Dots→contacts gap: 10.24vw total = footer padding-top
+   (mirrors print-shop swamps: 8.333vw .ps-more padding-bottom
+   + 1.9045vw .mp-contacts padding-top).
 ═══════════════════════════════════════════════════════ */
 
 .wp-col-dots {
-  margin-top: -2vw;
-  padding: 0 5.208vw 2vw;
+  margin: 2.11vw 0 0;
+  padding: 0 5.208vw 0;
 }
 
 .wp-page > .mp-footer {
-  padding-top: 0;
+  padding-top: 10.24vw;
 }
 
 

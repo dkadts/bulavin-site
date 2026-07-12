@@ -7,7 +7,7 @@
 1. **Жёсткая изоляция.** Правки только в файлах, которые пользователь указал явно. Не «улучшать», не рефакторить, не трогать соседний код.
 2. **Запрет на хардкод.** Сначала искать существующие CSS-переменные / design tokens. Если нужного значения нет — **спросить у пользователя**, прежде чем писать фиксированные `px`.
 3. **Алгоритмический подход.** Отступы и размеры считаются через Flexbox / Grid / `calc()` от родителя. Никаких «на глаз».
-4. **Один коммит = одна деталь.** После успешной правки — атомарный `git commit`, сессия завершается. Не копить историю разных элементов в одном окне.
+4. **Коммиты — за пользователем.** Я НЕ запускаю `git add`, `git commit`, `git push`, `git reset` и любые команды, меняющие git-историю или индекс. После правки — сессия завершается без коммита. Пользователь коммитит и версионирует сам.
 
 ## Design-константы проекта
 
@@ -20,13 +20,19 @@
 - Playfair: body `1.25vw`, captions `1.458vw`
 - Gilroy: section headings `2.5vw`, product headings `1.875vw`, pills `0.948vw`
 
-## Формат коммита
+**Отступ «последний контент → блок контактов» (включая заголовок): `10.24vw`.**
+Реф: [print-shop.html#swamps](site/print-shop.html) → `.ps-more padding-bottom: 8.333vw` + `.mp-contacts padding-top: 1.9045vw`.
+Реализация: 8.333vw padding-bottom на предыдущей секции + 1.9045vw padding-top на `.mp-contacts`.
+На страницах без `.mp-contacts` (напр. `wallpapers.html`) — `10.24vw padding-top` на `.mp-footer` напрямую.
+
+**Отступ «карусель → dots»: `2.11vw` (margin-top на `.mp-dots`).**
+Реф: [main-page.html](site/main-page.html) блок wallpapers → `.mp-wallpapers .mp-dots { margin: 2.11vw 0 0.73vw }`.
+
+## Формат коммита (для справки — коммитит пользователь)
 
 Атомарный, императивное настоящее, scope из имени элемента.
 Формат: `<type>(<scope>): <imperative>` — `type` ∈ {`fix`, `feat`, `perf`, `chore`, `refactor`, `docs`}; `scope` = имя элемента/страницы (`cart`, `catalog`, `product`, `header`, `tokens`, `deploy`, `session`).
 Примеры: `fix(cart): align filter pills to left margin`, `fix(catalog): switch price to Playfair 1.25vw`.
-
-При `git commit` — всегда указывать файлы явно (`git commit -o <file1> <file2> -m "..."`), не полагаться на состояние индекса. Голый `git commit` может захватить чужую WIP-работу и нарушить Правило №4.
 
 ## Start of session (для ИИ-агентов)
 
