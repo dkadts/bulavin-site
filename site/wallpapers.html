@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/wallpapers.css">
   <link rel="stylesheet" href="css/product-modal.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/page-transition.css">
   <script defer src="js/mobile-menu.js"></script>
 </head>
 <body class="wp-page">
@@ -54,37 +55,21 @@
 </nav>
 <main class="page">
 
-  <!-- ─── Page heading ─── -->
-  <section class="wp-header">
-    <h1 class="wp-heading section-title">
-      <span class="section-title__line">Dynamic wallpaper</span>
-    </h1>
-    <p class="wp-subtitle">{All setpacks allowed in quality 720p. The minimum order amount is 15 euros}</p>
-  </section>
+  <!-- ─── Overview: collection carousel + dots below ─── -->
+  <div class="wp-col-nav" id="wpColNav"></div>
+  <div class="mp-dots wp-col-dots" id="wpColDots"></div>
 
-  <!-- ─── Filter pills ─── -->
-  <div class="wp-filters">
-    <button class="mp-pill wp-pill wp-pill--active" data-filter="waves">Waves</button>
-    <button class="mp-pill wp-pill" data-filter="spheres">Spheres</button>
-    <button class="mp-pill wp-pill" data-filter="astro">Astro</button>
-    <button class="mp-pill wp-pill" data-filter="solaris">Solaris</button>
-    <button class="mp-pill wp-pill" data-filter="urban">Urban</button>
-    <button class="mp-pill wp-pill" data-filter="alien-puddle">Alien Puddle</button>
-    <button class="mp-pill wp-pill" data-filter="bubbles">Bubbles</button>
+  <!-- ─── Detail: grid on top, collection nav carousel below ─── -->
+  <div class="wp-detail" id="wpDetail" style="display:none">
+    <div class="wp-grid" id="wpGrid"></div>
+
+    <div class="wp-detail-nav" id="wpDetailNav"></div>
   </div>
-
-  <!-- ─── Card grid (populated by wallpapers.js) ─── -->
-  <div class="wp-grid" id="wpGrid"></div>
 
 </main>
 
 <!-- ─── PRODUCT MODAL ─── -->
 <div class="pmod" id="productModal" role="dialog" aria-modal="true" aria-label="Product detail">
-
-  <!-- Toolbar — flex sibling of scroll, never scrolls -->
-  <div class="pmod__toolbar">
-    <button class="pmod__close" id="pmodClose" aria-label="Close product">✕</button>
-  </div>
 
   <!-- Scrollable modal body -->
   <div class="pmod__scroll" id="pmodScroll">
@@ -98,8 +83,11 @@
 
       <div class="pmod__info-col">
         <div class="pmod__top">
-          <h2 class="pmod__title" id="pmodTitle"></h2>
-          <span class="pmod__price" id="pmodPrice"></span>
+          <div class="pmod__top-left">
+            <h2 class="pmod__title" id="pmodTitle"></h2>
+            <span class="pmod__price" id="pmodPrice"></span>
+          </div>
+          <button class="pmod__close" id="pmodClose" aria-label="Close product">✕</button>
         </div>
         <hr class="pmod__divider">
         <p class="pmod__desc-label">Description</p>
@@ -135,6 +123,15 @@
       <div class="pmod__carousel-dots" id="pmodSuggDots"></div>
     </section>
 
+    <!-- ── Dynamic wallpaper collections (click → detail view for that collection) ── -->
+    <section class="pmod__carousel-section pmod__dwc-section">
+      <h2 class="pmod__carousel-heading">{more offers. Dynamic wallpaper collections}</h2>
+      <div class="pmod__carousel-stage" id="pmodDwcStage">
+        <div class="pmod__carousel-track" id="pmodDwcTrack"></div>
+      </div>
+      <div class="pmod__carousel-dots" id="pmodDwcDots"></div>
+    </section>
+
     <!-- ── Footer inside modal ── -->
     <footer class="mp-footer">
 
@@ -149,7 +146,7 @@
               <rect x="38.75" y="21.25" width="2.5" height="2.5" rx="1.25" transform="rotate(-90 38.75 21.25)" stroke="#303030" stroke-width="2" stroke-linecap="round"/>
             </svg>
           </a>
-          <a href="#" data-social="patreon" class="mp-footer__icon" aria-label="Patreon">
+          <a href="https://patreon.com/YarBulavin?utm_medium=unknown&utm_source=join_link&utm_campaign=creatorshare_fan&utm_content=copyLink" target="_blank" rel="noopener" data-social="patreon" class="mp-footer__icon" aria-label="Patreon">
             <svg width="35" height="35" viewBox="0 0 35 35" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M2.91602 3.4668H8.05842V31.534H2.91602V3.4668Z" fill="#303030"/>
               <path d="M32.0827 13.9876C32.0827 19.7981 27.3723 24.5085 21.5619 24.5085C15.7514 24.5085 11.041 19.7981 11.041 13.9876C11.041 8.17714 15.7514 3.4668 21.5619 3.4668C27.3723 3.4668 32.0827 8.17714 32.0827 13.9876Z" fill="#303030"/>
@@ -204,7 +201,7 @@
           <rect x="38.75" y="21.25" width="2.5" height="2.5" rx="1.25" transform="rotate(-90 38.75 21.25)" stroke="#303030" stroke-width="2" stroke-linecap="round"/>
         </svg>
       </a>
-      <a href="#" data-social="patreon" class="mp-footer__icon" aria-label="Patreon">
+      <a href="https://patreon.com/YarBulavin?utm_medium=unknown&utm_source=join_link&utm_campaign=creatorshare_fan&utm_content=copyLink" target="_blank" rel="noopener" data-social="patreon" class="mp-footer__icon" aria-label="Patreon">
         <svg width="35" height="35" viewBox="0 0 35 35" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M2.91602 3.4668H8.05842V31.534H2.91602V3.4668Z" fill="#303030"/>
           <path d="M32.0827 13.9876C32.0827 19.7981 27.3723 24.5085 21.5619 24.5085C15.7514 24.5085 11.041 19.7981 11.041 13.9876C11.041 8.17714 15.7514 3.4668 21.5619 3.4668C27.3723 3.4668 32.0827 8.17714 32.0827 13.9876Z" fill="#303030"/>
@@ -236,6 +233,9 @@
 
 </footer>
 
+<!-- Carousel cursor (for product modal carousels) -->
+<div class="pmod__cursor" id="psCursor"></div>
+
 <script src="data/wallpapers.js"></script>
 <script src="js/cart-state.js"></script>
 <script src="js/cart-badge.js"></script>
@@ -249,5 +249,6 @@
   <button class="pmod__lightbox-close" id="pmodLightboxClose" aria-label="Close">✕</button>
   <img class="pmod__lightbox-img" id="pmodLightboxImg" src="" alt="">
 </div>
+<script defer src="js/page-transition.js"></script>
 </body>
 </html>

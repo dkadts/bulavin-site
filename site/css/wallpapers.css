@@ -161,7 +161,7 @@
 
 .wp-col-nav {
   overflow: hidden;
-  padding: 10.5vw 0 3vw;   /* matches ps-header top padding on print-shop */
+  padding: 10.5vw 0 1.5vw;   /* bottom halved (was 3vw) to tighten label -> dots gap */
   clip-path: inset(0 5.208vw);
   cursor: none;
 }
@@ -226,15 +226,17 @@
 
 /* ═══════════════════════════════════════════════════════
    OVERVIEW — dots BELOW the carousel.
-   Carousel→dots gap: 2.11vw (mirrors main-page wallpapers
-   block: .mp-wallpapers .mp-dots margin-top).
-   Dots→contacts gap: 10.24vw total = footer padding-top
+   Label -> dots gap halved (label already carries visual
+   weight the main-page phone-stage reference doesn't):
+     carousel padding-bottom 1.5vw + dots margin-top 1.055vw
+     = 2.555vw total (was 3 + 2.11 = 5.11vw).
+   Dots -> contacts gap: 10.24vw total = footer padding-top
    (mirrors print-shop swamps: 8.333vw .ps-more padding-bottom
    + 1.9045vw .mp-contacts padding-top).
 ═══════════════════════════════════════════════════════ */
 
 .wp-col-dots {
-  margin: 2.11vw 0 0;
+  margin: 1.055vw 0 0;
   padding: 0 5.208vw 0;
 }
 
@@ -263,7 +265,7 @@
    bottom padding same as before to preserve space to the back button. */
 .wp-detail-nav {
   overflow: hidden;
-  padding: 2vw 0 9.375vw;
+  padding: 2vw 0 0;   /* bottom 0 — 10.24vw gap to footer comes from .wp-page > .mp-footer padding-top */
   clip-path: inset(0 5.208vw);
   cursor: none;
 }
@@ -345,20 +347,6 @@
   display: none;
 }
 
-
-/* ═══════════════════════════════════════════════════════
-   DETAIL MODE — back-to-collections button
-═══════════════════════════════════════════════════════ */
-
-.wp-back-cta {
-  padding: 3vw 5.208vw 6.25vw;
-  display: flex;
-  justify-content: center;
-}
-
-.wp-back-btn {
-  cursor: pointer;
-}
 
 /* ─── Hover shimmer on card media ─── */
 .wp-card__media::after {
