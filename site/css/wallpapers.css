@@ -63,10 +63,10 @@
 }
 
 /* ─── Card grid ─── */
-/* Detail-view order: grid → carousel → back button.
-   Grid is first now so it inherits the top space previously carried by wp-detail-nav (9.375vw). */
+/* Detail-view order: carousel (top) -> grid.
+   Top padding zeroed — 9.375vw top space now sits on .wp-detail-nav above. */
 .wp-grid {
-  padding: 9.375vw 5.208vw 2vw;
+  padding: 0 5.208vw 2vw;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   column-gap: 2.1vw;
@@ -78,6 +78,10 @@
   display: flex;
   flex-direction: column;
   cursor: pointer;
+  /* Isolate paint/layout to card bounds so 33 cards don't cascade layout work.
+     will-change removed — 33 pre-promoted layers strain the compositor;
+     the video already owns a GPU layer via its translateZ(0). */
+  contain: layout paint;
 }
 
 .wp-card__media {
@@ -87,6 +91,7 @@
   background: #1c1c1c;
   overflow: hidden;
   border-radius: 0;
+  contain: layout paint;   /* was strict — size containment fought aspect-ratio auto-height */
 }
 
 .wp-card__video {
@@ -149,109 +154,44 @@
   white-space: nowrap;
 }
 
-/* ─── Hidden card (filtered) ─── */
-.wp-card--hidden {
-  display: none;
-}
 
 
-/* ═══════════════════════════════════════════════════════
-   COLLECTION CAROUSEL (replaces filter pills + grid)
-═══════════════════════════════════════════════════════ */
-
-.wp-col-nav {
-  overflow: hidden;
-  padding: 10.5vw 0 1.5vw;   /* bottom halved (was 3vw) to tighten label -> dots gap */
-  clip-path: inset(0 5.208vw);
-  cursor: none;
-}
-
-.wp-col-nav__track {
-  display: flex;
-  gap: 1.5vw;
-  will-change: transform;
-}
-
-.wp-col-nav__card {
-  flex: 0 0 16.72vw;
-  cursor: none;
-  display: flex;
-  flex-direction: column;
-}
-
-.wp-col-nav__media {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 9 / 16;
-  background: #1c1c1c;
-  overflow: hidden;
-  cursor: none;
-}
-
-.wp-col-nav__media::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0);
-  transition: background 0.35s ease;
-  pointer-events: none;
-}
-
-.wp-col-nav__card:hover .wp-col-nav__media::after {
-  background: rgba(0, 0, 0, 0.06);
-}
-
-.wp-col-nav__video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.wp-col-nav__foot {
-  padding: 0.73vw 0 0;
-}
-
-.wp-col-nav__name {
-  font-family: var(--font-ui);
-  font-size: 1.0vw;
-  font-weight: 400;
-  color: #303030;
-  display: block;
-  text-transform: capitalize;
-}
-
-
-/* ═══════════════════════════════════════════════════════
-   OVERVIEW — dots BELOW the carousel.
-   Label -> dots gap halved (label already carries visual
-   weight the main-page phone-stage reference doesn't):
-     carousel padding-bottom 1.5vw + dots margin-top 1.055vw
-     = 2.555vw total (was 3 + 2.11 = 5.11vw).
-   Dots -> contacts gap: 10.24vw total = footer padding-top
-   (mirrors print-shop swamps: 8.333vw .ps-more padding-bottom
-   + 1.9045vw .mp-contacts padding-top).
-═══════════════════════════════════════════════════════ */
-
-.wp-col-dots {
-  margin: 1.055vw 0 0;
-  padding: 0 5.208vw 0;
-}
-
+/* Footer top padding used by the detail view (overview was removed).
+   10.24vw = last-content -> contacts distance, mirrors print-shop swamps
+   (.ps-more padding-bottom 8.333vw + .mp-contacts padding-top 1.9045vw). */
 .wp-page > .mp-footer {
   padding-top: 10.24vw;
 }
 
 
-/* Sequential fade-up on load (same pattern as .ps-col-card on print-shop) */
+/* ═══════════════════════════════════════════════════════
+   FADE-IN ANIMATIONS — hide the initial video-metadata-loading
+   black boxes behind a staggered reveal (same pattern as
+   .ps-col-card in print-shop). Animation-delay is set from JS.
+
+   Two keyframes: wp-fade-in (opacity only) is used on
+   .wp-detail-nav__card so it doesn't fight with the base
+   `transform: scale(0.94)` / active `scale(1.04)`.
+   wp-card-rise (opacity + translateY) is used on grid cards
+   where nothing else touches transform.
+═══════════════════════════════════════════════════════ */
+
+@keyframes wp-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
 @keyframes wp-card-rise {
   from { opacity: 0; transform: translateY(28px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.wp-col-nav__card {
-  animation: wp-card-rise 0.65s ease both;
+
+.wp-detail-nav__card {
+  animation: wp-fade-in 0.5s ease both;
+}
+
+.wp-card {
+  animation: wp-card-rise 0.5s ease both;
 }
 
 
@@ -261,11 +201,11 @@
    portrait 9:16 video previews instead of landscape photos.
 ═══════════════════════════════════════════════════════ */
 
-/* Carousel now sits below the grid — top padding is smaller (grid takes the 9.375vw space above),
-   bottom padding same as before to preserve space to the back button. */
+/* Carousel now sits ABOVE the grid — paddings mirror print-shop .ps-col-nav
+   (9.375vw menu -> carousel, 2vw carousel -> grid). */
 .wp-detail-nav {
   overflow: hidden;
-  padding: 2vw 0 0;   /* bottom 0 — 10.24vw gap to footer comes from .wp-page > .mp-footer padding-top */
+  padding: 9.375vw 0 2vw;
   clip-path: inset(0 5.208vw);
   cursor: none;
 }
@@ -278,12 +218,14 @@
 
 .wp-detail-nav__card {
   flex: 0 0 8vw;
+  min-width: 0;
   cursor: none;
   position: relative;
   transform: scale(0.94);
   transition: transform 0.5s ease;
   display: flex;
   flex-direction: column;
+  contain: layout paint;
 }
 
 .wp-detail-nav__media {
@@ -293,6 +235,7 @@
   overflow: hidden;
   background: #1c1c1c;
   cursor: none;
+  contain: layout paint;   /* was strict — same reason as .wp-card__media */
 }
 
 .wp-detail-nav__media::after {
@@ -306,13 +249,16 @@
   z-index: 1;
 }
 
-.wp-detail-nav__video {
+.wp-detail-nav__img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  /* GPU-promote so scrolling / scale transforms don't rasterise the image on the main thread. */
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 .wp-detail-nav__card--active {
@@ -327,20 +273,30 @@
   opacity: 0.5;
 }
 
-/* Name shown only for the active collection — matches ps-col-heading style */
-.wp-detail-nav__name {
-  display: none;
-  margin-top: 1.5vw;
+/* Collection heading — SEPARATE element between carousel and grid,
+   mirrors .ps-col-heading exactly (same padding/font). Sitting outside
+   the card avoids two bugs: (a) card's transform:scale(1.04) enlarging
+   the text 4%, (b) .wp-detail-nav's overflow:hidden clipping wide labels. */
+.wp-detail-heading {
   font-family: var(--font-ui);
   font-size: 1.875vw;
   font-weight: 400;
   color: #303030;
-  text-align: center;
-  text-transform: capitalize;
   line-height: 1.15;
+  padding: 1.563vw 5.208vw 2.083vw;
+  text-align: center;
+  margin: 0;
+  text-transform: capitalize;
 }
-.wp-detail-nav__card--active .wp-detail-nav__name {
-  display: block;
+
+/* Back-to-collections CTA — mirrors .ps-back-cta padding. Sits after the grid. */
+.wp-back-cta {
+  padding: 2.604vw 0 0.781vw;
+  display: flex;
+  justify-content: center;
+}
+.wp-back-btn {
+  cursor: pointer;
 }
 /* No darkening on non-active cards (per task 5) */
 .wp-detail-nav__media::after {

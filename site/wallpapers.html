@@ -55,15 +55,17 @@
 </nav>
 <main class="page">
 
-  <!-- ─── Overview: collection carousel + dots below ─── -->
-  <div class="wp-col-nav" id="wpColNav"></div>
-  <div class="mp-dots wp-col-dots" id="wpColDots"></div>
+  <!-- ─── Detail view: carousel -> heading -> grid -> back-cta ─── -->
+  <div class="wp-detail" id="wpDetail">
+    <div class="wp-detail-nav" id="wpDetailNav"></div>
 
-  <!-- ─── Detail: grid on top, collection nav carousel below ─── -->
-  <div class="wp-detail" id="wpDetail" style="display:none">
+    <h2 class="wp-detail-heading" id="wpDetailHeading"></h2>
+
     <div class="wp-grid" id="wpGrid"></div>
 
-    <div class="wp-detail-nav" id="wpDetailNav"></div>
+    <div class="wp-back-cta">
+      <button class="mp-pill wp-back-btn" id="wpBackBtn">back to collections</button>
+    </div>
   </div>
 
 </main>
@@ -121,15 +123,6 @@
         <div class="pmod__carousel-track" id="pmodSuggTrack"></div>
       </div>
       <div class="pmod__carousel-dots" id="pmodSuggDots"></div>
-    </section>
-
-    <!-- ── Dynamic wallpaper collections (click → detail view for that collection) ── -->
-    <section class="pmod__carousel-section pmod__dwc-section">
-      <h2 class="pmod__carousel-heading">{more offers. Dynamic wallpaper collections}</h2>
-      <div class="pmod__carousel-stage" id="pmodDwcStage">
-        <div class="pmod__carousel-track" id="pmodDwcTrack"></div>
-      </div>
-      <div class="pmod__carousel-dots" id="pmodDwcDots"></div>
     </section>
 
     <!-- ── Footer inside modal ── -->

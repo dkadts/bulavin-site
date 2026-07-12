@@ -4,13 +4,13 @@
 
   var modal        = document.getElementById('productModal');
   var closeBtn     = document.getElementById('pmodClose');
-  var toolbar      = modal ? modal.querySelector('.pmod__toolbar') : null;
   var mainVideo    = document.getElementById('pmodVideo');
   var titleEl      = document.getElementById('pmodTitle');
   var priceEl      = document.getElementById('pmodPrice');
   var descEl       = document.getElementById('pmodDesc');
   var addBtn       = document.getElementById('pmodAddBtn');
   var scrollEl     = document.getElementById('pmodScroll');
+  var colNavEl     = document.getElementById('pmodColNav');
   var bsImg        = document.getElementById('pmodBsImg');
   var bsPh         = document.getElementById('pmodBsPh');
   var bsWrap       = bsImg ? bsImg.parentElement : null;
@@ -68,6 +68,8 @@
   var MAX_SUGG      = 8;
   var ITEMS_PER_COL = 2; // pick this many from each other collection for diversity
 
+  var psCursor = document.getElementById('psCursor');
+
   // ── Single resize handler array — rebuilt on each openModal call ──
   var resizeHandlers = [];
   window.addEventListener('resize', function () {
@@ -86,6 +88,120 @@
     }).join('/');
   }
 
+  // (Removed: buildDwcCarousel — the "Dynamic wallpaper collections" carousel.
+  //  It built 15 more <video preload="auto"> siblings inside the modal, each
+  //  triggering a full-stream fetch on open — the single biggest cause of
+  //  the modal's open lag on wallpapers.html. Cross-collection navigation
+  //  can go through the carousel on the detail page instead.)
+
+
+
+  // ── Collection picker carousel (mirrors ps-col-nav in print-shop) ──
+  var colNavCurPos = 0;
+  var colNavN      = 0;
+  var colNavBuf    = 0;
+  var colNavTrack  = null;
+
+  function buildColNav(activeColId) {
+    if (!colNavEl) return;
+    colNavEl.innerHTML = '';
+
+    var cols = data.collections;
+    colNavN   = cols.length;
+    colNavBuf = Math.min(4, colNavN);
+    colNavCurPos = colNavBuf;
+
+    var activeIdx = 0;
+    for (var ci = 0; ci < cols.length; ci++) {
+      if (cols[ci].id === activeColId) { activeIdx = ci; break; }
+    }
+
+    var track = document.createElement('div');
+    track.className = 'pmod__col-nav__track';
+
+    var arr = [];
+    for (var i = colNavN - colNavBuf; i < colNavN; i++) arr.push(i);
+    for (var i = 0; i < colNavN; i++)                   arr.push(i);
+    for (var i = 0; i < colNavBuf; i++)                 arr.push(i);
+
+    for (var t = 0; t < arr.length; t++) {
+      (function (col, isActive) {
+        var firstItem = null;
+        for (var ii = 0; ii < data.items.length; ii++) {
+          if (data.items[ii].collection === col.id) { firstItem = data.items[ii]; break; }
+        }
+
+        var card = document.createElement('div');
+        card.className = 'pmod__col-nav__card' + (isActive ? ' pmod__col-nav__card--active' : '');
+
+        var media = document.createElement('div');
+        media.className = 'pmod__col-nav__media';
+
+        var vid = document.createElement('video');
+        vid.className = 'pmod__col-nav__video';
+        vid.muted     = true;
+        vid.loop      = true;
+        vid.setAttribute('playsinline', '');
+        vid.preload   = 'none';
+        media.appendChild(vid);
+
+        card.appendChild(media);
+        track.appendChild(card);
+
+        if (firstItem) {
+          media.addEventListener('mouseenter', function () {
+            vid.src = encodePath(firstItem.video);
+            vid.play().catch(function () {});
+          });
+          media.addEventListener('mouseleave', function () {
+            vid.pause();
+            vid.removeAttribute('src');
+            vid.load();
+          });
+          card.addEventListener('click', function () {
+            openModal(firstItem);
+          });
+        }
+      }(cols[arr[t]], arr[t] === activeIdx + colNavBuf));
+    }
+
+    colNavEl.appendChild(track);
+    colNavTrack = track;
+
+    function getColW() { return track.firstChild ? track.firstChild.offsetWidth : 0; }
+    function getColG() { return parseFloat(window.getComputedStyle(track).columnGap) || 0; }
+    function computeColX(pos) {
+      var navW = colNavEl.offsetWidth;
+      var cw   = getColW();
+      var g    = getColG();
+      return navW / 2 - pos * (cw + g) - cw / 2;
+    }
+    function setColPos(pos, animate) {
+      colNavCurPos = pos;
+      track.style.transition = animate ? 'transform 0.6s ease' : 'none';
+      track.style.transform  = 'translateX(' + computeColX(pos) + 'px)';
+    }
+
+    var initPos = colNavBuf + activeIdx;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { setColPos(initPos, false); });
+    });
+
+    track.addEventListener('transitionend', function (e) {
+      if (e.target !== track || e.propertyName !== 'transform') return;
+      var jumped = false;
+      if (colNavCurPos < colNavBuf)                      { colNavCurPos += colNavN; jumped = true; }
+      else if (colNavCurPos >= colNavBuf + colNavN)      { colNavCurPos -= colNavN; jumped = true; }
+      if (jumped) {
+        track.style.transition = 'none';
+        track.style.transform  = 'translateX(' + computeColX(colNavCurPos) + 'px)';
+        track.offsetHeight;
+      }
+    });
+
+    resizeHandlers.push(function () { setColPos(colNavCurPos, false); });
+  }
+
   // ── Build one carousel ──
   // Returns a resize-handler function or null.
   function buildCarousel(stageId, trackId, dotsId, items) {
@@ -94,9 +210,30 @@
     var dotsEl  = document.getElementById(dotsId);
     if (!stage || !trackEl || !dotsEl || !items || !items.length) return null;
 
-    var N      = items.length;
-    var BUFFER = Math.min(4, N);
+    var N           = items.length;
+    var BUFFER      = Math.min(4, N);
     var curTrackPos = BUFFER;
+    var cursorRole  = '{open}';
+
+    function updateCursorRole(mediaEl) {
+      var sR = stage.getBoundingClientRect();
+      var mR = mediaEl.getBoundingClientRect();
+      if (mR.left <= sR.left + mR.width * 0.5) {
+        cursorRole = '{previous}';
+      } else if (mR.right >= sR.right - mR.width * 0.5) {
+        cursorRole = '{next}';
+      } else {
+        cursorRole = '{open}';
+      }
+      if (psCursor) psCursor.textContent = cursorRole;
+    }
+
+    stage.onmousemove = function (e) {
+      if (psCursor) { psCursor.style.left = e.clientX + 'px'; psCursor.style.top = e.clientY + 'px'; }
+    };
+    stage.onmouseleave = function () {
+      if (psCursor) psCursor.classList.remove('pmod__cursor--visible');
+    };
 
     // Replace track with a fresh element → removes all previous listeners + content
     var track = document.createElement('div');
@@ -131,8 +268,19 @@
         vid.src = encodePath(item.video);
         media.appendChild(vid);
 
-        media.addEventListener('mouseenter', function () { vid.play().catch(function () {}); });
-        media.addEventListener('mouseleave', function () { vid.pause(); vid.currentTime = 0; });
+        media.addEventListener('mouseenter', function () {
+          vid.play().catch(function () {});
+          updateCursorRole(media);
+          if (psCursor) { psCursor.textContent = cursorRole; psCursor.classList.add('pmod__cursor--visible'); }
+        });
+        media.addEventListener('mousemove', function () {
+          updateCursorRole(media);
+          if (psCursor) psCursor.textContent = cursorRole;
+        });
+        media.addEventListener('mouseleave', function () {
+          vid.pause(); vid.currentTime = 0;
+          if (psCursor) psCursor.classList.remove('pmod__cursor--visible');
+        });
 
         var foot = document.createElement('div');
         foot.className = 'pmod__ccard-foot';
@@ -155,7 +303,13 @@
         card.appendChild(foot);
         track.appendChild(card);
 
-        card.addEventListener('click', function (e) { e.stopPropagation(); openModal(item); });
+        card.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var role = (psCursor && psCursor.classList.contains('pmod__cursor--visible')) ? cursorRole : '{open}';
+          if (role === '{previous}') { setTrackX(curTrackPos - 1, true); return; }
+          if (role === '{next}')     { setTrackX(curTrackPos + 1, true); return; }
+          openModal(item);
+        });
       }(items[trackArr[t]]));
     }
 
@@ -220,7 +374,10 @@
     });
 
     // onclick prevents listener accumulation on stage across multiple openModal calls
-    stage.onclick = function () { setTrackX(curTrackPos + 1, true); };
+    stage.onclick = function () {
+      if (cursorRole === '{previous}') setTrackX(curTrackPos - 1, true);
+      else setTrackX(curTrackPos + 1, true);
+    };
 
     requestAnimationFrame(function () { setTrackX(BUFFER, false); });
     updateDots();
@@ -231,71 +388,86 @@
   // ── Open modal ──
   function openModal(item) {
     currentItem = item;
+    var isAlreadyOpen = modal.classList.contains('pmod--open');
+    var infoCol = modal.querySelector('.pmod__info-col');
 
-    // Full-quality video for the modal (preview only for catalog cards)
+    // Video updates immediately (separate column, no need to delay)
     if (mainVideo) {
       mainVideo.src = encodePath(item.videoFull || item.video);
       mainVideo.load();
       mainVideo.play().catch(function () {});
     }
 
-    // Info text
-    if (titleEl) titleEl.textContent = item.title;
-    if (priceEl) priceEl.textContent = item.price;
-    if (descEl)  descEl.textContent  = item.desc || '';
+    // Fade out info col when switching products inside an already-open modal
+    if (isAlreadyOpen && infoCol) infoCol.classList.add('pmod__info-col--switching');
 
-    // Restore cart button state for this item
-    updateCartBtn(item.id);
+    var _update = function () {
+      // Info text
+      if (titleEl) titleEl.textContent = item.title;
+      if (priceEl) priceEl.textContent = item.price;
+      if (descEl)  descEl.textContent  = item.desc || '';
 
-    // Backstage photo — per collection; hide entire block if none
-    var bsSrc = BACKSTAGES[item.collection];
-    if (bsWrap) {
-      if (bsSrc) {
-        bsWrap.style.display = '';
-        if (bsImg) { bsImg.src = encodePath(bsSrc); bsImg.style.display = 'block'; }
-        if (bsPh)  { bsPh.style.display = 'none'; }
-      } else {
-        bsWrap.style.display = 'none';
+      // Restore cart button state for this item
+      updateCartBtn(item.id);
+
+      // Backstage photo — per collection; hide entire block if none
+      var bsSrc = BACKSTAGES[item.collection];
+      if (bsWrap) {
+        if (bsSrc) {
+          bsWrap.style.display = '';
+          if (bsImg) { bsImg.src = encodePath(bsSrc); bsImg.style.display = 'block'; }
+          if (bsPh)  { bsPh.style.display = 'none'; }
+        } else {
+          bsWrap.style.display = 'none';
+        }
       }
+
+      // Carousels
+      var sameCol  = data.items.filter(function (i) { return i.collection === item.collection && i.id !== item.id; });
+      // Build diverse suggestions: ITEMS_PER_COL items from each other collection,
+      // collections ordered by visual affinity so most similar appear first.
+      var affinity = AFFINITY[item.collection] || {};
+      var byCol = {};
+      data.items.forEach(function (i) {
+        if (i.collection !== item.collection) {
+          if (!byCol[i.collection]) byCol[i.collection] = [];
+          byCol[i.collection].push(i);
+        }
+      });
+      var collIds = Object.keys(byCol).sort(function (a, b) {
+        return (affinity[b] || 0) - (affinity[a] || 0);
+      });
+      var otherCol = [];
+      collIds.forEach(function (colId) {
+        otherCol = otherCol.concat(byCol[colId].slice(0, ITEMS_PER_COL));
+      });
+      otherCol = otherCol.slice(0, MAX_SUGG);
+
+      resizeHandlers.length = 0;
+      var rfMore = buildCarousel('pmodMoreStage', 'pmodMoreTrack', 'pmodMoreDots', sameCol);
+      var rfSugg = buildCarousel('pmodSuggStage', 'pmodSuggTrack', 'pmodSuggDots', otherCol);
+      if (rfMore) resizeHandlers.push(rfMore);
+      if (rfSugg) resizeHandlers.push(rfSugg);
+
+      // Reset tabs
+      var tabs = document.querySelectorAll('.pmod__tab');
+      tabs.forEach(function (t, i) { t.classList.toggle('pmod__tab--active', i === 0); });
+
+      if (infoCol) infoCol.classList.remove('pmod__info-col--switching');
+
+      // Show modal and scroll to top
+      modal.classList.add('pmod--open');
+      document.body.classList.add('modal-open');
+      if (scrollEl) scrollEl.scrollTo({ top: 0, behavior: 'smooth' });
+      lastScrollY = 0;
+      if (closeBtn) closeBtn.classList.remove('pmod__close--light');
+    };
+
+    if (isAlreadyOpen && infoCol) {
+      setTimeout(_update, 220);
+    } else {
+      _update();
     }
-
-    // Carousels
-    var sameCol  = data.items.filter(function (i) { return i.collection === item.collection && i.id !== item.id; });
-    // Build diverse suggestions: ITEMS_PER_COL items from each other collection,
-    // collections ordered by visual affinity so most similar appear first.
-    var affinity = AFFINITY[item.collection] || {};
-    var byCol = {};
-    data.items.forEach(function (i) {
-      if (i.collection !== item.collection) {
-        if (!byCol[i.collection]) byCol[i.collection] = [];
-        byCol[i.collection].push(i);
-      }
-    });
-    var collIds = Object.keys(byCol).sort(function (a, b) {
-      return (affinity[b] || 0) - (affinity[a] || 0);
-    });
-    var otherCol = [];
-    collIds.forEach(function (colId) {
-      otherCol = otherCol.concat(byCol[colId].slice(0, ITEMS_PER_COL));
-    });
-    otherCol = otherCol.slice(0, MAX_SUGG);
-
-    resizeHandlers.length = 0;
-    var rfMore = buildCarousel('pmodMoreStage', 'pmodMoreTrack', 'pmodMoreDots', sameCol);
-    var rfSugg = buildCarousel('pmodSuggStage', 'pmodSuggTrack', 'pmodSuggDots', otherCol);
-    if (rfMore) resizeHandlers.push(rfMore);
-    if (rfSugg) resizeHandlers.push(rfSugg);
-
-    // Reset tabs
-    var tabs = document.querySelectorAll('.pmod__tab');
-    tabs.forEach(function (t, i) { t.classList.toggle('pmod__tab--active', i === 0); });
-
-    // Show
-    modal.classList.add('pmod--open');
-    document.body.classList.add('modal-open');
-    if (scrollEl) scrollEl.scrollTop = 0;
-    lastScrollY = 0;
-    if (closeBtn) closeBtn.classList.remove('pmod__close--light');
   }
 
   // ── Close modal ──
