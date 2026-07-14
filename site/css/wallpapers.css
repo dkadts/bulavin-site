@@ -94,6 +94,9 @@
   contain: layout paint;   /* was strict — size containment fought aspect-ratio auto-height */
 }
 
+/* Video shows either its curated poster JPG (preload=none path) or its
+   own first frame via metadata (preload=metadata path). play() on hover
+   swaps the still to the moving image. */
 .wp-card__video {
   position: absolute;
   inset: 0;
@@ -103,6 +106,7 @@
   display: block;
   transform: translateZ(0);
   backface-visibility: hidden;
+  background: #1c1c1c;
 }
 
 /* ─── Card footer info ─── */
@@ -165,112 +169,66 @@
 
 
 /* ═══════════════════════════════════════════════════════
-   FADE-IN ANIMATIONS — hide the initial video-metadata-loading
-   black boxes behind a staggered reveal (same pattern as
-   .ps-col-card in print-shop). Animation-delay is set from JS.
-
-   Two keyframes: wp-fade-in (opacity only) is used on
-   .wp-detail-nav__card so it doesn't fight with the base
-   `transform: scale(0.94)` / active `scale(1.04)`.
-   wp-card-rise (opacity + translateY) is used on grid cards
-   where nothing else touches transform.
+   UPPER CAROUSEL — native CSS scroll-snap (no JS transform).
+   Horizontal flex strip, hidden scrollbar, snap-align center.
+   Padding at start/end mirrors print-shop .ps-col-nav (9.375vw
+   from menu to carousel content, 2vw before the heading).
 ═══════════════════════════════════════════════════════ */
 
-@keyframes wp-fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@keyframes wp-card-rise {
-  from { opacity: 0; transform: translateY(28px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.wp-detail-nav__card {
-  animation: wp-fade-in 0.5s ease both;
-}
-
-.wp-card {
-  animation: wp-card-rise 0.5s ease both;
-}
-
-
-/* ═══════════════════════════════════════════════════════
-   DETAIL MODE — collection nav carousel
-   Same layout / spacing as ps-col-nav (print-shop), but with
-   portrait 9:16 video previews instead of landscape photos.
-═══════════════════════════════════════════════════════ */
-
-/* Carousel now sits ABOVE the grid — paddings mirror print-shop .ps-col-nav
-   (9.375vw menu -> carousel, 2vw carousel -> grid). */
 .wp-detail-nav {
-  overflow: hidden;
-  padding: 9.375vw 0 2vw;
-  clip-path: inset(0 5.208vw);
-  cursor: none;
-}
-
-.wp-detail-nav__track {
   display: flex;
+  flex-wrap: nowrap;
   gap: 1.04vw;
-  will-change: transform;
+  padding: 9.375vw 5.208vw 2vw;
+  clip-path: inset(0 5.208vw);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 5.208vw;
+  /* Prevent scroll chaining into the page when user swipes past the
+     carousel edges — keeps the browser from bouncing / rubber-banding
+     the whole page during fast horizontal scroll. */
+  overscroll-behavior-x: contain;
+  /* Hint to compositor: this container will scroll → keep its layer. */
+  will-change: scroll-position;
+  contain: layout paint;
+  /* NO scroll-behavior: smooth here — that would animate the invisible
+     wrap jump and the user would see the carousel "reset". Smooth
+     animation on card click is triggered from JS via
+     scrollTo({behavior:'smooth'}). */
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
+.wp-detail-nav::-webkit-scrollbar { display: none; }
 
 .wp-detail-nav__card {
   flex: 0 0 8vw;
   min-width: 0;
-  cursor: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
   position: relative;
   transform: scale(0.94);
-  transition: transform 0.5s ease;
-  display: flex;
-  flex-direction: column;
-  contain: layout paint;
-}
-
-.wp-detail-nav__media {
-  width: 100%;
-  aspect-ratio: 9 / 16;
-  position: relative;
-  overflow: hidden;
-  background: #1c1c1c;
-  cursor: none;
-  contain: layout paint;   /* was strict — same reason as .wp-card__media */
-}
-
-.wp-detail-nav__media::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-  opacity: 1;
-  transition: opacity 0.4s ease;
-  pointer-events: none;
-  z-index: 1;
+  transition: transform 0.35s ease;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
 }
 
 .wp-detail-nav__img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
   display: block;
-  /* GPU-promote so scrolling / scale transforms don't rasterise the image on the main thread. */
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  background: #1c1c1c;
+  /* GPU-promote so scale transforms don't rasterise on the main thread. */
   transform: translateZ(0);
   backface-visibility: hidden;
 }
 
 .wp-detail-nav__card--active {
   transform: scale(1.04);
-}
-
-.wp-detail-nav__card--active .wp-detail-nav__media::after {
-  opacity: 0;
-}
-
-.wp-detail-nav__card:not(.wp-detail-nav__card--active):hover .wp-detail-nav__media::after {
-  opacity: 0.5;
 }
 
 /* Collection heading — SEPARATE element between carousel and grid,
@@ -298,12 +256,6 @@
 .wp-back-btn {
   cursor: pointer;
 }
-/* No darkening on non-active cards (per task 5) */
-.wp-detail-nav__media::after {
-  display: none;
-}
-
-
 /* ─── Hover shimmer on card media ─── */
 .wp-card__media::after {
   content: '';

@@ -422,10 +422,9 @@
         }
       }
 
-      // Carousels
-      var sameCol  = data.items.filter(function (i) { return i.collection === item.collection && i.id !== item.id; });
-      // Build diverse suggestions: ITEMS_PER_COL items from each other collection,
-      // collections ordered by visual affinity so most similar appear first.
+      // Suggestions carousel — the only carousel that remains in the modal
+      // ({more offers from same collection} was removed). Mix items from
+      // other collections ordered by visual affinity.
       var affinity = AFFINITY[item.collection] || {};
       var byCol = {};
       data.items.forEach(function (i) {
@@ -444,9 +443,7 @@
       otherCol = otherCol.slice(0, MAX_SUGG);
 
       resizeHandlers.length = 0;
-      var rfMore = buildCarousel('pmodMoreStage', 'pmodMoreTrack', 'pmodMoreDots', sameCol);
       var rfSugg = buildCarousel('pmodSuggStage', 'pmodSuggTrack', 'pmodSuggDots', otherCol);
-      if (rfMore) resizeHandlers.push(rfMore);
       if (rfSugg) resizeHandlers.push(rfSugg);
 
       // Reset tabs

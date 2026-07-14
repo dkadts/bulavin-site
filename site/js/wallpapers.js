@@ -1,34 +1,29 @@
 // ─── Wallpapers page ─────────────────────────────────────────────
-// Detail view is the ONLY view (overview was removed). Direct entry
-// from any nav link opens the default collection (waves). External
-// callers can still open a specific collection via window.wpShowDetail(id).
+// Detail view only.
+//  Upper carousel: CSS scroll-snap keeps native wheel/touch scrolling.
+//    On card CLICK a custom rAF-driven scroll animation replicates
+//    print-shop's `transition: transform 0.6s ease` timing exactly.
+//    Click is locked for the full 600ms animation.
+//    Click on the already-active card scrolls the page down to grid.
+//    Infinite loop: after user-driven scroll settles (150ms), if the
+//    viewport centre is outside the real block, scrollLeft is snapped
+//    by ±realWidth — clones are pixel-identical, jump is invisible.
+//  Grid: per-item stop-frame poster where a curated JPG exists.
+//    Otherwise <video preload="metadata"> shows the video's own first
+//    frame. Video only plays on hover.
+// External callers: window.wpShowDetail(colId).
 // ────────────────────────────────────────────────────────────────
 
 (function () {
   var data          = window.WALLPAPERS_DATA;
-  var detailEl      = document.getElementById('wpDetail');
   var detailNav     = document.getElementById('wpDetailNav');
   var detailHeading = document.getElementById('wpDetailHeading');
   var grid          = document.getElementById('wpGrid');
   var backBtn       = document.getElementById('wpBackBtn');
-  if (!data || !detailEl || !grid) return;
+  var siteHeader    = document.getElementById('siteHeader');
+  if (!data || !detailNav || !grid) return;
 
-  // Video cache map — initialised HERE (not later) so warmCollectionCache
-  // called from showDetail() at init time doesn't hit a TypeError reading
-  // properties of undefined.
-  var _wpVideoCache = Object.create(null);   // colId -> [<video>...]
-
-  function encodePath(raw) {
-    return raw.split('/').map(function (seg) {
-      return (seg === '..' || seg === '.') ? seg : encodeURIComponent(seg);
-    }).join('/');
-  }
-
-  // Static poster per collection — carousel now uses images, not videos, so first
-  // paint is instant (7 JPGs << 7 video metadata fetches + decode).
-  // Files at site/data/wallpaper-posters/wprv-N.jpg already exist (reused from
-  // main-page.js — do NOT touch that block per user constraint).
-  var POSTER_BY_COL = {
+  var COLL_POSTER = {
     'waves':        'data/wallpaper-posters/wprv-4.jpg',
     'spheres':      'data/wallpaper-posters/wprv-2.jpg',
     'astro':        'data/wallpaper-posters/wprv-0.jpg',
@@ -38,282 +33,217 @@
     'bubbles':      'data/wallpaper-posters/wprv-3.jpg'
   };
 
-  // Shared cursor + role helpers (per-media state to avoid stale roles)
-  var psCursor = document.getElementById('psCursor');
+  var FRAMES_BASE = '../visual/video wallpapers/frames/';
+  var FRAME_BY_ID = {
+    'at01': 'aurora_I', 'at02': 'aurora_II', 'at03': 'moon',
+    'sl01': 'lava_I',   'sl02': 'lava_II',   'sl03': 'solaris_I', 'sl04': 'solaris_II',
+    'ur01': 'city17',   'ur02': 'firework',
+    'ur03': 'neon_I',   'ur04': 'neon_II',   'ur05': 'neon_III'
+  };
 
-  // ─── Mode toggle ───────────────────────────────────────────────
+  function encodePath(raw) {
+    return raw.split('/').map(function (seg) {
+      return (seg === '..' || seg === '.') ? seg : encodeURIComponent(seg);
+    }).join('/');
+  }
+
   var currentFilter = 'waves';
 
-  function showDetail(colId, opts) {
-    opts = opts || {};
-    // Warmup is opt-in. External callers (hover, click, product-modal wpShowDetail)
-    // want a hot cache immediately. The init call passes { warm: false } — waving
-    // .load() on 5 waves videos at page start hogs the connection pool and
-    // blocks the metadata fetches for the visible carousel cards.
-    if (opts.warm !== false && typeof warmCollectionCache === 'function') {
-      warmCollectionCache(colId);
+
+  // ═══════════════════════════════════════════════════════════════
+  // CAROUSEL — timing constants + state
+  // ═══════════════════════════════════════════════════════════════
+
+  var N_COLS       = data.collections.length;
+  var CAROUSEL_DUR = 600;        // ms — matches print-shop ps-col-nav__track
+  var WRAP_SETTLE  = 150;        // ms — scroll-idle before wrap check
+  var _realStart   = 0;
+  var _realWidth   = 0;
+  var _animating   = false;      // programmatic slide in flight (click lockout)
+  var _wrapping    = false;      // wrap self-scroll (ignore in scroll handler)
+  var _scrollTimer = null;
+
+  // Cubic-bezier(0.25, 0.1, 0.25, 1) — this is what CSS `ease` maps to.
+  // Newton-Raphson to invert x(t) then evaluate y — matches CSS transition
+  // timing exactly for a 1:1 feel with print-shop's `transition ... ease`.
+  var _bez = (function () {
+    var x1 = 0.25, y1 = 0.1, x2 = 0.25, y2 = 1;
+    var cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    var cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    function bx_t(t) { return ((ax * t + bx) * t + cx) * t; }
+    function by_t(t) { return ((ay * t + by) * t + cy) * t; }
+    function bxd_t(t) { return (3 * ax * t + 2 * bx) * t + cx; }
+    return function ease(x) {
+      var t = x;
+      for (var i = 0; i < 6; i++) {
+        var dx = bx_t(t) - x;
+        if (Math.abs(dx) < 1e-6) break;
+        t -= dx / bxd_t(t);
+      }
+      return by_t(t);
+    };
+  }());
+
+  function smoothScrollTo(target, done) {
+    var start = detailNav.scrollLeft;
+    var change = target - start;
+    if (Math.abs(change) < 0.5) { if (done) done(); return; }
+    var startTime = performance.now();
+    _animating = true;
+    function step(now) {
+      var t = Math.min((now - startTime) / CAROUSEL_DUR, 1);
+      detailNav.scrollLeft = start + change * _bez(t);
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        _animating = false;
+        if (done) done();
+      }
     }
-    applyFilter(colId);
-    setDetailNavActive(colId);
-    // Force layout flush so detailNav.offsetWidth is non-zero before dnComputeX reads it.
-    void detailNav.offsetHeight;
-    dnCenterCol(colId, false);
-    // Instant scroll on external switch — smooth scroll here fights with the
-    // concurrent layout change (filter re-render) and produces jumps.
-    window.scrollTo(0, 0);
+    requestAnimationFrame(step);
   }
-  // Expose for product-modal.js (DWC carousel click → jump to a specific collection's detail view)
-  window.wpShowDetail = showDetail;
 
 
   // ═══════════════════════════════════════════════════════════════
-  // Shared: collection list — used by DETAIL nav + cache warmup below
+  // CAROUSEL — DOM build (real + 2× clones for infinite loop)
   // ═══════════════════════════════════════════════════════════════
 
-  var cols = data.collections;
-  var N    = cols.length;
+  function makeCard(col, isClone) {
+    var card = document.createElement('button');
+    card.type      = 'button';
+    card.className = 'wp-detail-nav__card';
+    card.setAttribute('data-col', col.id);
+    card.setAttribute('aria-label', col.label);
+    if (isClone) card.setAttribute('data-clone', '');
 
+    var img = document.createElement('img');
+    img.className = 'wp-detail-nav__img';
+    img.loading   = 'lazy';
+    img.decoding  = 'async';
+    img.alt       = col.label;
+    img.src       = COLL_POSTER[col.id] || '';
+    card.appendChild(img);
 
-  // ═══════════════════════════════════════════════════════════════
-  // DETAIL — collection nav carousel (mirrors ps-col-nav)
-  // ═══════════════════════════════════════════════════════════════
+    card.addEventListener('click', onCardClick);
+    return card;
+  }
 
-  var dnTrack  = null;
-  var dnCurPos = 0;
-  var dnN      = N;
-  var dnBuf    = Math.min(4, N);   /* need 4 clones per side to fill visible area on both flanks */
+  function onCardClick(e) {
+    if (_animating) return;                      // 600ms lockout
+    var card = e.currentTarget;
+    var colId = card.getAttribute('data-col');
+    if (colId === currentFilter) {
+      scrollPageToGrid();                        // click on active → jump to grid
+      return;
+    }
+    showDetail(colId, true);
+  }
 
-  function buildDetailNav() {
-    if (!detailNav) return;
+  function buildCarousel() {
     detailNav.innerHTML = '';
+    var frag = document.createDocumentFragment(), i;
+    for (i = 0; i < N_COLS; i++) frag.appendChild(makeCard(data.collections[i], true));
+    for (i = 0; i < N_COLS; i++) frag.appendChild(makeCard(data.collections[i], false));
+    for (i = 0; i < N_COLS; i++) frag.appendChild(makeCard(data.collections[i], true));
+    detailNav.appendChild(frag);
+  }
 
-    var dnCursorRole = '{open}';
-    // Track mouse position + hide cursor label on leave (once per detailNav)
-    detailNav.onmousemove = function (e) {
-      if (psCursor) { psCursor.style.left = e.clientX + 'px'; psCursor.style.top = e.clientY + 'px'; }
-    };
-    detailNav.onmouseleave = function () {
-      if (psCursor) psCursor.classList.remove('pmod__cursor--visible');
-    };
+  function measureCarousel() {
+    var cards = detailNav.querySelectorAll('.wp-detail-nav__card');
+    if (cards.length < N_COLS * 2 + 1) return;
+    var firstReal = cards[N_COLS];
+    var cardW = firstReal.offsetWidth;
+    var gap   = parseFloat(getComputedStyle(detailNav).columnGap
+                        || getComputedStyle(detailNav).gap) || 0;
+    _realStart = firstReal.offsetLeft;
+    _realWidth = N_COLS * (cardW + gap);
+  }
 
-    dnCurPos = dnBuf;
-    dnTrack  = document.createElement('div');
-    dnTrack.className = 'wp-detail-nav__track';
-
-    var dnArr = [];
-    for (var i = dnN - dnBuf; i < dnN; i++) dnArr.push(i);
-    for (var i = 0; i < dnN; i++)           dnArr.push(i);
-    for (var i = 0; i < dnBuf; i++)         dnArr.push(i);
-
-    for (var ti = 0; ti < dnArr.length; ti++) {
-      (function (col, realIdx) {
-        var card = document.createElement('div');
-        card.className = 'wp-detail-nav__card';
-        card.setAttribute('data-col', col.id);
-        // Stagger fade-in by real collection index (clones share a delay,
-        // so the reveal looks continuous across buffer clones).
-        card.style.animationDelay = (realIdx * 0.06) + 's';
-
-        var media = document.createElement('div');
-        media.className = 'wp-detail-nav__media';
-
-        // Static <img> instead of <video> — one JPG poster per collection.
-        // No metadata fetches, no decode, first paint is basically instant
-        // once the ~30-80KB image loads.
-        var img = document.createElement('img');
-        img.className = 'wp-detail-nav__img';
-        img.alt       = col.label;
-        img.decoding  = 'async';
-        img.loading   = 'eager';   /* carousel is above-the-fold — no benefit to lazy */
-        img.src       = POSTER_BY_COL[col.id] || '';
-
-        media.appendChild(img);
-
-        // Collection name is NOT rendered inside the card any more — moved to
-        // the separate .wp-detail-heading element below the carousel to match
-        // print-shop and avoid the scale(1.04)+overflow-clip cutoff bug.
-        card.appendChild(media);
-        dnTrack.appendChild(card);
-
-        function updateRole() {
-          var sR = detailNav.getBoundingClientRect();
-          var mR = media.getBoundingClientRect();
-          // Edge cards keep custom {previous}/{next} label (OS cursor hidden).
-          // Center card: no label, but restore OS pointer so hover reads as clickable.
-          if (mR.left <= sR.left + mR.width * 0.5) {
-            dnCursorRole = '{previous}';
-            media.style.cursor = 'none';
-            card.style.cursor  = 'none';
-          } else if (mR.right >= sR.right - mR.width * 0.5) {
-            dnCursorRole = '{next}';
-            media.style.cursor = 'none';
-            card.style.cursor  = 'none';
-          } else {
-            dnCursorRole = '';
-            media.style.cursor = 'pointer';
-            card.style.cursor  = 'pointer';
-          }
-        }
-
-        function applyCursor() {
-          if (!psCursor) return;
-          if (dnCursorRole) {
-            psCursor.textContent = dnCursorRole;
-            psCursor.classList.add('pmod__cursor--visible');
-          } else {
-            psCursor.classList.remove('pmod__cursor--visible');
-          }
-        }
-
-        // Card now shows a static image — no video play/pause. Only cursor
-        // role bookkeeping remains for the {previous}/{next} hint labels.
-        media.addEventListener('mouseenter', function () {
-          updateRole();
-          applyCursor();
-        });
-        media.addEventListener('mousemove', function () {
-          updateRole();
-          applyCursor();
-        });
-        media.addEventListener('mouseleave', function () {
-          if (psCursor) psCursor.classList.remove('pmod__cursor--visible');
-        });
-
-        card.addEventListener('click', function (e) {
-          e.stopPropagation();
-          // SEQUENTIAL: slide picked card to center -> then apply filter -> then smooth scroll.
-          // Concurrent applyFilter + scroll caused height changes mid-scroll and visible jumps.
-          if (typeof warmCollectionCache === 'function') warmCollectionCache(col.id);
-          setDetailNavActive(col.id);
-
-          var realIdx = 0;
-          for (var i = 0; i < cols.length; i++) {
-            if (cols[i].id === col.id) { realIdx = i; break; }
-          }
-          var curReal = ((dnCurPos - dnBuf) % dnN + dnN) % dnN;
-
-          var openAndScroll = function () {
-            // Lazy-render swap: wipe previous collection's DOM, build the new
-            // one. Only the ~5 cards of the picked collection exist, so no
-            // observer bookkeeping is needed. Carousel stays at top.
-            applyFilter(col.id);
-          };
-
-          if (realIdx === curReal) {
-            // Already centered — no slide needed, open + scroll immediately.
-            openAndScroll();
-            return;
-          }
-
-          // Off-center click: start slide, then open + scroll AFTER the slide transition ends.
-          dnGoTo(col.id);
-          var onSlideEnd = function (evt) {
-            if (evt.target !== dnTrack || evt.propertyName !== 'transform') return;
-            dnTrack.removeEventListener('transitionend', onSlideEnd);
-            openAndScroll();
-          };
-          dnTrack.addEventListener('transitionend', onSlideEnd);
-        });
-      }(cols[dnArr[ti]], dnArr[ti]));
+  function findRealCard(colId) {
+    var reals = detailNav.querySelectorAll('.wp-detail-nav__card:not([data-clone])');
+    for (var i = 0; i < reals.length; i++) {
+      if (reals[i].getAttribute('data-col') === colId) return reals[i];
     }
-
-    detailNav.appendChild(dnTrack);
-
-    dnTrack.addEventListener('transitionend', function (e) {
-      if (e.target !== dnTrack || e.propertyName !== 'transform') return;
-      var jumped = false;
-      if (dnCurPos < dnBuf)                { dnCurPos += dnN; jumped = true; }
-      else if (dnCurPos >= dnBuf + dnN)    { dnCurPos -= dnN; jumped = true; }
-      if (jumped) {
-        dnTrack.style.transition = 'none';
-        dnTrack.style.transform  = 'translateX(' + dnComputeX(dnCurPos) + 'px)';
-        dnTrack.offsetHeight;
-      }
-    });
-
-    requestAnimationFrame(function () { dnSetPos(dnBuf, false); });
+    return null;
   }
 
-  function dnGetCardW() { return dnTrack && dnTrack.firstChild ? dnTrack.firstChild.offsetWidth : 0; }
-  function dnGetGap()   { return dnTrack ? (parseFloat(window.getComputedStyle(dnTrack).columnGap) || 0) : 0; }
-  function dnComputeX(pos) {
-    var navW = detailNav ? detailNav.offsetWidth : 0;
-    var cw   = dnGetCardW();
-    var g    = dnGetGap();
-    return navW / 2 - pos * (cw + g) - cw / 2;
-  }
-  function dnSetPos(pos, animate) {
-    if (!dnTrack) return;
-    dnCurPos = pos;
-    dnTrack.style.transition = animate ? 'transform 0.6s ease' : 'none';
-    dnTrack.style.transform  = 'translateX(' + dnComputeX(pos) + 'px)';
-  }
-  function dnGoTo(colId) {
-    var realIdx = 0;
-    for (var i = 0; i < cols.length; i++) { if (cols[i].id === colId) { realIdx = i; break; } }
-    var cur = ((dnCurPos - dnBuf) % dnN + dnN) % dnN;
-    if (realIdx === cur) return;
-    var fwd = ((realIdx - cur) % dnN + dnN) % dnN;
-    var bwd = dnN - fwd;
-    dnSetPos((fwd <= bwd) ? dnCurPos + fwd : dnCurPos - bwd, true);
-  }
-  // Center a specific collection card without animation (used on initial detail-view show)
-  function dnCenterCol(colId, animate) {
-    var realIdx = 0;
-    for (var i = 0; i < cols.length; i++) { if (cols[i].id === colId) { realIdx = i; break; } }
-    dnSetPos(dnBuf + realIdx, !!animate);
-  }
-
-  function setDetailNavActive(colId) {
-    if (!detailNav) return;
-    // Update external heading with active collection label (mirrors ps-col-heading).
-    if (detailHeading) {
-      for (var ci = 0; ci < cols.length; ci++) {
-        if (cols[ci].id === colId) { detailHeading.textContent = cols[ci].label; break; }
-      }
+  function centerCollection(colId, animate) {
+    var target = findRealCard(colId);
+    if (!target) return;
+    var targetLeft = target.offsetLeft - (detailNav.clientWidth - target.offsetWidth) / 2;
+    if (animate) {
+      smoothScrollTo(targetLeft);
+    } else {
+      _wrapping = true;
+      detailNav.scrollLeft = targetLeft;
+      requestAnimationFrame(function () { _wrapping = false; });
     }
-    detailNav.querySelectorAll('.wp-detail-nav__card').forEach(function (c) {
-      c.classList.toggle('wp-detail-nav__card--active', c.getAttribute('data-col') === colId);
-    });
   }
 
-  buildDetailNav();
-  window.addEventListener('resize', function () { dnSetPos(dnCurPos, false); });
+  function setActive(colId) {
+    var cards = detailNav.querySelectorAll('.wp-detail-nav__card');
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].classList.toggle(
+        'wp-detail-nav__card--active',
+        cards[i].getAttribute('data-col') === colId && !cards[i].hasAttribute('data-clone')
+      );
+    }
+  }
 
 
   // ═══════════════════════════════════════════════════════════════
-  // CATALOG GRID — LAZY render per collection.
-  // Old approach built all 33 <article> up front (~330 DOM nodes) and
-  // used IntersectionObserver to defer video src. Even that was slower
-  // than print-shop because 33 <video preload="metadata"> siblings hold
-  // state the browser tracks even when hidden. Now we build ONLY the
-  // 4-6 cards of the current collection; switching a collection wipes
-  // and re-renders. DOM stays tiny, first paint matches print-shop.
+  // INFINITE LOOP — wrap after scroll settles (150 ms idle)
+  //   Waiting for settle avoids fighting the browser's own snap /
+  //   momentum and eliminates the visible "return to start" glitch.
   // ═══════════════════════════════════════════════════════════════
 
-  var _isFirstGridRender = true;
+  function performWrap() {
+    if (_animating || _wrapping || !_realWidth) return;
+    var viewportCenter = detailNav.scrollLeft + detailNav.clientWidth / 2;
+    var rel = viewportCenter - _realStart;
+    if (rel < 0) {
+      _wrapping = true;
+      detailNav.scrollLeft += _realWidth;
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { _wrapping = false; });
+      });
+    } else if (rel >= _realWidth) {
+      _wrapping = true;
+      detailNav.scrollLeft -= _realWidth;
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { _wrapping = false; });
+      });
+    }
+  }
 
-  function renderGridCollection(colId) {
-    currentFilter = colId;
+  function onScroll() {
+    if (_animating || _wrapping) return;
+    if (_scrollTimer) clearTimeout(_scrollTimer);
+    _scrollTimer = setTimeout(performWrap, WRAP_SETTLE);
+  }
 
-    grid.innerHTML = '';   // wipe previous collection
 
-    var isFirst   = _isFirstGridRender;
-    var baseDelay = isFirst ? 0.10 : 0;
-    var perCard   = isFirst ? 0.03 : 0.02;
-    _isFirstGridRender = false;
+  // ═══════════════════════════════════════════════════════════════
+  // GRID — lazy per-collection render
+  //   Curated frame present → preload="none" + poster JPG.
+  //   No curated frame     → preload="metadata" + src (browser paints
+  //                          the video's own first frame, unique per
+  //                          item, ~50 KB fetch).
+  //   Hover                → set src (if lazy), play().
+  //   Leave                → pause + rewind.
+  // ═══════════════════════════════════════════════════════════════
 
-    var visibleIdx = 0;
+  function renderGrid(colId) {
+    grid.innerHTML = '';
+    var frag = document.createDocumentFragment();
+
     for (var i = 0; i < data.items.length; i++) {
       var item = data.items[i];
       if (item.collection !== colId) continue;
 
       var article = document.createElement('article');
       article.className = 'wp-card';
-      article.setAttribute('data-collection', item.collection);
       article.setAttribute('data-id', item.id);
-      article.style.animationDelay = (baseDelay + visibleIdx * perCard) + 's';
-      visibleIdx++;
 
       var cardMedia = document.createElement('div');
       cardMedia.className = 'wp-card__media';
@@ -323,117 +253,109 @@
       video.muted     = true;
       video.loop      = true;
       video.setAttribute('playsinline', '');
-      video.setAttribute('preload', 'metadata');
-      video.src = encodePath(item.video);
+
+      var videoUrl = encodePath(item.video);
+      video.dataset.src = videoUrl;
+
+      var frameKey = FRAME_BY_ID[item.id];
+      if (frameKey) {
+        video.setAttribute('preload', 'none');
+        video.poster = encodePath(FRAMES_BASE + frameKey + '.jpg');
+      } else {
+        video.setAttribute('preload', 'metadata');
+        video.src = videoUrl;
+      }
+
       cardMedia.appendChild(video);
 
       var foot = document.createElement('footer');
       foot.className = 'wp-card__foot';
+      foot.innerHTML =
+        '<div class="wp-card__row">' +
+          '<span class="wp-card__title">' + item.title + '</span>' +
+          '<span class="wp-card__price">' + item.price + '</span>' +
+        '</div>' +
+        '<div class="wp-card__row">' +
+          '<span class="wp-card__coll">collection: ' + item.collection + '</span>' +
+          (item.badge ? '<span class="wp-badge">' + item.badge + '</span>' : '') +
+        '</div>';
 
-      var row1 = document.createElement('div');
-      row1.className = 'wp-card__row';
-      row1.innerHTML =
-        '<span class="wp-card__title">' + item.title + '</span>' +
-        '<span class="wp-card__price">' + item.price + '</span>';
-
-      var row2 = document.createElement('div');
-      row2.className = 'wp-card__row';
-      row2.innerHTML =
-        '<span class="wp-card__coll">collection: ' + item.collection + '</span>' +
-        (item.badge ? '<span class="wp-badge">' + item.badge + '</span>' : '');
-
-      foot.appendChild(row1);
-      foot.appendChild(row2);
       article.appendChild(cardMedia);
       article.appendChild(foot);
-      grid.appendChild(article);
+      frag.appendChild(article);
 
-      (function (v, it) {
-        cardMedia.addEventListener('mouseenter', function () {
+      (function (v, cm, a, it) {
+        cm.addEventListener('mouseenter', function () {
+          if (!v.getAttribute('src') && v.dataset.src) {
+            v.setAttribute('src', v.dataset.src);
+            try { v.load(); } catch (e) {}
+          }
           v.play().catch(function () {});
         });
-        cardMedia.addEventListener('mouseleave', function () {
+        cm.addEventListener('mouseleave', function () {
           v.pause();
-          v.currentTime = 0;
+          try { v.currentTime = 0; } catch (e) {}
         });
-        article.addEventListener('click', function () {
-          if (typeof window.openProductModal === 'function') {
-            window.openProductModal(it);
-          }
+        a.addEventListener('click', function () {
+          if (typeof window.openProductModal === 'function') window.openProductModal(it);
         });
-      }(video, item));
+      }(video, cardMedia, article, item));
+    }
+
+    grid.appendChild(frag);
+  }
+
+
+  // ═══════════════════════════════════════════════════════════════
+  // Public API + helpers
+  // ═══════════════════════════════════════════════════════════════
+
+  function updateHeading(colId) {
+    if (!detailHeading) return;
+    for (var i = 0; i < data.collections.length; i++) {
+      if (data.collections[i].id === colId) {
+        detailHeading.textContent = data.collections[i].label;
+        return;
+      }
     }
   }
 
-  // Thin adapter kept for existing call sites (showDetail + carousel click
-  // handler both call applyFilter). Real work is in renderGridCollection.
-  function applyFilter(filter) {
-    renderGridCollection(filter);
+  function scrollPageToGrid() {
+    var headerH = siteHeader ? siteHeader.offsetHeight : 0;
+    var top = grid.getBoundingClientRect().top + window.scrollY - headerH;
+    window.scrollTo({ top: top, behavior: 'smooth' });
   }
 
-  // Back-to-collections button — smooth scroll to the top of the carousel
-  // (mirrors print-shop .ps-back-btn behaviour).
+  function showDetail(colId, animate) {
+    currentFilter = colId;
+    setActive(colId);
+    updateHeading(colId);
+    renderGrid(colId);
+    centerCollection(colId, !!animate);
+  }
+  window.wpShowDetail = showDetail;
+
   if (backBtn) {
     backBtn.addEventListener('click', function () {
       if (detailNav) detailNav.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
 
-  // Initial state — detail view is the ONLY view now, so open the default
-  // collection (waves) immediately on page load. showDetail wires up filter,
-  // active nav card, centering. warm:false at init so the heavy .load() calls
-  // don't compete with the grid metadata fetches; hover/click on a collection
-  // still warms its videos on demand.
-  showDetail('waves', { warm: false });
 
+  // ═══════════════════════════════════════════════════════════════
+  // Init
+  // ═══════════════════════════════════════════════════════════════
 
-  // ─── Per-collection eager cache — adapted from main-page.js wallpapers ───
-  // main-page warms all 13 videos in one shot because it only has one active
-  // stream at a time. Detail-view here has 33 items across 7 collections, so
-  // warming everything up front competes for bandwidth with initial paint.
-  //
-  // Strategy: prime the CURRENT collection immediately (its grid + carousel
-  // card will need it first), warm remaining collections progressively on
-  // idle, and let hover intent jump the queue.
-  // (_wpVideoCache initialised at the top of this IIFE so showDetail() at
-  //  init time can call warmCollectionCache before this section runs.)
-
-  function warmCollectionCache(colId) {
-    if (_wpVideoCache[colId]) return;
-    var bucket = [];
-    _wpVideoCache[colId] = bucket;
-    for (var i = 0; i < data.items.length; i++) {
-      if (data.items[i].collection !== colId) continue;
-      var pv = document.createElement('video');
-      pv.muted   = true;
-      pv.preload = 'auto';
-      pv.src     = encodePath(data.items[i].video);
-      try { pv.load(); } catch (e) {}
-      bucket.push(pv);   // keep reference so the pending fetch is not GC'd
-    }
-  }
-
-  // Background prime-all-collections REMOVED. It was scheduling 33 heavy
-  // preload="auto" + .load() calls (5-6 per collection × 7 collections),
-  // starting at window.load + 1200ms — running for many seconds and
-  // hammering the connection pool while the user was already interacting.
-  // Grid videos load via IntersectionObserver only for what's actually
-  // visible; other collections warm up on hover intent (below) or click.
-  // warmCollectionCache is still defined and called by user-driven paths.
-
-  // Hover-intent priority: when the user hovers a collection card in the
-  // detail-nav carousel, immediately warm that collection's videos so the
-  // click that follows finds a hot cache.
-  function attachHoverPrime(root) {
-    if (!root) return;
-    root.addEventListener('mouseover', function (e) {
-      var card = e.target.closest('.wp-detail-nav__card');
-      if (!card) return;
-      var colId = card.getAttribute('data-col');
-      if (colId) warmCollectionCache(colId);
-    });
-  }
-  attachHoverPrime(detailNav);
+  buildCarousel();
+  requestAnimationFrame(function () {
+    measureCarousel();
+    detailNav.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', function () {
+      measureCarousel();
+      centerCollection(currentFilter, false);
+    }, { passive: true });
+    showDetail('waves', false);
+  });
 }());
 
 
@@ -443,11 +365,10 @@
   if (!header) return;
 
   var lastY   = window.scrollY;
-  var trigger = 200; // fixed px trigger — no more wp-header dependency
+  var trigger = 200;
 
   window.addEventListener('scroll', function () {
     var y = window.scrollY;
-
     if (y < trigger) {
       header.classList.remove('header--hidden');
       header.classList.add('header--scrolled');
@@ -457,7 +378,6 @@
     } else {
       header.classList.add('header--hidden');
     }
-
     lastY = y;
   }, { passive: true });
 }());
