@@ -7,6 +7,11 @@ structure/
 # Dependencies
 node_modules/
 .gstack/
+site/.gstack/
+
+# Editor
+.vscode/
+.idea/
 
 # Local-only scripts / worktrees / temp
 convert-photos.mjs
