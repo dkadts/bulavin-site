@@ -323,27 +323,25 @@ var WallpaperPhone = (function () {
 
 // ─── Wallpaper video carousel (infinite loop) ─────────────────────
 (function () {
-  var BASE         = '../visual/video wallpapers/video wallpapers-20260626T090514Z-3-001/video wallpapers/';
-  var BASE_ASTRO   = '../visual/video wallpapers/astro-20260701T113602Z-3-001/astro/';
-  var BASE_SOLARIS = '../visual/video wallpapers/solaris-20260701T113530Z-3-001/solaris/';
-  var BASE_URBAN   = '../visual/video wallpapers/urban-20260701T113544Z-3-001/urban/';
-  var BASE_BUBBLES = '../visual/video wallpapers/bubbles-20260703T151953Z-3-001/bubbles/';
-  var BASE_ALIEN   = '../visual/video wallpapers/alien puddle-20260703T152010Z-3-001/alien puddle/';
+  // v36: preview-видео с Cloudflare R2 public bucket (bulavin-preview root).
+  // Titles/badges синхронизированы с site/data/wallpapers.js (после переименования
+  // Spheres на цвета + Astro на Aurora Bar/Skadar + ap03 = Alien Globe (green)).
+  var R2 = 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/';
   var POSTER_BASE = 'data/wallpaper-posters/wprv-';
   var vids = [
-    { src: BASE_ASTRO   + 'Moon prv.mp4',                               poster: POSTER_BASE + '0.jpg',  name: 'Crescent Moon',     col: 'astro',        price: '5 €',  badge: 'new' },
-    { src: BASE_URBAN   + 'Neon III prv.mp4',                           poster: POSTER_BASE + '1.jpg',  name: 'Neon Arena III',    col: 'urban',        price: '5 €',  badge: 'special offer' },
-    { src: BASE         + 'spheres/preview/ЛУП сфера 5 prv.mp4',        poster: POSTER_BASE + '2.jpg',  name: 'Emerald Sphere V',  col: 'spheres',      price: '5 €', badge: 'new' },
-    { src: BASE_BUBBLES + 'Gloss prv.mp4',                              poster: POSTER_BASE + '3.jpg',  name: 'Gloss',             col: 'bubbles',      price: '5 €',  badge: 'new' },
-    { src: BASE         + 'sunrise reflections/preview/ЛУП блики6 prv.mp4', poster: POSTER_BASE + '4.jpg',  name: 'Golden Waves VI',   col: 'waves',   price: '5 €', badge: 'bestseller' },
-    { src: BASE         + 'sunrise reflections/preview/ЛУП блики3prv.mp4',  poster: POSTER_BASE + '5.jpg',  name: 'Neon Pink Waves III', col: 'waves', price: '5 €', badge: 'special offer' },
-    { src: BASE         + 'spheres/preview/ЛУП сфера1 prv.mp4',         poster: POSTER_BASE + '6.jpg',  name: 'Purple Sphere I',   col: 'spheres',      price: '5 €', badge: 'new' },
-    { src: BASE_BUBBLES + 'Bubble II prv.mp4',                          poster: POSTER_BASE + '7.jpg',  name: 'Bubble II',         col: 'bubbles',      price: '5 €',  badge: 'bestseller' },
-    { src: BASE_SOLARIS + 'lava I prv.mp4',                             poster: POSTER_BASE + '8.jpg',  name: 'Lava I',            col: 'solaris',      price: '5 €',  badge: 'new' },
-    { src: BASE_BUBBLES + 'Air & Light prv.mp4',                        poster: POSTER_BASE + '9.jpg',  name: 'Air & Light',       col: 'bubbles',      price: '5 €',  badge: 'new' },
-    { src: BASE_ALIEN   + 'Green Globe prv.mp4',                        poster: POSTER_BASE + '10.jpg', name: 'Green Globe',       col: 'alien-puddle', price: '5 €',  badge: 'new' },
-    { src: BASE_URBAN   + 'Firework prv.mp4',                           poster: POSTER_BASE + '11.jpg', name: 'Firework',          col: 'urban',        price: '5 €',  badge: 'special offer' },
-    { src: BASE_URBAN   + 'City17 prv.mp4',                             poster: POSTER_BASE + '12.jpg', name: 'City 17',           col: 'urban',        price: '5 €',  badge: 'new' },
+    { src: R2 + 'at03-prv.mp4', poster: POSTER_BASE + '0.jpg',  name: 'Crescent Moon',        col: 'astro',        price: '5 €', badge: 'new' },
+    { src: R2 + 'ur05-prv.mp4', poster: POSTER_BASE + '1.jpg',  name: 'Neon Arena III',       col: 'urban',        price: '5 €', badge: 'special offer' },
+    { src: R2 + 'sp05-prv.mp4', poster: POSTER_BASE + '2.jpg',  name: 'Light Sphere II',      col: 'spheres',      price: '5 €', badge: 'new' },
+    { src: R2 + 'bb04-prv.mp4', poster: POSTER_BASE + '3.jpg',  name: 'Gloss',                col: 'bubbles',      price: '5 €', badge: 'new' },
+    { src: R2 + 'wr06-prv.mp4', poster: POSTER_BASE + '4.jpg',  name: 'Golden Waves VI',      col: 'waves',        price: '5 €', badge: 'bestseller' },
+    { src: R2 + 'wr03-prv.mp4', poster: POSTER_BASE + '5.jpg',  name: 'Neon Pink Waves III',  col: 'waves',        price: '5 €', badge: 'special offer' },
+    { src: R2 + 'sp01-prv.mp4', poster: POSTER_BASE + '6.jpg',  name: 'Aqua Sphere',          col: 'spheres',      price: '5 €', badge: 'new' },
+    { src: R2 + 'bb03-prv.mp4', poster: POSTER_BASE + '7.jpg',  name: 'Bubble II',            col: 'bubbles',      price: '5 €', badge: 'bestseller' },
+    { src: R2 + 'sl01-prv.mp4', poster: POSTER_BASE + '8.jpg',  name: 'Lava I',               col: 'solaris',      price: '5 €', badge: 'new' },
+    { src: R2 + 'bb01-prv.mp4', poster: POSTER_BASE + '9.jpg',  name: 'Air & Light',          col: 'bubbles',      price: '5 €', badge: 'new' },
+    { src: R2 + 'ap03-prv.mp4', poster: POSTER_BASE + '10.jpg', name: 'Alien Globe (green)',  col: 'alien-puddle', price: '5 €', badge: 'new' },
+    { src: R2 + 'ur02-prv.mp4', poster: POSTER_BASE + '11.jpg', name: 'Firework',             col: 'urban',        price: '5 €', badge: 'special offer' },
+    { src: R2 + 'ur01-prv.mp4', poster: POSTER_BASE + '12.jpg', name: 'City 17',              col: 'urban',        price: '5 €', badge: 'new' },
   ];
   var N      = vids.length; // 13
   var BUFFER = 3;            // clone slots on each side → total 16 track positions

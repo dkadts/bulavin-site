@@ -42,6 +42,8 @@
   };
 
   function encodePath(raw) {
+    // Full URL (R2, любой абсолютный) — не кодируем, иначе https:// ломается на https%3A//
+    if (/^https?:\/\//i.test(raw)) return raw;
     return raw.split('/').map(function (seg) {
       return (seg === '..' || seg === '.') ? seg : encodeURIComponent(seg);
     }).join('/');
