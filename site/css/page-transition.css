@@ -1,0 +1,12 @@
+/* ── Page transition overlay — disabled ── */
+.page-trans {
+  display: none;
+}
+.page-trans--in {
+  transform: translateY(0);
+  transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.page-trans--out {
+  transform: translateY(-100%);
+  transition: transform 0.48s cubic-bezier(0.7, 0, 0.84, 0);
+}

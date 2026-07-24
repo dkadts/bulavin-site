@@ -1,3 +1,28 @@
+// ─── Global debounced resize dispatcher ──────────────────────────
+// ONE 150 ms setTimeout for the whole page — every IIFE registers via
+// window.__onResize(cb). Recalculation runs only AFTER the user has
+// finished resizing (or after iOS URL-bar toggle settles), instead of
+// firing separate work per resize tick. Also pauses carousel-card
+// videos before recalc so hardware decoders release during the
+// layout flurry.
+window.__onResize = (function () {
+  var handlers = [];
+  var timer = null;
+  window.addEventListener('resize', function () {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () {
+      timer = null;
+      var vids = document.querySelectorAll('.mp-wcard video, .wp-card__video');
+      for (var i = 0; i < vids.length; i++) if (!vids[i].paused) vids[i].pause();
+      for (var j = 0; j < handlers.length; j++) {
+        try { handlers[j](); } catch (e) {}
+      }
+    }, 150);
+  });
+  return function (fn) { handlers.push(fn); };
+}());
+
+
 // ─── Hero slider (auto-advance every 3s) ─────────────────────────
 (function () {
   var slides = document.querySelectorAll('.mp-hero__slide');
@@ -34,7 +59,7 @@
     heroEnd = hero.getBoundingClientRect().bottom + window.scrollY;
   }
   measureHero();
-  window.addEventListener('resize', measureHero);
+  window.__onResize(measureHero);
 
   window.addEventListener('scroll', function () {
     var y      = window.scrollY;
@@ -55,50 +80,63 @@
 })();
 
 
-// ─── Smooth scroll (lerp) ─────────────────────────────────────────
+// ─── Smooth scroll (lerp) — anti-drift + priority mode ────────────
+// Kept in sync with site/js/smooth-scroll.js (see that file for the bug notes).
 (function () {
-  var targetY  = window.scrollY;
-  var currentY = window.scrollY;
-  var ease     = 0.10;
-  var running  = false;
-  var ignoreScroll = 0;  // counts pending scroll events we triggered ourselves
+  var targetY   = window.scrollY;
+  var currentY  = window.scrollY;
+  var expectedY = window.scrollY;
+  var ease      = 0.08;
+  var running   = false;
+  var priority  = false;
+
+  function maxScroll() {
+    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  }
 
   function step() {
     if (!running) return;
     var diff = targetY - currentY;
     if (Math.abs(diff) < 0.5) {
-      currentY = targetY;
-      ignoreScroll++;
+      currentY  = targetY;
+      expectedY = Math.round(currentY);
       window.scrollTo(0, currentY);
-      running = false;
+      running  = false;
+      priority = false;
       return;
     }
     currentY += diff * ease;
-    ignoreScroll++;
+    expectedY = Math.round(currentY);
     window.scrollTo(0, currentY);
     requestAnimationFrame(step);
   }
 
   window.addEventListener('wheel', function (e) {
     if (document.body.classList.contains('modal-open')) return;
+    if (priority) { e.preventDefault(); return; }
     e.preventDefault();
     var delta = e.deltaY;
     if (e.deltaMode === 1) delta *= 40;
     if (e.deltaMode === 2) delta *= window.innerHeight;
-    targetY = Math.max(0, Math.min(
-      document.documentElement.scrollHeight - window.innerHeight,
-      targetY + delta
-    ));
+    targetY = Math.max(0, Math.min(maxScroll(), targetY + delta));
     if (!running) { running = true; requestAnimationFrame(step); }
   }, { passive: false });
 
-  // Sync when native scroll occurs (scrollbar drag, keyboard arrows, touch swipe)
   window.addEventListener('scroll', function () {
-    if (ignoreScroll > 0) { ignoreScroll--; return; }
-    currentY = window.scrollY;
-    targetY  = window.scrollY;
-    running  = false;
+    if (Math.abs(window.scrollY - expectedY) < 2) return;
+    currentY  = window.scrollY;
+    targetY   = window.scrollY;
+    expectedY = window.scrollY;
+    running   = false;
+    priority  = false;
   }, { passive: true });
+
+  window.smoothScrollTo = function (y, opts) {
+    opts = opts || {};
+    targetY = Math.max(0, Math.min(maxScroll(), y | 0));
+    if (opts.priority) priority = true;
+    if (!running) { running = true; requestAnimationFrame(step); }
+  };
 })();
 
 
@@ -282,16 +320,23 @@ var WallpaperPhone = (function () {
       card.setAttribute('data-tpos', String(tPos));
       card.innerHTML = cardHtml(vidIdx);
 
-      // Hover-to-play: preview plays on hover, pauses+resets on leave
-      // (active card has pointer-events:none so mouseenter never fires on it)
+      // Hover-to-play: 150ms intent-debounce prevents seek-storm when the
+      // mouse skims across multiple cards. currentTime reset removed —
+      // video resumes where it paused instead of forcing an expensive
+      // seek-to-0 on every mouseleave. Active card has pointer-events:none
+      // so mouseenter never fires on it.
       var vid = card.querySelector('video');
       if (vid) {
         var hoverSrc = encodeURI(vids[vidIdx].src);
+        var _hT;
         card.addEventListener('mouseenter', function () {
-          vid.play().catch(function () {});
-          if (WallpaperPhone) WallpaperPhone.preload(hoverSrc);
+          clearTimeout(_hT);
+          _hT = setTimeout(function () {
+            vid.play().catch(function () {});
+            if (WallpaperPhone) WallpaperPhone.preload(hoverSrc);
+          }, 150);
         });
-        card.addEventListener('mouseleave', function () { vid.pause(); vid.currentTime = 0; });
+        card.addEventListener('mouseleave', function () { clearTimeout(_hT); vid.pause(); });
       }
 
       track.appendChild(card);
@@ -333,9 +378,10 @@ var WallpaperPhone = (function () {
     if (jumped) requestAnimationFrame(function () {
       requestAnimationFrame(function () { track.style.pointerEvents = ''; });
     });
-    // Preload next card's video while current plays — reduces delay on next click
-    var nextIdx = ((cur + 1) % N);
-    if (WallpaperPhone) WallpaperPhone.preload(encodeURI(vids[nextIdx].src));
+    // Duplicate next-video preload removed — the eager preload on window.load
+    // already buffers the neighbouring videos; re-triggering preload here
+    // was aborting the in-flight download and restarting it, thrashing
+    // the network and delaying the next click.
   });
 
   // ── Card previews: all paused — video plays only in the phone ──
@@ -437,8 +483,8 @@ var WallpaperPhone = (function () {
     goTo(vidIdx);
   });
 
-  // ── Re-center on resize ──
-  window.addEventListener('resize', function () { setTrackX(curTrackPos, false); });
+  // ── Re-center on resize (debounced via global 150ms dispatcher) ──
+  window.__onResize(function () { setTrackX(curTrackPos, false); });
 
   // ── Init ──
   buildTrack();
@@ -446,10 +492,13 @@ var WallpaperPhone = (function () {
   requestAnimationFrame(function () { setTrackX(curTrackPos, false); syncVideos(); });
   if (WallpaperPhone) WallpaperPhone.setVideo(encodeURI(vids[cur].src));
 
-  // ── Eager preload: buffer all 13 videos on page load ──────────────
+  // ── Eager preload: buffer nearest neighbours only ──────────────
+  // Was N (13 parallel video downloads + decoders on window.load) — a
+  // ~200MB memory spike that froze the tab. 3 neighbours = enough for
+  // instant-swap on next/prev click without the freeze.
   var _preloadCache = [];
   window.addEventListener('load', function () {
-    for (var j = 0; j < N; j++) {
+    for (var j = 0; j < 3; j++) {
       var idx = (cur + j) % N;
       var pv = document.createElement('video');
       pv.muted = true;
@@ -589,7 +638,7 @@ var WallpaperPhone = (function () {
     goTo(colIdx);
   });
 
-  window.addEventListener('resize', function () { setTrackX(curTrackPos, false); });
+  window.__onResize(function () { setTrackX(curTrackPos, false); });
 
   buildTrack();
   initDots();
@@ -704,7 +753,7 @@ var WallpaperPhone = (function () {
     setTrackX(curTrackPos + 1, true);
   });
 
-  window.addEventListener('resize', function () { setTrackX(curTrackPos, false); });
+  window.__onResize(function () { setTrackX(curTrackPos, false); });
 
   buildTrack();
   requestAnimationFrame(function () { setTrackX(BUFFER, false); });
@@ -781,7 +830,7 @@ var WallpaperPhone = (function () {
     setTrackX(curTrackPos + 1, true);
   });
 
-  window.addEventListener('resize', function () { setTrackX(curTrackPos, false); });
+  window.__onResize(function () { setTrackX(curTrackPos, false); });
 
   buildTrack();
   requestAnimationFrame(function () { setTrackX(BUFFER + 1, false); });
@@ -901,7 +950,9 @@ var WallpaperPhone = (function () {
     var offset = Math.max(-400, Math.min(400, vCenter - sCenter));
     var imgs = hero.querySelectorAll('.mp-hero__slide img');
     imgs.forEach(function (img) {
-      img.style.transform = 'translateY(' + (offset * 0.15) + 'px)';
+      // scale(1.08) — buffer so translateY never reveals the hero background
+      // (also gives extra photo margin for adaptive viewports)
+      img.style.transform = 'scale(1.08) translateY(' + (offset * 0.1275) + 'px)';
     });
   }
   window.addEventListener('scroll', function () {
@@ -936,5 +987,117 @@ var WallpaperPhone = (function () {
     if (text)     text.style.transform     = 'translateY(' + (off * 0.06) + 'px)';
   }
   window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  update();
+}());
+
+
+// ─── Photo Collections carousel — image parallax (same pattern as About author portrait) ──
+(function () {
+  var section = document.querySelector('.mp-collections');
+  if (!section) return;
+  var raf = null;
+  function update() {
+    raf = null;
+    var vh = window.innerHeight;
+    var rect = section.getBoundingClientRect();
+    var imgs = section.querySelectorAll('.mp-ccard__img img');
+    if (rect.bottom < -150 || rect.top > vh + 150) {
+      imgs.forEach(function (img) { img.style.transform = ''; });
+      return;
+    }
+    var off = Math.max(-200, Math.min(200, vh * 0.5 - (rect.top + rect.height * 0.5)));
+    imgs.forEach(function (img) {
+      img.style.transform = 'scale(1.08) translateY(' + (off * 0.12) + 'px)';
+    });
+  }
+  window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  // Re-run once the carousel finishes populating (JS builds cards after DOMContentLoaded)
+  window.addEventListener('load', update);
+  update();
+}());
+
+
+// ─── INCIPIENCE captions — fade-up on view + scroll parallax ────
+(function () {
+  var section = document.querySelector('.mp-nl__captions');
+  if (!section) return;
+  var caps   = section.querySelectorAll('.mp-nl__cap');
+  var inners = section.querySelectorAll('.mp-nl__cap > span');
+  if (!caps.length) return;
+
+  // 1) Fade-up entrance with stagger
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var idx = Array.prototype.indexOf.call(inners, entry.target);
+        entry.target.style.transitionDelay = (idx * 0.12) + 's';
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.35 });
+    inners.forEach(function (el) { observer.observe(el); });
+  } else {
+    inners.forEach(function (el) { el.classList.add('visible'); });
+  }
+
+  // 2) Continuous scroll parallax — each caption drifts at a slightly different rate
+  var raf = null;
+  function update() {
+    raf = null;
+    var rect = section.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+    var sCenter = rect.top + rect.height * 0.5;
+    var vCenter = window.innerHeight * 0.5;
+    var offset  = Math.max(-800, Math.min(800, vCenter - sCenter));
+    caps.forEach(function (cap) {
+      // Unified parallax factor across all objects (matches hero + meta)
+      cap.style.transform = 'translateY(' + (offset * 0.1275) + 'px)';
+    });
+  }
+  window.addEventListener('scroll', function () {
+    if (!raf) raf = requestAnimationFrame(update);
+  }, { passive: true });
+  update();
+}());
+
+
+// ─── INCIPIENCE film preview — zoom-in parallax on scroll ────────
+(function () {
+  var stage = document.getElementById('mpNlFilmStage');
+  var video = document.getElementById('mpNlFilmVideo');
+  if (!stage || !video) return;
+
+  var ticking = false;
+
+  function update() {
+    var rect     = stage.getBoundingClientRect();
+    var viewH    = window.innerHeight;
+    // progress 0 → stage just entering viewport (top at bottom edge)
+    // progress 1 → stage just left viewport (bottom at top edge)
+    var progress = (viewH - rect.top) / (viewH + rect.height);
+    progress     = Math.max(0, Math.min(1, progress));
+
+    // Bell curve: peak zoom when stage is centered in viewport
+    var zoomFactor = 1 - Math.abs(progress - 0.5) * 2;   // 0 → 1 → 0
+    var scale      = 1 + 0.15 * zoomFactor;              // 1.0 → 1.15 → 1.0
+
+    video.style.transform = 'scale(' + scale.toFixed(4) + ')';
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', function () {
+    if (!ticking) { requestAnimationFrame(update); ticking = true; }
+  }, { passive: true });
+  window.addEventListener('resize', function () {
+    if (!ticking) { requestAnimationFrame(update); ticking = true; }
+  }, { passive: true });
+
+  // Make sure preview keeps playing after tab-switch pauses
+  video.addEventListener('loadeddata', function () { video.play().catch(function () {}); });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) video.play().catch(function () {});
+  });
+
   update();
 }());

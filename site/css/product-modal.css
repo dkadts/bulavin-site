@@ -86,7 +86,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: none;
-  padding-top: 8.125vw;
+  padding-top: 2.604vw;
 }
 
 .pmod__scroll::-webkit-scrollbar { display: none; }
@@ -148,8 +148,15 @@
   font-weight: 400;
   color: #898989;
   white-space: nowrap;
-  margin-left: 1.04vw;
   flex-shrink: 0;
+}
+
+/* Left cluster in pmod__top: title + price */
+.pmod__top-left {
+  display: flex;
+  align-items: baseline;
+  gap: 1.04vw;
+  min-width: 0;
 }
 
 .pmod__divider {
@@ -306,18 +313,18 @@
 ═══════════════════════════════════════════════════════ */
 
 .pmod__carousel-section {
-  padding: 6.25vw 0 0;
+  padding: 5.0vw 0 0;
   overflow: hidden;
 }
 
-/* Heading — Playfair Display at mp-nl__captions size (1.458vw) */
+/* Heading — Playfair Display at mp-nl__captions size (scaled 20% down) */
 .pmod__carousel-heading {
   font-family: var(--font-display);
-  font-size: 1.458vw;
+  font-size: 1.166vw;
   font-weight: 400;
   color: #303030;
   padding: 0 5.208vw;
-  margin: 0 0 2.5vw;
+  margin: 0 0 2.0vw;
 }
 
 /* Stage clips the track */
@@ -328,14 +335,14 @@
 
 .pmod__carousel-track {
   display: flex;
-  gap: 0 2.083vw;
+  gap: 0 1.666vw;
   will-change: transform;
 }
 
-/* ── Carousel card — same proportions as catalog cards ── */
+/* ── Carousel card — scaled 20% smaller than catalog cards ── */
 .pmod__ccard {
   flex-shrink: 0;
-  width: 20.83vw;
+  width: 16.664vw;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -372,10 +379,10 @@
 }
 
 .pmod__ccard-foot {
-  padding: 0.73vw 0 0;
+  padding: 0.584vw 0 0;
   display: flex;
   flex-direction: column;
-  gap: 0.26vw;
+  gap: 0.208vw;
 }
 
 .pmod__ccard-row {
@@ -386,21 +393,21 @@
 
 .pmod__ccard-title {
   font-family: var(--font-ui);
-  font-size: 1.0vw;
+  font-size: 0.8vw;
   font-weight: 400;
   color: #303030;
 }
 
 .pmod__ccard-price {
   font-family: var(--font-ui);
-  font-size: 1.0vw;
+  font-size: 0.8vw;
   font-weight: 400;
   color: #303030;
 }
 
 .pmod__ccard-coll {
   font-family: var(--font-ui);
-  font-size: 0.748vw;
+  font-size: 0.598vw;
   font-weight: 400;
   color: #888;
 }
@@ -408,11 +415,11 @@
 .pmod__ccard-badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.13vw 0.6vw;
+  padding: 0.104vw 0.48vw;
   border-radius: 8.19vw;
   border: 0.059vw solid #888;
   font-family: var(--font-ui);
-  font-size: 0.703vw;
+  font-size: 0.562vw;
   font-weight: 400;
   color: #888;
   white-space: nowrap;
@@ -423,7 +430,7 @@
   display: flex;
   align-items: center;
   gap: 0.294vw;
-  padding: 2.083vw 5.208vw 4.167vw;
+  padding: 1.666vw 5.208vw 3.333vw;
   justify-content: center;
 }
 
@@ -485,4 +492,95 @@
 .pmod__vid-overlay-close:hover {
   background: rgba(255, 255, 255, 0.15);
   border-color: #fff;
+}
+
+
+/* ── Carousel cursor (shared: psMore + modal carousels on print-shop & wallpapers) ── */
+.pmod__cursor {
+  position: fixed;
+  pointer-events: none;
+  z-index: 1100;  /* above modals (z-index 1000) */
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: rgba(242, 242, 242, 0.92);  /* light — visible over dark card content */
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  left: -500px;
+  top: -500px;
+  white-space: nowrap;
+}
+.pmod__cursor--visible {
+  opacity: 1;
+}
+
+/* Info panel fade on product switch */
+.pmod__info-col {
+  transition: opacity 0.25s ease;
+}
+.pmod__info-col--switching {
+  opacity: 0;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   IN-MODAL COLLECTION PICKER (mirrors ps-col-nav in print-shop)
+═══════════════════════════════════════════════════════ */
+
+.pmod__col-nav {
+  overflow: hidden;
+  padding: 2vw 0 1.5vw;
+  clip-path: inset(0 5.208vw);
+}
+
+.pmod__col-nav__track {
+  display: flex;
+  gap: 1.04vw;
+  will-change: transform;
+}
+
+.pmod__col-nav__card {
+  flex: 0 0 12.5vw;
+  cursor: pointer;
+  position: relative;
+  transform: scale(0.94);
+  transition: transform 0.5s ease;
+}
+
+.pmod__col-nav__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: #1c1c1c;
+}
+
+.pmod__col-nav__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.pmod__col-nav__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pmod__col-nav__card--active {
+  transform: scale(1.04);
+}
+
+.pmod__col-nav__card--active .pmod__col-nav__media::after {
+  opacity: 0;
+}
+
+.pmod__col-nav__card:not(.pmod__col-nav__card--active):hover .pmod__col-nav__media::after {
+  opacity: 0.5;
 }

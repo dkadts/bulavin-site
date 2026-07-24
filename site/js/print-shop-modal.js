@@ -7,6 +7,7 @@
   var photoEl  = document.getElementById('psmodPhoto');
   var titleEl  = document.getElementById('psmodTitle');
   var descEl   = document.getElementById('psmodDesc');
+  var psCursor = document.getElementById('psCursor');
 
   if (!modal) return;
 
@@ -20,12 +21,16 @@
     var lightboxClose = document.getElementById('psmodLightboxClose');
     if (!lightbox || !lightboxImg || !lightboxClose || !photoEl) return;
 
-    photoEl.addEventListener('click', function () {
-      if (!photoEl.src) return;
-      lightboxImg.src = photoEl.src;
-      lightboxImg.alt = photoEl.alt;
+    function openLightbox() {
+      var src = photoEl ? photoEl.src : '';
+      if (!src) return;
+      lightboxImg.src = src;
+      lightboxImg.alt = photoEl ? photoEl.alt : '';
       lightbox.classList.add('psmod__lightbox--open');
-    });
+    }
+    photoEl.addEventListener('click', openLightbox);
+    var frameWrap = document.getElementById('psmodFrameWrap');
+    if (frameWrap) frameWrap.addEventListener('click', openLightbox);
 
     function closeLightbox() {
       lightbox.classList.remove('psmod__lightbox--open');
@@ -49,9 +54,30 @@
     var dotsEl   = document.getElementById(dotsId);
     if (!stage || !oldTrack || !dotsEl || !photos || !photos.length) return null;
 
-    var N      = photos.length;
-    var BUFFER = Math.min(4, N);
-    var curPos = BUFFER;
+    var N          = photos.length;
+    var BUFFER     = Math.min(4, N);
+    var curPos     = BUFFER;
+    var cursorRole = '{open}';
+
+    function updateCursorRole(mediaEl) {
+      var sR = stage.getBoundingClientRect();
+      var mR = mediaEl.getBoundingClientRect();
+      if (mR.left <= sR.left + mR.width * 0.5) {
+        cursorRole = '{previous}';
+      } else if (mR.right >= sR.right - mR.width * 0.5) {
+        cursorRole = '{next}';
+      } else {
+        cursorRole = '{open}';
+      }
+      if (psCursor) psCursor.textContent = cursorRole;
+    }
+
+    stage.onmousemove = function (e) {
+      if (psCursor) { psCursor.style.left = e.clientX + 'px'; psCursor.style.top = e.clientY + 'px'; }
+    };
+    stage.onmouseleave = function () {
+      if (psCursor) psCursor.classList.remove('pmod__cursor--visible');
+    };
 
     var track = document.createElement('div');
     track.id        = trackId;
@@ -101,8 +127,23 @@
         card.appendChild(foot);
         track.appendChild(card);
 
+        media.addEventListener('mouseenter', function () {
+          updateCursorRole(media);
+          if (psCursor) { psCursor.textContent = cursorRole; psCursor.classList.add('pmod__cursor--visible'); }
+        });
+        media.addEventListener('mousemove', function () {
+          updateCursorRole(media);
+          if (psCursor) psCursor.textContent = cursorRole;
+        });
+        media.addEventListener('mouseleave', function () {
+          if (psCursor) psCursor.classList.remove('pmod__cursor--visible');
+        });
+
         card.addEventListener('click', function (e) {
           e.stopPropagation();
+          var role = (psCursor && psCursor.classList.contains('pmod__cursor--visible')) ? cursorRole : '{open}';
+          if (role === '{previous}') { setPos(curPos - 1, true); return; }
+          if (role === '{next}')     { setPos(curPos + 1, true); return; }
           openModal(entry, entry.collectionObj, currentCollections);
         });
       }(photos[trackArr[t]]));
@@ -158,7 +199,10 @@
       updateDots();
     });
 
-    stage.onclick = function () { setPos(curPos + 1, true); };
+    stage.onclick = function () {
+      if (cursorRole === '{previous}') setPos(curPos - 1, true);
+      else setPos(curPos + 1, true);
+    };
     requestAnimationFrame(function () { setPos(BUFFER, false); });
     updateDots();
 
@@ -169,20 +213,19 @@
   function openModal(photo, collection, collections) {
     currentCollections = collections;
 
-    // Photo — paths in photos.js are already URL-encoded with %20; use directly
-    if (photoEl) {
-      photoEl.src = photo.src || '';
-      photoEl.alt = photo.title || '';
-    }
-
-    if (titleEl) titleEl.textContent = photo.title || '';
-
-    // Description from visual-description.md lookup
-    var descs = window.PHOTO_DESCRIPTIONS || {};
-    if (descEl) {
-      descEl.textContent = descs[photo.id] ||
-        'Fine art photographic print by Yaroslav Bulavin. Printed on premium archival paper. Available in multiple formats and sizes.';
-    }
+    var infoCol = modal.querySelector('.pmod__info-col');
+    if (infoCol) infoCol.classList.add('pmod__info-col--switching');
+    var _update = function() {
+      if (photoEl) { photoEl.src = photo.src || ''; photoEl.alt = photo.title || ''; }
+      if (titleEl) titleEl.textContent = photo.title || '';
+      var descs = window.PHOTO_DESCRIPTIONS || {};
+      if (descEl) {
+        descEl.textContent = descs[photo.id] ||
+          'Fine art photographic print by Yaroslav Bulavin. Printed on premium archival paper. Available in multiple formats and sizes.';
+      }
+      if (infoCol) infoCol.classList.remove('pmod__info-col--switching');
+    };
+    setTimeout(_update, 220);
 
     // Reset tabs to first active
     modal.querySelectorAll('.pmod__tab').forEach(function (t, i) {
@@ -225,8 +268,7 @@
 
     modal.classList.add('pmod--open');
     document.body.classList.add('modal-open');
-    if (scrollEl) scrollEl.scrollTop = 0;
-    if (closeBtn) closeBtn.classList.remove('pmod__close--light');
+    if (scrollEl) scrollEl.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   // ── Close modal ──

@@ -4,12 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Yaroslav Bulavin — Fine Art Photography</title>
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/reset.css">
-  <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/main-page.css">
-  <link rel="stylesheet" href="css/wallpapers.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/tokens.css?v=14">
+  <link rel="stylesheet" href="css/reset.css?v=14">
+  <link rel="stylesheet" href="css/layout.css?v=14">
+  <link rel="stylesheet" href="css/main-page.css?v=14">
+  <link rel="stylesheet" href="css/wallpapers.css?v=14">
+  <link rel="stylesheet" href="css/responsive.css?v=14">
+  <link rel="stylesheet" href="css/page-transition.css?v=14">
   <script defer src="js/mobile-menu.js"></script>
 </head>
 <body class="home">
@@ -58,31 +59,25 @@
   ════════════════════════════════════════════════════ -->
   <section class="mp-hero" id="mpHero">
     <div class="mp-hero__slide mp-hero__slide--active">
-      <img src="../visual/site preview/swamp_01_guardian_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Swamps">
+      <img src="../visual/photo collections/01_SWAMPS/swamp_01_guardian.jpg" alt="Yaroslav Bulavin — Swamps">
     </div>
     <div class="mp-hero__slide">
-      <img src="../visual/site preview/puddle_08_alien_world_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Puddle" loading="lazy">
+      <img src="../visual/photo collections/04_PUDDLE/puddle_08_alien_world.jpg" alt="Yaroslav Bulavin — Puddle" loading="lazy">
     </div>
     <div class="mp-hero__slide">
-      <img src="../visual/site preview/com_01_grandad's_kitchen_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Russian Youth" loading="lazy">
+      <img src="../visual/photo collections/02_RUSSIAN_YOUTH/com_01_grandad_s_kitchen.jpg" alt="Yaroslav Bulavin — Russian Youth" loading="lazy">
     </div>
     <div class="mp-hero__slide">
-      <img src="../visual/site preview/mn_01_wildfire_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Montenegro" loading="lazy">
+      <img src="../visual/photo collections/06_MONTENEGRO/mn_01_wildfire.jpg" alt="Yaroslav Bulavin — Montenegro" loading="lazy">
     </div>
     <div class="mp-hero__slide">
-      <img src="../visual/site preview/portrait_02_white_night_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Nature Portraits" loading="lazy">
+      <img src="../visual/photo collections/07_NATURE_PORTRAITS/portrait_02_white_night.jpg" alt="Yaroslav Bulavin — Nature Portraits" loading="lazy">
     </div>
     <div class="mp-hero__slide">
-      <img src="../visual/site preview/north_01_visitor_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Russian North" loading="lazy">
+      <img src="../visual/photo collections/09_RUSSIAN_NORTH/north_01_visitor.jpg" alt="Yaroslav Bulavin — Russian North" loading="lazy">
     </div>
     <div class="mp-hero__slide">
-      <img src="../visual/site preview/nor_01_ring_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Northern Lights" loading="lazy">
-    </div>
-    <div class="mp-hero__slide">
-      <img src="../visual/site preview/bel_01_neon_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Belgrade" loading="lazy">
-    </div>
-    <div class="mp-hero__slide">
-      <img src="../visual/site preview/swamp_02_inversion_CROP_1920x809.jpg" alt="Yaroslav Bulavin — Swamps" loading="lazy">
+      <img src="../visual/photo collections/03_NORTHERN_LIGHTS/nor_01_ring.jpg" alt="Yaroslav Bulavin — Northern Lights" loading="lazy">
     </div>
   </section>
 
@@ -165,80 +160,35 @@
   </section>
 
   <!-- ═══════════════════════════════════════════════════
-       BLOCK 4 — NORTHERN LIGHTS CAROUSEL
+       BLOCK 4 — INCIPIENCE FILM PREVIEW
   ════════════════════════════════════════════════════ -->
-  <section class="mp-nl">
+  <section class="mp-nl mp-nl--film">
 
     <h2 class="mp-nl__heading section-title">
-      <span class="section-title__line">Northern Lights:</span>
-      <span class="section-title__line">сapturing hope</span>
-      <span class="section-title__line">on rock edges.</span>
+      <span class="section-title__line">Incipience:</span>
+      <span class="section-title__line">a documentary short</span>
+      <span class="section-title__line">beneath the surface.</span>
     </h2>
 
-    <div class="mp-nl__stage">
-      <div class="mp-nl__track" id="mpNlTrack"></div>
+    <div class="mp-nl__film-stage" id="mpNlFilmStage">
+      <video
+        class="mp-nl__film-video"
+        id="mpNlFilmVideo"
+        src="../visual/incipience-trailer.mp4"
+        autoplay muted loop playsinline
+        preload="auto"
+      ></video>
     </div>
 
     <div class="mp-cta">
-      <a href="print-shop.html#northern-lights" class="mp-pill">see full collection</a>
+      <a href="https://youtu.be/uN-4q25Gvag" target="_blank" rel="noopener" class="mp-pill">watch on youtube</a>
     </div>
 
     <div class="mp-nl__captions">
-      <span>{solitude}</span>
-      <span>{truth}</span>
-      <span>{hypnotic}</span>
-      <span>{fourth}</span>
-    </div>
-
-  </section>
-
-  <!-- ═══════════════════════════════════════════════════
-       BLOCK 5 — RUSSIAN NORTH CAROUSEL
-  ════════════════════════════════════════════════════ -->
-  <section class="mp-rn">
-
-    <h2 class="mp-rn__heading section-title">
-      <span class="section-title__line">Russian North</span>
-      <span class="section-title__line">Deep personal</span>
-      <span class="section-title__line">journey through ruins.</span>
-    </h2>
-
-    <div class="mp-rn__stage">
-      <div class="mp-rn__track" id="mpRnTrack"></div>
-    </div>
-
-    <div class="mp-cta">
-      <a href="print-shop.html#russian-north" class="mp-pill">see full collection</a>
-    </div>
-
-  </section>
-
-  <!-- ═══════════════════════════════════════════════════
-       BLOCK 6 — RUSSIAN YOUTH
-  ════════════════════════════════════════════════════ -->
-  <section class="mp-ry">
-
-    <div class="mp-ry__heading-wrap">
-      <h2 class="mp-ry__heading section-title">
-        <span class="section-title__line">Russian Youth</span>
-      </h2>
-    </div>
-
-    <div class="mp-ry__stage" id="mpRyStage">
-      <div class="mp-ry__tcard mp-ry__tcard--active" id="mpRySlotA">
-        <img src="" alt="Russian Youth" loading="eager">
-      </div>
-      <div class="mp-ry__tcard mp-ry__tcard--preview" id="mpRySlotB">
-        <img src="" alt="Russian Youth" loading="lazy">
-      </div>
-      <div class="mp-ry__tcard mp-ry__tcard--hidden" id="mpRySlotC">
-        <img src="" alt="Russian Youth" loading="lazy">
-      </div>
-      <p class="mp-ry__note">{most famous project from 2020}</p>
-    </div>
-
-    <div class="mp-cta">
-      <a href="print-shop.html#russian-youth" class="mp-pill">see full collection</a>
+      <div class="mp-nl__cap"><span>{solitude}</span></div>
+      <div class="mp-nl__cap"><span>{truth}</span></div>
+      <div class="mp-nl__cap"><span>{hypnotic}</span></div>
+      <div class="mp-nl__cap"><span>{fourth}</span></div>
     </div>
 
   </section>
@@ -328,7 +278,7 @@
           <rect x="38.75" y="21.25" width="2.5" height="2.5" rx="1.25" transform="rotate(-90 38.75 21.25)" stroke="#303030" stroke-width="2" stroke-linecap="round"/>
         </svg>
       </a>
-      <a href="#" data-social="patreon" class="mp-footer__icon" aria-label="Patreon">
+      <a href="https://patreon.com/YarBulavin?utm_medium=unknown&utm_source=join_link&utm_campaign=creatorshare_fan&utm_content=copyLink" target="_blank" rel="noopener" data-social="patreon" class="mp-footer__icon" aria-label="Patreon">
         <svg width="35" height="35" viewBox="0 0 35 35" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M2.91602 3.4668H8.05842V31.534H2.91602V3.4668Z" fill="#303030"/>
           <path d="M32.0827 13.9876C32.0827 19.7981 27.3723 24.5085 21.5619 24.5085C15.7514 24.5085 11.041 19.7981 11.041 13.9876C11.041 8.17714 15.7514 3.4668 21.5619 3.4668C27.3723 3.4668 32.0827 8.17714 32.0827 13.9876Z" fill="#303030"/>
@@ -360,10 +310,11 @@
 
 </footer>
 
-<script src="js/cart-state.js"></script>
-<script src="js/cart-badge.js"></script>
-<script src="js/main.js"></script>
-<script src="js/main-page.js"></script>
-<script src="js/social.js"></script>
+<script src="js/cart-state.js?v=14"></script>
+<script src="js/cart-badge.js?v=14"></script>
+<script src="js/main.js?v=14"></script>
+<script src="js/main-page.js?v=14"></script>
+<script src="js/social.js?v=14"></script>
+<script defer src="js/page-transition.js?v=14"></script>
 </body>
 </html>

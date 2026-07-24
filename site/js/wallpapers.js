@@ -350,10 +350,23 @@
   requestAnimationFrame(function () {
     measureCarousel();
     detailNav.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', function () {
+    // Debounced via main-page's global 150ms resize dispatcher.
+    // Fallback: if main-page.js isn't loaded (e.g. direct visit to wallpapers.html),
+    // register a local debouncer with same 150ms delay.
+    var onResize = window.__onResize;
+    if (!onResize) {
+      var _t = null;
+      onResize = function (fn) {
+        window.addEventListener('resize', function () {
+          if (_t) clearTimeout(_t);
+          _t = setTimeout(function () { _t = null; fn(); }, 150);
+        }, { passive: true });
+      };
+    }
+    onResize(function () {
       measureCarousel();
       centerCollection(currentFilter, false);
-    }, { passive: true });
+    });
     showDetail('waves', false);
   });
 }());

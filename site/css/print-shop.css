@@ -10,6 +10,15 @@
   color: #303030;
 }
 
+.ps-col-card {
+  animation: ps-card-rise 0.65s ease both;
+}
+@keyframes ps-card-rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+
 /* Filter pill active state — mirrors wallpapers.css wp-pill--active */
 .mp-pill.wp-pill--active,
 .mp-pill.wp-pill--active:hover {
@@ -333,14 +342,13 @@
   cursor: zoom-in;
 }
 
-/* Carousel cards in print-shop popup: +30% width, same height as default */
-/* Default height = 20.83vw × 16/9 = 37.03vw; keep it while widening */
+/* Carousel cards in print-shop popup — scaled 20% smaller */
 .psmod .pmod__ccard {
-  width: 27.08vw !important;
+  width: 21.664vw !important;
 }
 .psmod .pmod__ccard-media {
   aspect-ratio: unset !important;
-  height: 37.03vw !important;
+  height: 29.624vw !important;
 }
 
 /* Photo cards inside print-shop modal carousels */
@@ -440,4 +448,226 @@
 
 .psmod__lightbox-close:hover {
   color: #F2F2F2;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   COLLECTION OVERVIEW GRID
+   3-column landscape cards, 5.208vw side padding, 2.344vw gap
+═══════════════════════════════════════════════════════ */
+
+.ps-col-grid {
+  padding: 10.5vw 5.208vw 4vw;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.563vw;
+}
+
+.ps-col-card {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+
+.ps-col-card__img-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #1c1c1c;
+}
+
+.ps-col-card__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease);
+}
+
+.ps-col-card:hover .ps-col-card__img {
+  transform: scale(1.04);
+}
+
+.ps-col-card__img-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(0, 0, 0, 0);
+  transition: background 0.35s ease;
+  pointer-events: none;
+}
+
+.ps-col-card:hover .ps-col-card__img-wrap::after {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.ps-col-card__meta {
+  position: absolute;
+  bottom: 0.83vw;
+  left: 0.83vw;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ps-col-card__name {
+  font-family: var(--font-ui);
+  font-size: 1.0vw;
+  font-weight: 400;
+  color: rgba(242, 242, 242, 0.9);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   OVERVIEW CTA
+═══════════════════════════════════════════════════════ */
+
+.ps-col-cta {
+  padding: 0 0 8.333vw;
+  display: flex;
+  justify-content: center;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   DETAIL — COLLECTION NAV CAROUSEL
+   All 9 cards always visible; active card scales up with
+   dark overlay removed; inactive cards dimmed by overlay
+═══════════════════════════════════════════════════════ */
+
+.ps-col-nav {
+  overflow: hidden;
+  padding: 9.375vw 0 2vw;
+  /* Clip carousel to content margins — 3 cards peek on each side,
+     outermost edges aligned with header nav text and right cart icon */
+  clip-path: inset(0 5.208vw);
+}
+
+/* Inner sliding track — JS applies translateX */
+.ps-col-nav__track {
+  display: flex;
+  gap: 1.04vw;
+  will-change: transform;
+}
+
+.ps-col-nav__card {
+  flex: 0 0 12.5vw;   /* 240px at 1920 → ~7 cards visible when centered */
+  cursor: pointer;
+  position: relative;
+  transform: scale(0.94);
+  transition: transform 0.5s ease;
+}
+
+.ps-col-nav__img-wrap {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  position: relative;
+  overflow: hidden;
+  background: #1c1c1c;
+}
+
+/* Dark overlay on all inactive cards */
+.ps-col-nav__img-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 1;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ps-col-nav__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s var(--ease);
+}
+
+/* Active card: full brightness, scaled up */
+.ps-col-nav__card--active {
+  transform: scale(1.04);
+}
+
+.ps-col-nav__card--active .ps-col-nav__img-wrap::after {
+  opacity: 0;
+}
+
+/* Hover (non-active): lighten slightly */
+.ps-col-nav__card:not(.ps-col-nav__card--active):hover .ps-col-nav__img-wrap::after {
+  opacity: 0.5;
+}
+
+.ps-col-nav__name {
+  display: none;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   COLLECTION HEADING
+   Active collection name — centered, tight to carousel
+═══════════════════════════════════════════════════════ */
+
+.ps-col-heading {
+  font-family: var(--font-ui);
+  font-size: 1.875vw;
+  font-weight: 400;
+  color: #303030;
+  line-height: 1.15;
+  padding: 1.563vw 5.208vw 2.083vw;
+  text-align: center;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   PHOTO ROW HEIGHTS — ÷1.5 vs original, scoped to
+   .ps-sections so overview/modal rows stay unchanged
+═══════════════════════════════════════════════════════ */
+
+.ps-sections .ps-row {
+  gap: 1.563vw;
+  margin-bottom: 1.563vw;
+}
+
+/* h-h: 2 equal landscape cols (~845px each at 1920) → 3:2 → 29vw */
+.ps-sections .ps-row--h-h .ps-photo__img-wrap {
+  height: 29vw;
+}
+
+/* h-v / v-h: 2fr+1fr split. Portrait col ~563px. Target 3:4 → h=563/0.75=751px≈39vw.
+   At that height landscape (1127px) becomes 1127/751≈1.5:1 (3:2). Perfect. */
+.ps-sections .ps-row--h-v .ps-photo__img-wrap,
+.ps-sections .ps-row--v-h .ps-photo__img-wrap {
+  height: 39vw;
+}
+
+/* v-v: 2 equal portrait cols (~845px each). Target 3:4 → h=845/0.75=1127px≈59vw */
+.ps-sections .ps-row--v-v .ps-photo__img-wrap {
+  height: 59vw;
+}
+
+/* v-v-v: 3 equal portrait cols (~553px each). Target 3:4 → h=553/0.75=737px≈38vw */
+.ps-sections .ps-row--v-v-v .ps-photo__img-wrap {
+  height: 38vw;
+}
+
+/* full: single panoramic image */
+.ps-sections .ps-row--full .ps-photo__img-wrap {
+  height: 29vw;
+}
+
+/* Etudes special: keep original proportion (52vw) for its mixed-ratio compositions */
+.ps-sections .ps-collection[data-id="etudes"] .ps-row--h-v .ps-photo__img-wrap,
+.ps-sections .ps-collection[data-id="etudes"] .ps-row--v-h .ps-photo__img-wrap {
+  height: 45vw;
+}
+
+.ps-sections .ps-collection {
+  margin-bottom: 5vw;
 }

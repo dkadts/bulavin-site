@@ -156,9 +156,15 @@ body.home {
 .mp-hero__slide img {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  object-position: center center;
+  /* Crop shifted upward — image content appears lower in the frame,
+     leaving more sky/space at the top. JS adds scale(1.08) as headroom. */
+  object-position: center 25%;
   display: block;
+  will-change: transform;
+  transform: scale(1.08);        /* fallback in case JS hasn't run yet */
 }
 
 
@@ -181,7 +187,7 @@ body.home {
 .mp-wallpapers__meta-l,
 .mp-wallpapers__meta-r {
   font-family: var(--font-display);
-  font-size: 1.02vw;
+  font-size: 1.25vw;
   color: #303030;
   clip-path: inset(0 100% 0 0);
 }
@@ -351,6 +357,15 @@ body.home {
   line-height: 1.15;
   margin-bottom: 3.75vw;  /* −25% from 5vw */
 }
+/* Horizontal offsets: "photo" −80px, "collections" +64px (from centered baseline) */
+.mp-collections__heading .section-title__line:nth-child(1) {
+  position: relative;
+  left: -4.167vw;   /* -80px @ 1920 */
+}
+.mp-collections__heading .section-title__line:nth-child(2) {
+  position: relative;
+  left: 3.333vw;    /* +64px @ 1920 */
+}
 /* stage — 36vw gives 2vw clearance above and below the 32vw active card */
 .mp-collections__stage {
   position: relative;
@@ -494,6 +509,29 @@ body.home {
 
 .mp-nl .mp-cta { padding: 2.86vw 0; }
 
+
+/* ─── Film variant — full-viewport preview with zoom-in parallax ─── */
+.mp-nl__film-stage {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #000;
+}
+
+.mp-nl__film-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1);
+  transform-origin: center center;
+  will-change: transform;
+  /* JS updates transform on scroll for zoom-in parallax */
+}
+
 /* captions row */
 .mp-nl__captions {
   display: flex;
@@ -502,6 +540,22 @@ body.home {
   font-family: var(--font-display);
   font-size: 1.458vw;        /* 28px */
   color: #303030;
+}
+/* Outer wrapper — scroll-driven parallax translate (set via JS) */
+.mp-nl__cap {
+  will-change: transform;
+}
+/* Inner span — fade-up entrance */
+.mp-nl__cap > span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 1.0s ease, transform 1.0s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.mp-nl__cap > span.visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 
@@ -752,13 +806,13 @@ body.home {
   padding-top: 0;
 }
 
-/* name: right-aligned, first element */
+/* name: right-aligned, first element — matches .header__brand-line size (2.25rem) */
 .mp-about__name {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   font-family: var(--font-ui);
-  font-size: 2.5vw;
+  font-size: 2.25rem;
   font-weight: 400;
   color: #303030;
   line-height: 1.15;
@@ -781,9 +835,10 @@ body.home {
   margin-bottom: 1.25vw;
 }
 /* "lav" alignment: padding-right = width of "in" (the 2 chars after "lav" in Bulavin)
-   shifts Yaroslav's text left so both "lav" substrings stack vertically */
+   shifts Yaroslav's text left so both "lav" substrings stack vertically —
+   scaled proportionally to font-size reduction (2.5vw → 2.25rem ≈ ×0.75) */
 .mp-about__name span:first-child {
-  padding-right: 2.08vw;
+  padding-right: 1.875rem;
 }
 
 
