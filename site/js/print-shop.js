@@ -79,10 +79,11 @@
   }
 
   /* ── Detail nav carousel — infinite cyclic strip, active card centered ── */
-  var navTrack  = null;
-  var curNavPos = 0;
-  var N_nav     = orderedCols.length;   /* 9 */
-  var BUF_nav   = Math.min(4, N_nav);   /* 4 */
+  var navTrack     = null;
+  var curNavPos    = 0;
+  var N_nav        = orderedCols.length;   /* 9 */
+  var BUF_nav      = Math.min(4, N_nav);   /* 4 */
+  var lastNavClick = 0;                    /* debounce guard: 200ms between taps */
 
   function getNavCardW() {
     return (navTrack && navTrack.children[0]) ? navTrack.children[0].offsetWidth : 0;
@@ -138,7 +139,12 @@
         imgWrap.appendChild(img);
 
         card.appendChild(imgWrap);
-        card.addEventListener('click', function () { window.location.hash = col.id; });
+        card.addEventListener('click', function () {
+          var now = Date.now();
+          if (now - lastNavClick < 200) return;
+          lastNavClick = now;
+          window.location.hash = col.id;
+        });
         navTrack.appendChild(card);
       }(orderedCols[navArr[nt]]));
     }
@@ -159,6 +165,38 @@
 
     window.addEventListener('resize', function () { setNavPos(curNavPos, false); });
 
+    /* Свайп по nav-карусели — сдвиг на 1 коллекцию (меняет hash).
+       Порог 25px (маленькие карточки — большие пороги пропускали короткие свайпы).
+       Отслеживаем max |dx| за жест, чтобы поймать даже быстрые/дугообразные жесты. */
+    (function () {
+      var startX = 0, startY = 0, maxDx = 0, tracking = false;
+      psColNav.addEventListener('touchstart', function (e) {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        maxDx = 0;
+        tracking = true;
+      }, { passive: true });
+      psColNav.addEventListener('touchmove', function (e) {
+        if (!tracking) return;
+        var d = e.touches[0].clientX - startX;
+        if (Math.abs(d) > Math.abs(maxDx)) maxDx = d;
+      }, { passive: true });
+      psColNav.addEventListener('touchend', function (e) {
+        if (!tracking) return;
+        tracking = false;
+        var dxEnd = e.changedTouches[0].clientX - startX;
+        var dyEnd = e.changedTouches[0].clientY - startY;
+        /* Берём наибольший горизонтальный сдвиг за жест, а не только конечный.
+           Проверка dy — не строгая: горизонтальная составляющая должна доминировать. */
+        var dx = Math.abs(maxDx) >= Math.abs(dxEnd) ? maxDx : dxEnd;
+        if (Math.abs(dx) < 25) return;
+        if (Math.abs(dx) * 1.3 < Math.abs(dyEnd)) return;
+        var cur = ((curNavPos - BUF_nav) % N_nav + N_nav) % N_nav;
+        var next = (cur + (dx < 0 ? 1 : -1) + N_nav) % N_nav;
+        window.location.hash = orderedCols[next].id;
+      }, { passive: true });
+    }());
+
     curNavPos = BUF_nav;
   }
 
@@ -176,6 +214,7 @@
         row.photos.forEach(function (photo) {
           var cell = document.createElement('div');
           cell.className = 'ps-photo';
+          if (photo.id) cell.setAttribute('data-id', photo.id);
 
           var wrap = document.createElement('div');
           wrap.className = 'ps-photo__img-wrap';
@@ -225,8 +264,7 @@
       backBtn.className   = 'mp-pill ps-back-btn';
       backBtn.textContent = 'back to collections';
       backBtn.addEventListener('click', function () {
-        var nav = document.getElementById('psColNav');
-        if (nav) nav.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
       backCta.appendChild(backBtn);
       section.appendChild(backCta);
@@ -293,12 +331,40 @@
     window.scrollTo(0, 0);
   }
 
-  window.addEventListener('hashchange', function () {
-    showCollection(window.location.hash.slice(1));
-  });
+  /* Hash-роутинг с поддержкой item deep-link:
+     #<collection_id>  → showCollection
+     #<photo_id>       → open collection + popup для фото */
+  function applyHashPS() {
+    var h = (window.location.hash || '').slice(1);
+    if (!h) { showCollection(''); return; }
+    /* 1) matches collection id */
+    if (colById[h]) { showCollection(h); return; }
+    /* 2) matches photo id → find collection, open + popup */
+    for (var c = 0; c < data.collections.length; c++) {
+      var col = data.collections[c];
+      for (var r = 0; r < col.rows.length; r++) {
+        var photos = col.rows[r].photos;
+        for (var p = 0; p < photos.length; p++) {
+          if (photos[p].id === h) {
+            showCollection(col.id);
+            setTimeout(function (photo, col) {
+              return function () {
+                if (window.openPrintShopModal) {
+                  window.openPrintShopModal(photo, col, data.collections);
+                }
+              };
+            }(photos[p], col), 200);
+            return;
+          }
+        }
+      }
+    }
+    /* 3) fallback */
+    showCollection('');
+  }
 
-  /* Initial state */
-  showCollection(window.location.hash.slice(1));
+  window.addEventListener('hashchange', applyHashPS);
+  applyHashPS();
 
   /* ── Header hide/show on scroll ── */
   (function () {
@@ -324,6 +390,46 @@
   (function () {
     var wData = window.WALLPAPERS_DATA;
     if (!wData || !wData.items || !wData.items.length) return;
+
+    /* Lazy loader — src/poster подставляются только при подходе к viewport.
+       Верх страницы грузится сразу, карусель — по мере скролла. */
+    var lazyIO = ('IntersectionObserver' in window)
+      ? new IntersectionObserver(function (entries) {
+          for (var i = 0; i < entries.length; i++) {
+            var e = entries[i];
+            if (!e.isIntersecting) continue;
+            var v = e.target;
+            if (v.dataset.pendingPoster && !v.getAttribute('poster')) {
+              v.setAttribute('poster', v.dataset.pendingPoster);
+            }
+            if (v.dataset.pendingSrc && !v.getAttribute('src')) {
+              v.setAttribute('src', v.dataset.pendingSrc);
+              try { v.load(); } catch (err) {}
+            }
+            lazyIO.unobserve(v);
+          }
+        }, { rootMargin: '400px 0px' })
+      : null;
+
+    /* Poster maps — mirror wallpapers.js. Curated first-frame JPGs by item id,
+       collection cover fallback. Fixes iOS Safari "grey block" when video
+       preload='metadata' fails to render a poster frame. */
+    var FRAMES_BASE = '../visual/video wallpapers/frames/';
+    var FRAME_BY_ID = {
+      'at01': 'aurora_I', 'at02': 'aurora_II', 'at03': 'moon',
+      'sl01': 'lava_I',   'sl02': 'lava_II',   'sl03': 'solaris_I', 'sl04': 'solaris_II',
+      'ur01': 'city17',   'ur02': 'firework',
+      'ur03': 'neon_I',   'ur04': 'neon_II',   'ur05': 'neon_III'
+    };
+    var COLL_POSTER = {
+      'waves':        'data/wallpaper-posters/wprv-4.jpg',
+      'spheres':      'data/wallpaper-posters/wprv-2.jpg',
+      'astro':        'data/wallpaper-posters/wprv-0.jpg',
+      'solaris':      'data/wallpaper-posters/wprv-8.jpg',
+      'urban':        'data/wallpaper-posters/wprv-1.jpg',
+      'alien-puddle': 'data/wallpaper-posters/wprv-10.jpg',
+      'bubbles':      'data/wallpaper-posters/wprv-3.jpg'
+    };
 
     var stage   = document.getElementById('psMoreStage');
     var trackEl = document.getElementById('psMoreTrack');
@@ -394,19 +500,42 @@
         vid.loop      = true;
         vid.setAttribute('playsinline', '');
         vid.setAttribute('preload', 'metadata');
-        vid.src = encodePath(item.video);
+
+        /* Src/poster deferred → lazy load через IntersectionObserver.
+           Poster приоритет: curated frame → collection fallback → seek(0.1s). */
+        vid.dataset.pendingSrc = encodePath(item.video);
+        var frameKey = FRAME_BY_ID[item.id];
+        if (frameKey) {
+          vid.dataset.pendingPoster = encodePath(FRAMES_BASE + frameKey + '.jpg');
+        } else if (COLL_POSTER[item.collection]) {
+          vid.dataset.pendingPoster = encodePath(COLL_POSTER[item.collection]);
+        } else {
+          vid.addEventListener('loadedmetadata', function () {
+            try { vid.currentTime = 0.1; } catch (e) {}
+          });
+        }
+        if (lazyIO) lazyIO.observe(vid);
+        else { vid.setAttribute('src', vid.dataset.pendingSrc);
+               if (vid.dataset.pendingPoster) vid.setAttribute('poster', vid.dataset.pendingPoster); }
+
         media.appendChild(vid);
 
+        /* Guard: touch-устройства симулируют mouseenter при свайпе → peek-карточки
+           начинают играть. Play через hover разрешён только hover:hover устройствам. */
+        var canHover = !window.matchMedia || window.matchMedia('(hover: hover)').matches;
         media.addEventListener('mouseenter', function () {
+          if (!canHover) return;
           vid.play().catch(function () {});
           updateCursorRole(media);
           if (psCursor) { psCursor.textContent = cursorRole; psCursor.classList.add('pmod__cursor--visible'); }
         });
         media.addEventListener('mousemove', function () {
+          if (!canHover) return;
           updateCursorRole(media);
           if (psCursor) psCursor.textContent = cursorRole;
         });
         media.addEventListener('mouseleave', function () {
+          if (!canHover) return;
           vid.pause(); vid.currentTime = 0;
           if (psCursor) psCursor.classList.remove('pmod__cursor--visible');
         });
@@ -432,7 +561,21 @@
 
         card.addEventListener('click', function (e) {
           e.stopPropagation();
-          var role = (psCursor && psCursor.classList.contains('pmod__cursor--visible')) ? cursorRole : '{open}';
+          /* Роль тапа. На mobile курсор скрыт — определяем по позиции карточки
+             относительно центра стейджа: центр → open, слева → previous, справа → next. */
+          var role;
+          if (window.innerWidth <= 768) {
+            var sR = stage.getBoundingClientRect();
+            var cR = card.getBoundingClientRect();
+            var stageMid = (sR.left + sR.right) / 2;
+            var cardMid  = (cR.left + cR.right) / 2;
+            var tol = cR.width * 0.15;
+            if (Math.abs(cardMid - stageMid) < tol)      role = '{open}';
+            else if (cardMid < stageMid)                 role = '{previous}';
+            else                                          role = '{next}';
+          } else {
+            role = (psCursor && psCursor.classList.contains('pmod__cursor--visible')) ? cursorRole : '{open}';
+          }
           if (role === '{previous}') { setPos(curPos - 1, true); return; }
           if (role === '{next}')     { setPos(curPos + 1, true); return; }
           if (window.openProductModal) {
@@ -456,8 +599,14 @@
     function getCardW() { return track.children[0] ? track.children[0].offsetWidth : 0; }
     function getGap()   { return parseFloat(window.getComputedStyle(track).columnGap) || 0; }
     function computeX(pos) {
-      var padL = 5.208 / 100 * stage.offsetWidth;
-      return padL - pos * (getCardW() + getGap());
+      var stageW = stage.offsetWidth;
+      var cardW  = getCardW();
+      /* Mobile: центрируем активную карточку (peek с обеих сторон).
+         Desktop: базовый левый отступ 5.208vw. */
+      var padL = (window.innerWidth <= 768)
+        ? Math.max(0, (stageW - cardW) / 2)
+        : 5.208 / 100 * stageW;
+      return padL - pos * (cardW + getGap());
     }
     function setPos(pos, animate) {
       curPos = pos;
@@ -495,6 +644,72 @@
 
     stage.addEventListener('click', function () { setPos(curPos + 1, true); });
     window.addEventListener('resize', function () { setPos(curPos, false); });
+
+    /* Стейдж psMore при инициализации внутри display:none .ps-more секции —
+       cardW = 0. Когда пользователь заходит в detail view и .ps-more показывается,
+       ResizeObserver ловит рост offsetWidth и пересчитывает позицию.
+       Без этого первый клик уводил карусель на дистанцию, рассчитанную из
+       нулевого cardW → визуальный скачок «на несколько карточек». */
+    if ('ResizeObserver' in window) {
+      var lastW = 0;
+      new ResizeObserver(function () {
+        var w = stage.offsetWidth;
+        if (w > 0 && w !== lastW) { lastW = w; setPos(curPos, false); }
+      }).observe(stage);
+    }
+
+    /* Правило воспроизведения: играет ТОЛЬКО центральная карточка, и только
+       когда она полностью в viewport (top+bottom видны). Остальные — pause. */
+    var centerVid = null;
+    var centerIO  = ('IntersectionObserver' in window)
+      ? new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.target !== centerVid) return;
+            if (e.intersectionRatio >= 0.99) e.target.play().catch(function () {});
+            else { e.target.pause(); try { e.target.currentTime = 0; } catch (er) {} }
+          });
+        }, { threshold: [0, 0.99, 1] })
+      : null;
+    function updateCenterVid() {
+      /* Останавливаем все, кроме новой центральной */
+      var vids = track.querySelectorAll('video');
+      for (var i = 0; i < vids.length; i++) {
+        if (vids[i] !== centerVid) { vids[i].pause(); try { vids[i].currentTime = 0; } catch (e) {} }
+      }
+      var newCenter = track.children[curPos] ? track.children[curPos].querySelector('video') : null;
+      if (newCenter === centerVid) return;
+      if (centerVid && centerIO) centerIO.unobserve(centerVid);
+      /* Пауза старого центра до смены observer */
+      if (centerVid) { centerVid.pause(); try { centerVid.currentTime = 0; } catch (e) {} }
+      centerVid = newCenter;
+      if (centerVid && centerIO) centerIO.observe(centerVid);
+    }
+    /* После анимации перелистывания и после rewind — обновить центр */
+    track.addEventListener('transitionend', function (e) {
+      if (e.target !== track || e.propertyName !== 'transform') return;
+      updateCenterVid();
+    });
+    /* Первичная инициализация после setPos(BUFFER) */
+    requestAnimationFrame(function () { setTimeout(updateCenterVid, 50); });
+
+    /* Свайп влево/вправо — одна карточка за жест (порог 40px).
+       Браузер подавит click при значительном сдвиге пальца, конфликтов нет. */
+    (function () {
+      var startX = 0, startY = 0, tracking = false;
+      stage.addEventListener('touchstart', function (e) {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+      stage.addEventListener('touchend', function (e) {
+        if (!tracking) return;
+        tracking = false;
+        var dx = e.changedTouches[0].clientX - startX;
+        var dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+        setPos(dx < 0 ? curPos + 1 : curPos - 1, true);
+      }, { passive: true });
+    }());
 
     requestAnimationFrame(function () { setPos(BUFFER, false); });
     updateDots();

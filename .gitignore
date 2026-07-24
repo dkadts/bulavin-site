@@ -1,9 +1,25 @@
+# Local content (не деплоим — видео/фото хранятся в R2, оригиналы локально)
 visual/
 UI-UX/
 reference-visual-site/
 structure/
+
+# Dependencies
 node_modules/
-convert-photos.mjs
-package.json
-package-lock.json
 .gstack/
+
+# Local-only scripts / worktrees / temp
+convert-photos.mjs
+.claude/
+
+# Secrets (никогда не коммитить)
+.env
+.env.local
+.env.*.local
+
+# Vercel local state
+.vercel/
+
+# OS
+.DS_Store
+Thumbs.db

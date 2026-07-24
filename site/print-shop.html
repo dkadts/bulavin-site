@@ -29,7 +29,7 @@
   </a>
 
   <nav class="header__nav header__nav--right">
-    <a href="#" class="nav-line">videostock</a>
+    <a href="videostock.html" class="nav-line">videostock</a>
     <a href="media.html" class="nav-line">media</a>
     <a href="cart.html" class="header__cart mp-cart-icon" aria-label="Cart">
       <svg width="26" height="26" viewBox="0 0 101 101" fill="none" stroke="currentColor" stroke-width="6.3125" stroke-linecap="round" stroke-linejoin="round">
@@ -48,7 +48,7 @@
   <a href="main-page.html">home</a>
   <a href="wallpapers.html">wallpapers</a>
   <a href="print-shop.html">print shop</a>
-  <a href="#">videostock</a>
+  <a href="videostock.html">videostock</a>
   <a href="media.html">media</a>
   <a href="cart.html">cart</a>
 </nav>
@@ -168,8 +168,16 @@
         <p class="pmod__desc-label">Description</p>
         <p class="pmod__desc-text" id="psmodDesc"></p>
         <div class="pmod__tabs">
-          <button class="mp-pill pmod__tab pmod__tab--active">Specifications</button>
-          <button class="mp-pill pmod__tab">Delivery and return</button>
+          <button class="mp-pill pmod__tab" data-panel="spec">Specifications</button>
+          <button class="mp-pill pmod__tab" data-panel="del">Delivery and return</button>
+        </div>
+        <div class="pmod__acc">
+          <div class="pmod__acc-panel" data-panel="spec">
+            Museum-grade fine art print, custom-manufactured to order in our partner professional labs. Signed by the artist. Each order is unique — no stock inventory.
+          </div>
+          <div class="pmod__acc-panel" data-panel="del">
+            Production 14–21 days + international shipping. As custom-made goods, prints are exempt from standard 14-day return policy. Damaged in transit? Email <a href="mailto:yasastudios@gmail.com">yasastudios@gmail.com</a> within 48h with photos. See <a href="shipping-and-delivery-policy.html">Shipping Policy</a>.
+          </div>
         </div>
         <p class="psmod__order-note">Thank you for your interest in Yaroslav's work.<br><br>Currently, we accept only print orders by pre-order.<br>We want to make the application process as simple as possible, so you can contact us using any convenient messenger.</p>
         <a class="psmod__social-btn" href="https://wa.me/message/CEXXR5JDHLFDI1" target="_blank" rel="noopener">

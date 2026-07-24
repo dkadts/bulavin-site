@@ -193,6 +193,19 @@
   height: 44vw;
 }
 
+/* Per-product frame overrides — точечная корректировка окна показа.
+   Kids / Rabbit II / Leviathan остаются landscape (100vw × 40vw ≈ 2.5:1),
+   но заметно выше дефолтного full 29vw — меньше вертикального кропа.
+   .ps-sections префикс нужен, чтобы обойти общее правило
+   .ps-sections .ps-row--full .ps-photo__img-wrap { height: 29vw }
+   ниже в файле (та же specificity (0,3,0), но source order там позже
+   → без префикса перебивает). С .ps-sections специфичность (0,4,0). */
+.ps-sections .ps-photo[data-id="bw_17_kids"] .ps-photo__img-wrap,
+.ps-sections .ps-photo[data-id="bel_07_rabbit_2"] .ps-photo__img-wrap,
+.ps-sections .ps-photo[data-id="north_05_leviathan"] .ps-photo__img-wrap {
+  height: 40vw;
+}
+
 .ps-photo__img {
   position: absolute;
   inset: 0;

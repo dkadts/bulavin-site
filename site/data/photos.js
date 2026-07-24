@@ -35,7 +35,7 @@ window.PHOTOS_DATA = {
           { id: 'nor_04_stargazer', title: 'Stargazer',
             src: '../visual/photo%20collections%20web/03_NORTHERN_LIGHTS/nor_04_stargazer.webp' }
         ]},
-        { layout: 'h-h', photos: [
+        { layout: 'h-v', photos: [
           { id: 'nor_07_Gucevo',  title: 'Gucevo',
             src: '../visual/photo%20collections%20web/03_NORTHERN_LIGHTS/nor_07_Gucevo.webp' },
           { id: 'nor_07_endless', title: 'Endless',
@@ -70,7 +70,7 @@ window.PHOTOS_DATA = {
             src: '../visual/photo%20collections%20web/06_ETUDES/bw_13_spots.webp' }
         ]},
         { layout: 'v-v-v', photos: [
-          { id: 'bw_05_fuckme', title: 'Study V',
+          { id: 'bw_05_fuckme', title: 'Fuckme',
             src: '../visual/photo%20collections%20web/06_ETUDES/bw_05_fuckme.webp' },
           { id: 'bw_06_corner', title: 'Corner',
             src: '../visual/photo%20collections%20web/06_ETUDES/bw_06_corner.webp' },
@@ -171,7 +171,7 @@ window.PHOTOS_DATA = {
       id: 'puddle',
       label: 'Puddle',
       rows: [
-        { layout: 'h-h', photos: [
+        { layout: 'v-h', photos: [
           { id: 'puddle_01_stranger', title: 'Stranger',
             src: '../visual/photo%20collections%20web/04_PUDDLE/puddle_01_stranger-2.webp' },
           { id: 'puddle_03_bio',      title: 'Bio',

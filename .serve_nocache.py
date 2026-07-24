@@ -9,7 +9,13 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header('Expires', '0')
         super().end_headers()
 
-socketserver.TCPServer.allow_reuse_address = True
-with socketserver.TCPServer(('0.0.0.0', PORT), NoCacheHandler) as httpd:
-    print(f'serving on 0.0.0.0:{PORT} (no-cache)', flush=True)
+# ThreadingHTTPServer — обслуживает параллельные запросы в отдельных потоках.
+# Без этого браузер открывает 6+ TCP-соединений, но сервер обрабатывает их
+# по одному — весь параллелизм браузера уходит в идлу.
+class ThreadedServer(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+    daemon_threads = True   # потоки не мешают Ctrl+C-shutdown
+
+with ThreadedServer(('0.0.0.0', PORT), NoCacheHandler) as httpd:
+    print(f'serving on 0.0.0.0:{PORT} (no-cache, threaded)', flush=True)
     httpd.serve_forever()

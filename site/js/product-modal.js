@@ -2,6 +2,20 @@
   var data = window.WALLPAPERS_DATA;
   if (!data) return;
 
+  /* Poster maps — mirror wallpapers.js. Fixes iOS Safari "grey block" на peek-карточках. */
+  var FRAMES_BASE = '../visual/video wallpapers/frames/';
+  var FRAME_BY_ID = {
+    'at01': 'aurora_I', 'at02': 'aurora_II', 'at03': 'moon',
+    'sl01': 'lava_I',   'sl02': 'lava_II',   'sl03': 'solaris_I', 'sl04': 'solaris_II',
+    'ur01': 'city17',   'ur02': 'firework',
+    'ur03': 'neon_I',   'ur04': 'neon_II',   'ur05': 'neon_III'
+  };
+  function pmEncodePath(raw) {
+    return raw.split('/').map(function (seg) {
+      return (seg === '..' || seg === '.') ? seg : encodeURIComponent(seg);
+    }).join('/');
+  }
+
   var modal        = document.getElementById('productModal');
   var closeBtn     = document.getElementById('pmodClose');
   var mainVideo    = document.getElementById('pmodVideo');
@@ -266,18 +280,38 @@
         vid.setAttribute('playsinline', '');
         vid.setAttribute('preload', 'metadata');
         vid.src = encodePath(item.video);
+
+        /* Poster на КАЖДУЮ карточку (не только центральную): curated frame,
+           иначе seek на 0.1s для рендера первого кадра. Иначе peek-карточки
+           остаются серыми на iOS Safari. */
+        var frameKey = FRAME_BY_ID[item.id];
+        if (frameKey) {
+          vid.poster = pmEncodePath(FRAMES_BASE + frameKey + '.jpg');
+        } else {
+          vid.addEventListener('loadedmetadata', function () {
+            try { vid.currentTime = 0.1; } catch (e) {}
+          });
+        }
+
         media.appendChild(vid);
 
+        /* Guard: на touch-устройствах браузер симулирует mouseenter при свайпе
+           поверх peek-карточек → они начинают играть до перелистывания.
+           Play через hover разрешён только на устройствах с hover: hover. */
+        var canHover = !window.matchMedia || window.matchMedia('(hover: hover)').matches;
         media.addEventListener('mouseenter', function () {
+          if (!canHover) return;
           vid.play().catch(function () {});
           updateCursorRole(media);
           if (psCursor) { psCursor.textContent = cursorRole; psCursor.classList.add('pmod__cursor--visible'); }
         });
         media.addEventListener('mousemove', function () {
+          if (!canHover) return;
           updateCursorRole(media);
           if (psCursor) psCursor.textContent = cursorRole;
         });
         media.addEventListener('mouseleave', function () {
+          if (!canHover) return;
           vid.pause(); vid.currentTime = 0;
           if (psCursor) psCursor.classList.remove('pmod__cursor--visible');
         });
@@ -305,7 +339,21 @@
 
         card.addEventListener('click', function (e) {
           e.stopPropagation();
-          var role = (psCursor && psCursor.classList.contains('pmod__cursor--visible')) ? cursorRole : '{open}';
+          /* Роль тапа. На mobile курсор скрыт — определяем по позиции карточки
+             относительно центра стейджа: центр → open, слева → previous, справа → next. */
+          var role;
+          if (window.innerWidth <= 768) {
+            var sR = stage.getBoundingClientRect();
+            var cR = card.getBoundingClientRect();
+            var stageMid = (sR.left + sR.right) / 2;
+            var cardMid  = (cR.left + cR.right) / 2;
+            var tol = cR.width * 0.15;
+            if (Math.abs(cardMid - stageMid) < tol)      role = '{open}';
+            else if (cardMid < stageMid)                 role = '{previous}';
+            else                                          role = '{next}';
+          } else {
+            role = (psCursor && psCursor.classList.contains('pmod__cursor--visible')) ? cursorRole : '{open}';
+          }
           if (role === '{previous}') { setTrackX(curTrackPos - 1, true); return; }
           if (role === '{next}')     { setTrackX(curTrackPos + 1, true); return; }
           openModal(item);
@@ -331,11 +379,27 @@
       return parseFloat(window.getComputedStyle(track).columnGap) || 0;
     }
     function computeX(pos) {
-      var padL = 5.208 / 100 * stage.offsetWidth;
-      return padL - pos * (getCardW() + getGap());
+      var stageW = stage.offsetWidth;
+      var cardW  = getCardW();
+      /* Mobile ≤768: центрируем активную карточку (peek с обеих сторон).
+         Desktop: базовый левый отступ 5.208vw. */
+      var padL = (window.innerWidth <= 768)
+        ? Math.max(0, (stageW - cardW) / 2)
+        : 5.208 / 100 * stageW;
+      return padL - pos * (cardW + getGap());
     }
     function setTrackX(pos, animate) {
       curTrackPos = pos;
+      /* При старте анимации гасим ВСЕ видео — новая центральная запустится
+         только после transitionend через updateCenterVid. Иначе видео peek-карточки
+         продолжает играть во время слайда → визуально запускается «раньше времени». */
+      if (animate) {
+        var vids = track.querySelectorAll('video');
+        for (var vi = 0; vi < vids.length; vi++) {
+          vids[vi].pause();
+          try { vids[vi].currentTime = 0; } catch (e) {}
+        }
+      }
       track.style.transition = animate ? 'transform 0.6s ease' : 'none';
       track.style.transform  = 'translateX(' + computeX(pos) + 'px)';
     }
@@ -379,7 +443,54 @@
       else setTrackX(curTrackPos + 1, true);
     };
 
-    requestAnimationFrame(function () { setTrackX(BUFFER, false); });
+    /* Свайп влево/вправо — 1 карточка за жест (mobile). Порог 40px. */
+    (function () {
+      var sX = 0, sY = 0, tracking = false;
+      stage.addEventListener('touchstart', function (e) {
+        sX = e.touches[0].clientX;
+        sY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+      stage.addEventListener('touchend', function (e) {
+        if (!tracking) return;
+        tracking = false;
+        var dx = e.changedTouches[0].clientX - sX;
+        var dy = e.changedTouches[0].clientY - sY;
+        if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+        setTrackX(dx < 0 ? curTrackPos + 1 : curTrackPos - 1, true);
+      }, { passive: true });
+    }());
+
+    /* Play только центральной карточки и только когда она полностью в viewport.
+       Остальные — pause. IO с threshold 0.99. */
+    var centerVid = null;
+    var centerIO  = ('IntersectionObserver' in window)
+      ? new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.target !== centerVid) return;
+            if (e.intersectionRatio >= 0.99) e.target.play().catch(function () {});
+            else { e.target.pause(); try { e.target.currentTime = 0; } catch (er) {} }
+          });
+        }, { threshold: [0, 0.99, 1] })
+      : null;
+    function updateCenterVid() {
+      var vids = track.querySelectorAll('video');
+      for (var i = 0; i < vids.length; i++) {
+        if (vids[i] !== centerVid) { vids[i].pause(); try { vids[i].currentTime = 0; } catch (e) {} }
+      }
+      var nc = track.children[curTrackPos] ? track.children[curTrackPos].querySelector('video') : null;
+      if (nc === centerVid) return;
+      if (centerVid && centerIO) centerIO.unobserve(centerVid);
+      if (centerVid) { centerVid.pause(); try { centerVid.currentTime = 0; } catch (e) {} }
+      centerVid = nc;
+      if (centerVid && centerIO) centerIO.observe(centerVid);
+    }
+    track.addEventListener('transitionend', function (e) {
+      if (e.target !== track || e.propertyName !== 'transform') return;
+      updateCenterVid();
+    });
+
+    requestAnimationFrame(function () { setTrackX(BUFFER, false); setTimeout(updateCenterVid, 50); });
     updateDots();
 
     return function () { setTrackX(curTrackPos, false); };
@@ -446,9 +557,13 @@
       var rfSugg = buildCarousel('pmodSuggStage', 'pmodSuggTrack', 'pmodSuggDots', otherCol);
       if (rfSugg) resizeHandlers.push(rfSugg);
 
-      // Reset tabs
-      var tabs = document.querySelectorAll('.pmod__tab');
-      tabs.forEach(function (t, i) { t.classList.toggle('pmod__tab--active', i === 0); });
+      // Reset tabs + accordion — обе панели закрыты изначально (toggle-режим)
+      document.querySelectorAll('.pmod__tab').forEach(function (t) {
+        t.classList.remove('pmod__tab--active');
+      });
+      document.querySelectorAll('.pmod__acc-panel').forEach(function (p) {
+        p.classList.remove('pmod__acc-panel--open');
+      });
 
       if (infoCol) infoCol.classList.remove('pmod__info-col--switching');
 
@@ -480,10 +595,23 @@
 
   // ── Tab click switches active state ──
   var tabs = document.querySelectorAll('.pmod__tab');
+  var accPanels = document.querySelectorAll('.pmod__acc-panel');
   tabs.forEach(function (tab) {
     tab.addEventListener('click', function () {
+      var wasActive = tab.classList.contains('pmod__tab--active');
+      /* Закрываем все табы + панели. Если таб уже был активен → оставляем закрытым
+         (toggle-off). Иначе активируем текущий. */
       tabs.forEach(function (t) { t.classList.remove('pmod__tab--active'); });
+      accPanels.forEach(function (p) { p.classList.remove('pmod__acc-panel--open'); });
+      tab.blur();  /* убираем sticky :hover/:focus state на iOS */
+      if (wasActive) return;
       tab.classList.add('pmod__tab--active');
+      var key = tab.getAttribute('data-panel');
+      if (key) {
+        accPanels.forEach(function (p) {
+          if (p.getAttribute('data-panel') === key) p.classList.add('pmod__acc-panel--open');
+        });
+      }
     });
   });
 
@@ -512,6 +640,7 @@
       }
       updateCartBtn(currentItem.id);
       window.updateCartBadge && window.updateCartBadge();
+      addBtn.blur();  /* убираем sticky :hover state на iOS — при повторном тапе кнопка возвращается в белую */
     });
   }
 
@@ -547,8 +676,9 @@
     vidOverlayV.removeAttribute('src');
     vidOverlayV.load();
   }
-  if (mainVideo) mainVideo.style.cursor = 'zoom-in';
-  if (mainVideo) mainVideo.addEventListener('click', openVidOverlay);
+  /* v28: fullscreen video overlay полностью отключён (и mobile, и desktop).
+     Видео играет только внутри popup — без lightbox на весь экран. */
+  if (mainVideo) mainVideo.style.cursor = 'default';
   if (vidOverlay) vidOverlay.addEventListener('click', function (e) {
     if (e.target === vidOverlay) closeVidOverlay();
   });
@@ -556,6 +686,25 @@
 
   // ── Close handlers ──
   if (closeBtn) closeBtn.addEventListener('click', closeModal);
+
+  /* Swipe-down close — активен когда попап проскроллен в верх. Порог 80px.
+     iOS-стиль pull-to-dismiss, дубль крестика. */
+  if (scrollEl) {
+    var swipeStartY = 0;
+    var swipeActive = false;
+    scrollEl.addEventListener('touchstart', function (e) {
+      swipeActive = (scrollEl.scrollTop <= 0);
+      if (swipeActive) swipeStartY = e.touches[0].clientY;
+    }, { passive: true });
+    scrollEl.addEventListener('touchmove', function (e) {
+      if (!swipeActive) return;
+      if (e.touches[0].clientY - swipeStartY > 80) {
+        swipeActive = false;
+        closeModal();
+      }
+    }, { passive: true });
+    scrollEl.addEventListener('touchend', function () { swipeActive = false; }, { passive: true });
+  }
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {

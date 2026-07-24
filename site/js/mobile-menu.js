@@ -7,6 +7,16 @@
 
   var body = document.body;
 
+  /* v30: × кнопка закрытия меню — вставляется первым элементом,
+     позиционируется слева выключкой над "home". Клик закрывает меню. */
+  var closeBtn = document.createElement('button');
+  closeBtn.className = 'header__mobile-menu-close';
+  closeBtn.setAttribute('aria-label', 'Close menu');
+  closeBtn.type = 'button';
+  closeBtn.textContent = '✕';
+  menu.insertBefore(closeBtn, menu.firstChild);
+  closeBtn.addEventListener('click', function () { closeMenu(); });
+
   function openMenu() {
     menu.classList.add('is-open');
     burger.setAttribute('aria-expanded', 'true');

@@ -141,7 +141,21 @@
 
         card.addEventListener('click', function (e) {
           e.stopPropagation();
-          var role = (psCursor && psCursor.classList.contains('pmod__cursor--visible')) ? cursorRole : '{open}';
+          /* Роль тапа. На mobile курсор невидим — определяем по позиции карточки
+             относительно центра стейджа: центр → open, слева → previous, справа → next. */
+          var role;
+          if (window.innerWidth <= 768) {
+            var sR = stage.getBoundingClientRect();
+            var cR = card.getBoundingClientRect();
+            var stageMid = (sR.left + sR.right) / 2;
+            var cardMid  = (cR.left + cR.right) / 2;
+            var tol = cR.width * 0.15;
+            if (Math.abs(cardMid - stageMid) < tol)      role = '{open}';
+            else if (cardMid < stageMid)                 role = '{previous}';
+            else                                          role = '{next}';
+          } else {
+            role = (psCursor && psCursor.classList.contains('pmod__cursor--visible')) ? cursorRole : '{open}';
+          }
           if (role === '{previous}') { setPos(curPos - 1, true); return; }
           if (role === '{next}')     { setPos(curPos + 1, true); return; }
           openModal(entry, entry.collectionObj, currentCollections);
@@ -162,11 +176,26 @@
     function getCardW() { return track.firstChild ? track.firstChild.offsetWidth : 0; }
     function getGap()   { return parseFloat(window.getComputedStyle(track).columnGap) || 0; }
     function computeX(pos) {
-      var padL = 5.208 / 100 * stage.offsetWidth;
-      return padL - pos * (getCardW() + getGap());
+      var stageW = stage.offsetWidth;
+      var cardW  = getCardW();
+      /* Mobile ≤768: центрируем активную карточку (peek с обеих сторон).
+         Desktop: базовый левый отступ 5.208vw. */
+      var padL = (window.innerWidth <= 768)
+        ? Math.max(0, (stageW - cardW) / 2)
+        : 5.208 / 100 * stageW;
+      return padL - pos * (cardW + getGap());
     }
     function setPos(pos, animate) {
       curPos = pos;
+      /* При старте анимации гасим ВСЕ видео — новая центральная запустится
+         после transitionend через updateCenterVid. */
+      if (animate) {
+        var vids = track.querySelectorAll('video');
+        for (var vi = 0; vi < vids.length; vi++) {
+          vids[vi].pause();
+          try { vids[vi].currentTime = 0; } catch (e) {}
+        }
+      }
       track.style.transition = animate ? 'transform 0.6s ease' : 'none';
       track.style.transform  = 'translateX(' + computeX(pos) + 'px)';
     }
@@ -203,7 +232,54 @@
       if (cursorRole === '{previous}') setPos(curPos - 1, true);
       else setPos(curPos + 1, true);
     };
-    requestAnimationFrame(function () { setPos(BUFFER, false); });
+
+    /* Свайп влево/вправо — 1 карточка за жест (mobile). Порог 40px. */
+    (function () {
+      var startX = 0, startY = 0, tracking = false;
+      stage.addEventListener('touchstart', function (e) {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+      stage.addEventListener('touchend', function (e) {
+        if (!tracking) return;
+        tracking = false;
+        var dx = e.changedTouches[0].clientX - startX;
+        var dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+        setPos(dx < 0 ? curPos + 1 : curPos - 1, true);
+      }, { passive: true });
+    }());
+
+    /* Play только центральной карточки и только когда она полностью в viewport */
+    var centerVid = null;
+    var centerIO  = ('IntersectionObserver' in window)
+      ? new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.target !== centerVid) return;
+            if (e.intersectionRatio >= 0.99) e.target.play().catch(function () {});
+            else { e.target.pause(); try { e.target.currentTime = 0; } catch (er) {} }
+          });
+        }, { threshold: [0, 0.99, 1] })
+      : null;
+    function updateCenterVid() {
+      var vids = track.querySelectorAll('video');
+      for (var i = 0; i < vids.length; i++) {
+        if (vids[i] !== centerVid) { vids[i].pause(); try { vids[i].currentTime = 0; } catch (e) {} }
+      }
+      var nc = track.children[curPos] ? track.children[curPos].querySelector('video') : null;
+      if (nc === centerVid) return;
+      if (centerVid && centerIO) centerIO.unobserve(centerVid);
+      if (centerVid) { centerVid.pause(); try { centerVid.currentTime = 0; } catch (e) {} }
+      centerVid = nc;
+      if (centerVid && centerIO) centerIO.observe(centerVid);
+    }
+    track.addEventListener('transitionend', function (e) {
+      if (e.target !== track || e.propertyName !== 'transform') return;
+      updateCenterVid();
+    });
+
+    requestAnimationFrame(function () { setPos(BUFFER, false); setTimeout(updateCenterVid, 50); });
     updateDots();
 
     return function () { setPos(curPos, false); };
@@ -227,9 +303,13 @@
     };
     setTimeout(_update, 220);
 
-    // Reset tabs to first active
-    modal.querySelectorAll('.pmod__tab').forEach(function (t, i) {
-      t.classList.toggle('pmod__tab--active', i === 0);
+    /* Reset tabs + accordion — обе панели закрыты изначально (toggle-режим,
+       как в wp popup). Пользователь тапает → открывается; повторный тап → закрывается. */
+    modal.querySelectorAll('.pmod__tab').forEach(function (t) {
+      t.classList.remove('pmod__tab--active');
+    });
+    modal.querySelectorAll('.pmod__acc-panel').forEach(function (p) {
+      p.classList.remove('pmod__acc-panel--open');
     });
 
     // Flatten all photos with collection references for carousels
@@ -286,15 +366,46 @@
     if (e.target === modal) closeModal();
   });
 
+  /* Swipe-down to close — активен только когда попап проскроллен в самый верх.
+     Порог 80px по вертикали. iOS-стиль pull-to-dismiss. */
+  if (scrollEl) {
+    var swipeStartY = 0;
+    var swipeActive = false;
+    scrollEl.addEventListener('touchstart', function (e) {
+      swipeActive = (scrollEl.scrollTop <= 0);
+      if (swipeActive) swipeStartY = e.touches[0].clientY;
+    }, { passive: true });
+    scrollEl.addEventListener('touchmove', function (e) {
+      if (!swipeActive) return;
+      if (e.touches[0].clientY - swipeStartY > 80) {
+        swipeActive = false;
+        closeModal();
+      }
+    }, { passive: true });
+    scrollEl.addEventListener('touchend', function () { swipeActive = false; }, { passive: true });
+  }
+
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && modal.classList.contains('pmod--open')) closeModal();
   });
 
-  // Tab clicks
-  modal.querySelectorAll('.pmod__tab').forEach(function (tab) {
+  // Accordion tabs — toggle-режим, оба закрыты изначально, одномоментно только один открыт
+  var psmodTabs = modal.querySelectorAll('.pmod__tab');
+  var psmodPanels = modal.querySelectorAll('.pmod__acc-panel');
+  psmodTabs.forEach(function (tab) {
     tab.addEventListener('click', function () {
-      modal.querySelectorAll('.pmod__tab').forEach(function (t) { t.classList.remove('pmod__tab--active'); });
+      var wasActive = tab.classList.contains('pmod__tab--active');
+      psmodTabs.forEach(function (t) { t.classList.remove('pmod__tab--active'); });
+      psmodPanels.forEach(function (p) { p.classList.remove('pmod__acc-panel--open'); });
+      tab.blur();  /* убираем sticky :hover/:focus state на iOS */
+      if (wasActive) return;
       tab.classList.add('pmod__tab--active');
+      var key = tab.getAttribute('data-panel');
+      if (key) {
+        psmodPanels.forEach(function (p) {
+          if (p.getAttribute('data-panel') === key) p.classList.add('pmod__acc-panel--open');
+        });
+      }
     });
   });
 

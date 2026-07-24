@@ -29,7 +29,7 @@
     <span class="header__brand-line">Bulavin</span>
   </a>
   <nav class="header__nav header__nav--right">
-    <a href="#" class="nav-line">videostock</a>
+    <a href="videostock.html" class="nav-line">videostock</a>
     <a href="media.html" class="nav-line">media</a>
     <a href="cart.html" class="header__cart mp-cart-icon" aria-label="Cart">
       <svg width="26" height="26" viewBox="0 0 101 101" fill="none" stroke="currentColor" stroke-width="6.3125" stroke-linecap="round" stroke-linejoin="round">
@@ -48,7 +48,7 @@
   <a href="main-page.html">home</a>
   <a href="wallpapers.html">wallpapers</a>
   <a href="print-shop.html">print shop</a>
-  <a href="#">videostock</a>
+  <a href="videostock.html">videostock</a>
   <a href="media.html">media</a>
   <a href="cart.html">cart</a>
 </nav>
@@ -94,7 +94,7 @@
     <h2 class="mp-wallpapers__heading section-title">
       <span class="section-title__line">Wallpaper videos:</span>
       <span class="section-title__line">Open your phone</span>
-      <span class="section-title__line">to something you actually chose</span>
+      <span class="section-title__line"><span class="wp-l3">to something you</span><br class="mobile-br"> <span class="wp-l4">actually chose</span></span>
     </h2>
 
     <div class="mp-wallpapers__stage">
@@ -144,7 +144,7 @@
 
     <h2 class="mp-collections__heading section-title">
       <span class="section-title__line">Photo</span>
-      <span class="section-title__line">Collections</span>
+      <span class="section-title__line">collections</span>
     </h2>
 
     <div class="mp-collections__stage">
@@ -167,7 +167,7 @@
     <h2 class="mp-nl__heading section-title">
       <span class="section-title__line">Incipience:</span>
       <span class="section-title__line">a documentary short</span>
-      <span class="section-title__line">beneath the surface.</span>
+      <span class="section-title__line">beneath the surface</span>
     </h2>
 
     <div class="mp-nl__film-stage" id="mpNlFilmStage">
@@ -211,8 +211,8 @@
           <span>Yaroslav</span>
           <span>Bulavin</span>
         </h3>
-        <p class="mp-about__bio">I make documentary films that bless your eyes. The kind of films that bring back a sense of wonder and make you want to watch them again and again.</p>
-        <p class="mp-about__bio">I look for the beauty that makes you feel the way you did as a child — when the world still seemed vast, mysterious and full of things worth discovering.</p>
+        <p class="mp-about__bio">Yaroslav Bulavin is a Russian fine art and documentary photographer / videoartist, whose diverse photo and video projects are united by the theme of visual hypnosis and the search for rare and vivid images, whether underwater macro worlds, atmospheric and cosmic phenomena, risky drone filming, documentary street photography or creative art.</p>
+        <p class="mp-about__bio">On this website you can order nine photo collections and several video wallpaper series, each built around a different visual obsessions.</p>
       </div>
     </div>
 
@@ -224,16 +224,16 @@
   <section class="mp-collab">
 
     <h2 class="mp-collab__heading section-title">
-      <span class="section-title__line">Do you have any interesting suggestions</span>
-      <span class="section-title__line">about collaborations?</span>
+      <span class="section-title__line"><span class="cl-p cl-p--1">Do you have</span><br class="mobile-br"> <span class="cl-p cl-p--2">any interesting</span><br class="mobile-br"> <span class="cl-p cl-p--3">suggestions</span></span>
+      <span class="section-title__line cl-p cl-p--4">about collaborations?</span>
     </h2>
 
     <div class="mp-collab__body">
       <p class="mp-collab__desc">{Yaroslav's team will be happy to discuss<br>your project in more details}</p>
       <div class="mp-collab__form-col">
-        <form class="mp-collab__form" action="#" method="post">
+        <form class="mp-collab__form" id="collabForm" action="#" method="post" novalidate>
           <div class="mp-collab__field">
-            <input type="email" class="mp-collab__input" id="collabEmail" name="email">
+            <input type="email" class="mp-collab__input" id="collabEmail" name="email" required pattern=".+@.+">
             <label class="mp-collab__label" for="collabEmail">{email}</label>
           </div>
           <div class="mp-collab__field">
@@ -245,7 +245,10 @@
             <label class="mp-collab__label" for="collabDesc">{description}</label>
           </div>
         </form>
-        <a href="#" class="mp-pill mp-collab__apply">apply form</a>
+        <button type="button" class="mp-pill mp-collab__apply" id="collabApply">apply form</button>
+        <p class="mp-collab__success" id="collabSuccess" role="status" aria-live="polite">
+          Form sent successfully — Yaroslav's team will contact you shortly.
+        </p>
       </div>
     </div>
 

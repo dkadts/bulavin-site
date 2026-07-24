@@ -1,0 +1,22 @@
+{
+  "name": "bulavin-site",
+  "version": "1.0.0",
+  "description": "Yaroslav Bulavin — fine art photography + video wallpapers store",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "rename-wallpapers": "node scripts/rename-wallpapers.mjs",
+    "convert-photos": "node convert-photos.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.658.0",
+    "@aws-sdk/s3-request-presigner": "^3.658.0",
+    "@supabase/supabase-js": "^2.45.4",
+    "resend": "^4.0.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.2"
+  }
+}

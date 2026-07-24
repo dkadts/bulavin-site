@@ -30,7 +30,7 @@
     <span class="header__brand-line">Bulavin</span>
   </a>
   <nav class="header__nav header__nav--right">
-    <a href="#" class="nav-line">videostock</a>
+    <a href="videostock.html" class="nav-line">videostock</a>
     <a href="media.html" class="nav-line">media</a>
     <a href="cart.html" class="header__cart mp-cart-icon" aria-label="Cart">
       <svg width="26" height="26" viewBox="0 0 101 101" fill="none" stroke="currentColor" stroke-width="6.3125" stroke-linecap="round" stroke-linejoin="round">
@@ -49,7 +49,7 @@
   <a href="main-page.html">home</a>
   <a href="wallpapers.html">wallpapers</a>
   <a href="print-shop.html">print shop</a>
-  <a href="#">videostock</a>
+  <a href="videostock.html">videostock</a>
   <a href="media.html">media</a>
   <a href="cart.html">cart</a>
 </nav>
@@ -80,7 +80,15 @@
     <div class="pmod__main">
 
       <div class="pmod__media-col">
-        <video class="pmod__video" id="pmodVideo" autoplay muted loop playsinline></video>
+        <div class="pmod__phone">
+          <video class="pmod__video" id="pmodVideo" autoplay muted loop playsinline></video>
+          <!-- HUD overlay поверх видео — время, дата, swipe up hint. Без рамки телефона. -->
+          <div class="pmod__phone-hud">
+            <div class="pmod__phone-time">12:00</div>
+            <div class="pmod__phone-date">Monday, October 20</div>
+            <div class="pmod__phone-swipe">swipe up to open</div>
+          </div>
+        </div>
       </div>
 
       <div class="pmod__info-col">
@@ -95,14 +103,22 @@
         <p class="pmod__desc-label">Description</p>
         <p class="pmod__desc-text" id="pmodDesc"></p>
         <div class="pmod__tabs">
-          <button class="mp-pill pmod__tab pmod__tab--active">Licensing</button>
-          <button class="mp-pill pmod__tab">Delivery and return</button>
+          <button class="mp-pill pmod__tab" data-panel="lic">Licensing</button>
+          <button class="mp-pill pmod__tab" data-panel="del">Delivery and return</button>
         </div>
-        <button class="pmod__add-to-cart" id="pmodAddBtn">add to cart</button>
+        <div class="pmod__acc">
+          <div class="pmod__acc-panel" data-panel="lic">
+            Personal, non-commercial use only on your own devices (phones, PCs, TVs). Non-exclusive, non-transferable license — full copyright remains with Yaroslav Bulavin. See <a href="terms-of-service.html">Terms of Service</a>.
+          </div>
+          <div class="pmod__acc-panel" data-panel="del">
+            Digital delivery — a secure download link is sent to your email immediately after payment confirmation. All sales are final (digital goods, no refunds). Technical support: <a href="mailto:yasastudios@gmail.com">yasastudios@gmail.com</a> within 24–48h. See <a href="refund-and-cancellation-policy.html">Refund Policy</a>.
+          </div>
+        </div>
         <div class="pmod__backstage">
           <img class="pmod__backstage-img" id="pmodBsImg" alt="backstage" style="display:none">
           <span class="pmod__backstage-ph" id="pmodBsPh">coming soon</span>
         </div>
+        <button class="pmod__add-to-cart" id="pmodAddBtn">add to cart</button>
       </div>
 
     </div>

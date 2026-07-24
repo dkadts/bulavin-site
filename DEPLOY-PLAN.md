@@ -98,7 +98,7 @@ preview → {id}-prv.mp4    (wr01-prv.mp4)
 full    → {id}.mp4        (wr01.mp4)
 ```
 
-**Таблица переименования (27 товаров):**
+**Таблица переименования (33 товара):**
 
 | Артикул | Текущее preview | → | Текущее full | → |
 |---|---|---|---|---|
@@ -127,13 +127,25 @@ full    → {id}.mp4        (wr01.mp4)
 | ur03 | Neon I prv.mp4 | ur03-prv.mp4 | Neon I.mp4 | ur03.mp4 |
 | ur04 | Neon II prv.mp4 | ur04-prv.mp4 | Neon II.mp4 | ur04.mp4 |
 | ur05 | Neon III prv.mp4 | ur05-prv.mp4 | Neon III.mp4 | ur05.mp4 |
+| ap01 | Forest prv.mp4 | ap01-prv.mp4 | Forest.mp4 | ap01.mp4 |
+| ap02 | Globe prv.mp4 | ap02-prv.mp4 | Globe.mp4 | ap02.mp4 |
+| ap03 | Green Globe prv.mp4 | ap03-prv.mp4 | Green Globe.mp4 | ap03.mp4 |
+| ap04 | Pearls prv.mp4 | ap04-prv.mp4 | Pearls.mp4 | ap04.mp4 |
+| bb01 | Air & Light prv.mp4 | bb01-prv.mp4 | Air & Light.mp4 | bb01.mp4 |
+| bb02 | Bubble I prv.mp4 | bb02-prv.mp4 | Bubble I.mp4 | bb02.mp4 |
+| bb03 | Bubble II prv.mp4 | bb03-prv.mp4 | Bubble II.mp4 | bb03.mp4 |
+| bb04 | Gloss prv.mp4 | bb04-prv.mp4 | Gloss.mp4 | bb04.mp4 |
 
 **Структура папок в R2 (плоская, по артикулу):**
 ```
 bulavin-wallpapers/
-├── preview/     ← ПУБЛИЧНЫЙ  (27 файлов: wr01-prv.mp4 … ur05-prv.mp4)
-└── full/        ← ПРИВАТНЫЙ  (27 файлов: wr01.mp4 … ur05.mp4)
+├── preview/     ← ПУБЛИЧНЫЙ  (33 файла: wr01-prv.mp4 … bb04-prv.mp4)
+└── full/        ← ПРИВАТНЫЙ  (33 файла: wr01.mp4 … bb04.mp4)
 ```
+
+**Автоматизация:** скрипт `scripts/rename-wallpapers.mjs` выполняет весь Шаг 0 — 
+поддерживает `--dry-run`, идемпотентен (пропускает уже перенесённые), 
+выводит сводку moved/skipped/missing.
 
 После этого `catalog.js` на сервере тривиален — путь = `full/{id}.mp4`, подпапки не нужны.
 
@@ -178,8 +190,8 @@ bulavin-wallpapers/
 1. Зарегистрироваться на Cloudflare (бесплатно)
 2. R2 → Create bucket → `bulavin-wallpapers`
 3. Загрузить переименованные файлы (после Шага 0):
-   - `preview/wr01-prv.mp4` … `preview/ur05-prv.mp4`
-   - `full/wr01.mp4` … `full/ur05.mp4`
+   - `preview/wr01-prv.mp4` … `preview/bb04-prv.mp4` (33 файла)
+   - `full/wr01.mp4` … `full/bb04.mp4` (33 файла)
 4. R2 → Settings → Public Access → включить только для домена `preview/`
 5. Создать API Token: `Object Read & Write`
 6. Сохранить: `Account ID`, `Access Key ID`, `Secret Access Key`
@@ -237,12 +249,13 @@ ALLOWED_ORIGIN=https://[домен]
 ```js
 module.exports = {
   PRICES: {
-    wr01:15, wr02:15, wr03:15, wr04:15, wr05:15, wr06:15,
-    sp01:15, sp03:15, sp04:15, sp05:15,
-    sp07:15, sp08:15, sp09:15,
+    wr01:5, wr02:5, wr03:5, wr04:5, wr05:5, wr06:5,
+    sp01:5, sp03:5, sp04:5, sp05:5, sp07:5, sp08:5, sp09:5,
     at01:5, at02:5, at03:5,
     sl01:5, sl02:5, sl03:5, sl04:5,
     ur01:5, ur02:5, ur03:5, ur04:5, ur05:5,
+    ap01:5, ap02:5, ap03:5, ap04:5,
+    bb01:5, bb02:5, bb03:5, bb04:5,
   },
   r2Path: (id) => `full/${id}.mp4`,   // артикул → путь в R2
 };

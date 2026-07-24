@@ -47,7 +47,7 @@
     }).join('/');
   }
 
-  var currentFilter = 'waves';
+  var currentFilter = null;
 
 
   // ═══════════════════════════════════════════════════════════════
@@ -55,8 +55,8 @@
   // ═══════════════════════════════════════════════════════════════
 
   var N_COLS       = data.collections.length;
-  var CAROUSEL_DUR = 600;        // ms — matches print-shop ps-col-nav__track
-  var WRAP_SETTLE  = 150;        // ms — scroll-idle before wrap check
+  var CAROUSEL_DUR = 900;        // ms — smoother/slower slide (было 600)
+  var WRAP_SETTLE  = 250;        // ms — scroll-idle before wrap check (iOS snap-anim tail)
   var _realStart   = 0;
   var _realWidth   = 0;
   var _animating   = false;      // programmatic slide in flight (click lockout)
@@ -216,10 +216,38 @@
     }
   }
 
+  /* После свайпа — активной становится карточка, ближайшая к центру viewport.
+     Обновляем heading + grid без повторного скролла (пользователь уже сам
+     остановился в нужной позиции — второй скролл был бы визуально резким). */
+  function updateActiveFromScroll() {
+    if (_animating || _wrapping || !_realWidth) return;
+    var viewportMid = detailNav.scrollLeft + detailNav.clientWidth / 2;
+    var reals = detailNav.querySelectorAll('.wp-detail-nav__card:not([data-clone])');
+    var closest = null, minDist = Infinity;
+    for (var i = 0; i < reals.length; i++) {
+      var c = reals[i];
+      var mid = c.offsetLeft + c.offsetWidth / 2;
+      var d = Math.abs(mid - viewportMid);
+      if (d < minDist) { minDist = d; closest = c; }
+    }
+    if (!closest) return;
+    var colId = closest.getAttribute('data-col');
+    if (colId === currentFilter) return;
+    currentFilter = colId;
+    setActive(colId);
+    updateHeading(colId);
+    renderGrid(colId);
+  }
+
   function onScroll() {
     if (_animating || _wrapping) return;
     if (_scrollTimer) clearTimeout(_scrollTimer);
-    _scrollTimer = setTimeout(performWrap, WRAP_SETTLE);
+    _scrollTimer = setTimeout(function () {
+      /* Порядок важен: performWrap синхронно ставит _wrapping = true,
+         из-за чего updateActiveFromScroll ретёрнится. Сначала active. */
+      updateActiveFromScroll();
+      performWrap();
+    }, WRAP_SETTLE);
   }
 
 
@@ -233,9 +261,31 @@
   //   Leave                → pause + rewind.
   // ═══════════════════════════════════════════════════════════════
 
+  /* Lazy loader — src/poster подставляются только при приближении к viewport.
+     Верх страницы (nav-карусель, первые карточки грида) грузится сразу,
+     остальное — по мере прокрутки. rootMargin 400px даёт запас на быстрый скролл. */
+  var lazyIO = ('IntersectionObserver' in window)
+    ? new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          var e = entries[i];
+          if (!e.isIntersecting) continue;
+          var v = e.target;
+          if (v.dataset.pendingPoster && !v.getAttribute('poster')) {
+            v.setAttribute('poster', v.dataset.pendingPoster);
+          }
+          if (v.dataset.pendingSrc && !v.getAttribute('src')) {
+            v.setAttribute('src', v.dataset.pendingSrc);
+            try { v.load(); } catch (err) {}
+          }
+          lazyIO.unobserve(v);
+        }
+      }, { rootMargin: '400px 0px' })
+    : null;
+
   function renderGrid(colId) {
     grid.innerHTML = '';
     var frag = document.createDocumentFragment();
+    var pendingObserve = [];
 
     for (var i = 0; i < data.items.length; i++) {
       var item = data.items[i];
@@ -260,11 +310,22 @@
       var frameKey = FRAME_BY_ID[item.id];
       if (frameKey) {
         video.setAttribute('preload', 'none');
-        video.poster = encodePath(FRAMES_BASE + frameKey + '.jpg');
+        /* Poster deferred → IntersectionObserver назначит при подходе к viewport */
+        video.dataset.pendingPoster = encodePath(FRAMES_BASE + frameKey + '.jpg');
       } else {
+        /* Нет curated frame — уникальный первый кадр каждого видео через seek
+           на 0.1s. Collection poster НЕ используем как fallback: иначе все
+           карточки коллекции показывают одну и ту же картинку.
+           TODO: сгенерировать per-item постеры для оставшихся коллекций
+           (spheres/waves/alien-puddle/bubbles) — тогда убрать currentTime seek. */
         video.setAttribute('preload', 'metadata');
-        video.src = videoUrl;
+        /* Src deferred → IO подставит + вызовет .load(); seek после metadata */
+        video.dataset.pendingSrc = videoUrl;
+        video.addEventListener('loadedmetadata', function () {
+          try { video.currentTime = 0.1; } catch (e) {}
+        });
       }
+      pendingObserve.push(video);
 
       cardMedia.appendChild(video);
 
@@ -285,17 +346,24 @@
       frag.appendChild(article);
 
       (function (v, cm, a, it) {
-        cm.addEventListener('mouseenter', function () {
+        function playVid() {
           if (!v.getAttribute('src') && v.dataset.src) {
             v.setAttribute('src', v.dataset.src);
             try { v.load(); } catch (e) {}
           }
           v.play().catch(function () {});
-        });
-        cm.addEventListener('mouseleave', function () {
+        }
+        function pauseVid() {
           v.pause();
           try { v.currentTime = 0; } catch (e) {}
-        });
+        }
+        cm.addEventListener('mouseenter', playVid);
+        cm.addEventListener('mouseleave', pauseVid);
+        /* Touch: тактильный hover — палец на карточке = play, отпустил = pause.
+           Пауза-и-восстановление первого кадра, тап открывает модал (обычный click). */
+        cm.addEventListener('touchstart', playVid, { passive: true });
+        cm.addEventListener('touchend',   pauseVid, { passive: true });
+        cm.addEventListener('touchcancel', pauseVid, { passive: true });
         a.addEventListener('click', function () {
           if (typeof window.openProductModal === 'function') window.openProductModal(it);
         });
@@ -303,7 +371,37 @@
     }
 
     grid.appendChild(frag);
+
+    /* Observe after DOM insertion (elements must be in tree for IO to fire).
+       Fallback: если IO не поддерживается — eager-fill сразу. */
+    if (lazyIO) {
+      for (var k = 0; k < pendingObserve.length; k++) lazyIO.observe(pendingObserve[k]);
+    } else {
+      for (var k = 0; k < pendingObserve.length; k++) {
+        var v = pendingObserve[k];
+        if (v.dataset.pendingPoster) v.setAttribute('poster', v.dataset.pendingPoster);
+        if (v.dataset.pendingSrc)    { v.setAttribute('src', v.dataset.pendingSrc); try { v.load(); } catch (e) {} }
+      }
+    }
+
+    /* v32: bulletproof card-media equalizer. iOS Safari игнорирует aspect-ratio
+       вместе с contain: layout paint → карточки разного размера. Меряем реальную
+       ширину первой карточки и применяем 9:16 height inline ко всем media. */
+    requestAnimationFrame(equalizeMedia);
   }
+
+  function equalizeMedia() {
+    if (!(window.matchMedia && window.matchMedia('(max-width: 768px)').matches)) return;
+    var medias = grid.querySelectorAll('.wp-card__media');
+    if (!medias.length) return;
+    var w = medias[0].offsetWidth;
+    if (!w) return;
+    var h = Math.round(w * 16 / 9);
+    for (var i = 0; i < medias.length; i++) {
+      medias[i].style.height = h + 'px';
+    }
+  }
+  window.addEventListener('resize', function () { setTimeout(equalizeMedia, 150); });
 
 
   // ═══════════════════════════════════════════════════════════════
@@ -337,7 +435,7 @@
 
   if (backBtn) {
     backBtn.addEventListener('click', function () {
-      if (detailNav) detailNav.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
 
@@ -367,7 +465,36 @@
       measureCarousel();
       centerCollection(currentFilter, false);
     });
-    showDetail('waves', false);
+    /* Hash-роутинг:
+       #<collection_id>  → открыть коллекцию (напр. wallpapers.html#waves)
+       #<item_id>        → открыть коллекцию + popup для товара (напр. #wv01)
+       (item ids уникальные, ищем в data.items) */
+    var validIds = data.collections.map(function (c) { return c.id; });
+    function applyHash(animate) {
+      var h = (window.location.hash || '').slice(1);
+      if (!h) { if (currentFilter !== 'waves') showDetail('waves', false); return; }
+      /* 1) matches collection id → open collection */
+      if (validIds.indexOf(h) !== -1) {
+        if (h !== currentFilter) showDetail(h, animate);
+        return;
+      }
+      /* 2) matches item id → find its collection, open collection + popup */
+      var item = null;
+      for (var i = 0; i < data.items.length; i++) {
+        if (data.items[i].id === h) { item = data.items[i]; break; }
+      }
+      if (item) {
+        if (item.collection !== currentFilter) showDetail(item.collection, false);
+        setTimeout(function () {
+          if (window.openProductModal) window.openProductModal(item);
+        }, 200);
+        return;
+      }
+      /* 3) unknown → fallback */
+      if (currentFilter !== 'waves') showDetail('waves', false);
+    }
+    applyHash(false);
+    window.addEventListener('hashchange', function () { applyHash(true); });
   });
 }());
 

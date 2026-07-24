@@ -5,6 +5,55 @@
 // firing separate work per resize tick. Also pauses carousel-card
 // videos before recalc so hardware decoders release during the
 // layout flurry.
+/* ─── Collab form: валидация email по клику apply-кнопки ───
+       Email обязателен + должен содержать @ (pattern .+@.+). Остальные поля свободные.
+       Форма не отправляется никуда (action="#") — просто валидация через reportValidity(). */
+(function () {
+  var applyBtn = document.getElementById('collabApply');
+  var form     = document.getElementById('collabForm');
+  var success  = document.getElementById('collabSuccess');
+  if (!applyBtn || !form) return;
+  applyBtn.addEventListener('click', function () {
+    if (form.reportValidity()) {
+      form.reset();
+      if (success) success.classList.add('mp-collab__success--show');
+      applyBtn.textContent = '✓ sent';
+      applyBtn.disabled = true;
+      setTimeout(function () {
+        applyBtn.textContent = 'apply form';
+        applyBtn.disabled = false;
+        if (success) success.classList.remove('mp-collab__success--show');
+      }, 5000);
+      /* TODO: реальная отправка email на yasastudios@gmail.com — интегрировать
+         Formsubmit.co или backend endpoint позже. Сейчас только валидация UI. */
+    }
+  });
+}());
+
+
+/* ─── Lazy-play videos below fold: подгружаем src + play() только когда
+       элемент подходит к viewport. Пауза + выгрузка когда уходит из viewport.
+       Ускоряет первичную загрузку страницы (особенно на mobile). ─── */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var v = e.target;
+      if (e.isIntersecting) {
+        if (v.dataset.lazySrc && !v.getAttribute('src')) {
+          v.setAttribute('src', v.dataset.lazySrc);
+          try { v.load(); } catch (err) {}
+        }
+        v.play().catch(function () {});
+      } else {
+        v.pause();
+      }
+    });
+  }, { rootMargin: '200px 0px' });
+  document.querySelectorAll('video[data-lazy-src]').forEach(function (v) { io.observe(v); });
+}());
+
+
 window.__onResize = (function () {
   var handlers = [];
   var timer = null;
@@ -227,6 +276,17 @@ var WallpaperPhone = (function () {
   return {
     setVideo: function (src) {
       if (src === current) return;
+      /* Первый вызов: src на visEl ставим напрямую (без A/B swap).
+         На iOS/Android autoplay muted+playsinline срабатывает только если src
+         был задан до пользовательского взаимодействия. A/B swap через canplay
+         на первый видео давал черный экран + player icon (autoplay blocked). */
+      if (!visEl.getAttribute('src')) {
+        current = src;
+        visEl.src = src;
+        visEl.style.opacity = '1';
+        visEl.play().catch(function () {});
+        return;
+      }
       current = src;
       if (pendingCb) { hidEl.removeEventListener('canplay', pendingCb); pendingCb = null; }
       // Only reload if hidEl isn't already loading this src via preload()
@@ -239,6 +299,17 @@ var WallpaperPhone = (function () {
         doSwap();
       };
       hidEl.addEventListener('canplay', pendingCb);
+    },
+    /* Разблокировка autoplay при первом тапе (fallback для iOS Safari,
+       который может блокировать даже muted play без user gesture) */
+    forcePlay: function () {
+      visEl.play().catch(function () {});
+    },
+    /* iOS Safari игнорирует hidEl.src = ... вне user gesture — preload
+       "висит" без загрузки, и первый свайп ждёт canplay. Явный load()
+       под первым touchstart форсирует fetch буфера. */
+    warm: function () {
+      try { hidEl.load(); } catch (e) {}
     },
     preload: function (src) {
       if (src === current || src === pending) return;
@@ -262,11 +333,11 @@ var WallpaperPhone = (function () {
   var vids = [
     { src: BASE_ASTRO   + 'Moon prv.mp4',                               poster: POSTER_BASE + '0.jpg',  name: 'Crescent Moon',     col: 'astro',        price: '5 €',  badge: 'new' },
     { src: BASE_URBAN   + 'Neon III prv.mp4',                           poster: POSTER_BASE + '1.jpg',  name: 'Neon Arena III',    col: 'urban',        price: '5 €',  badge: 'special offer' },
-    { src: BASE         + 'spheres/preview/ЛУП сфера 5 prv.mp4',        poster: POSTER_BASE + '2.jpg',  name: 'Emerald Sphere V',  col: 'spheres',      price: '15 €', badge: 'new' },
+    { src: BASE         + 'spheres/preview/ЛУП сфера 5 prv.mp4',        poster: POSTER_BASE + '2.jpg',  name: 'Emerald Sphere V',  col: 'spheres',      price: '5 €', badge: 'new' },
     { src: BASE_BUBBLES + 'Gloss prv.mp4',                              poster: POSTER_BASE + '3.jpg',  name: 'Gloss',             col: 'bubbles',      price: '5 €',  badge: 'new' },
-    { src: BASE         + 'sunrise reflections/preview/ЛУП блики6 prv.mp4', poster: POSTER_BASE + '4.jpg',  name: 'Golden Waves VI',   col: 'waves',   price: '15 €', badge: 'bestseller' },
-    { src: BASE         + 'sunrise reflections/preview/ЛУП блики3prv.mp4',  poster: POSTER_BASE + '5.jpg',  name: 'Neon Pink Waves III', col: 'waves', price: '15 €', badge: 'special offer' },
-    { src: BASE         + 'spheres/preview/ЛУП сфера1 prv.mp4',         poster: POSTER_BASE + '6.jpg',  name: 'Purple Sphere I',   col: 'spheres',      price: '15 €', badge: 'new' },
+    { src: BASE         + 'sunrise reflections/preview/ЛУП блики6 prv.mp4', poster: POSTER_BASE + '4.jpg',  name: 'Golden Waves VI',   col: 'waves',   price: '5 €', badge: 'bestseller' },
+    { src: BASE         + 'sunrise reflections/preview/ЛУП блики3prv.mp4',  poster: POSTER_BASE + '5.jpg',  name: 'Neon Pink Waves III', col: 'waves', price: '5 €', badge: 'special offer' },
+    { src: BASE         + 'spheres/preview/ЛУП сфера1 prv.mp4',         poster: POSTER_BASE + '6.jpg',  name: 'Purple Sphere I',   col: 'spheres',      price: '5 €', badge: 'new' },
     { src: BASE_BUBBLES + 'Bubble II prv.mp4',                          poster: POSTER_BASE + '7.jpg',  name: 'Bubble II',         col: 'bubbles',      price: '5 €',  badge: 'bestseller' },
     { src: BASE_SOLARIS + 'lava I prv.mp4',                             poster: POSTER_BASE + '8.jpg',  name: 'Lava I',            col: 'solaris',      price: '5 €',  badge: 'new' },
     { src: BASE_BUBBLES + 'Air & Light prv.mp4',                        poster: POSTER_BASE + '9.jpg',  name: 'Air & Light',       col: 'bubbles',      price: '5 €',  badge: 'new' },
@@ -327,16 +398,22 @@ var WallpaperPhone = (function () {
       // so mouseenter never fires on it.
       var vid = card.querySelector('video');
       if (vid) {
-        var hoverSrc = encodeURI(vids[vidIdx].src);
-        var _hT;
-        card.addEventListener('mouseenter', function () {
-          clearTimeout(_hT);
-          _hT = setTimeout(function () {
-            vid.play().catch(function () {});
-            if (WallpaperPhone) WallpaperPhone.preload(hoverSrc);
-          }, 150);
-        });
-        card.addEventListener('mouseleave', function () { clearTimeout(_hT); vid.pause(); });
+        /* Guard: touch-браузеры симулируют mouseenter при свайпе поверх peek-карточек,
+           отчего peek-видео начинало играть параллельно с телефоном. Разрешаем только
+           hover-capable устройствам (desktop). */
+        var canHover = !window.matchMedia || window.matchMedia('(hover: hover)').matches;
+        if (canHover) {
+          var hoverSrc = encodeURI(vids[vidIdx].src);
+          var _hT;
+          card.addEventListener('mouseenter', function () {
+            clearTimeout(_hT);
+            _hT = setTimeout(function () {
+              vid.play().catch(function () {});
+              if (WallpaperPhone) WallpaperPhone.preload(hoverSrc);
+            }, 150);
+          });
+          card.addEventListener('mouseleave', function () { clearTimeout(_hT); vid.pause(); });
+        }
       }
 
       track.appendChild(card);
@@ -423,9 +500,10 @@ var WallpaperPhone = (function () {
     vidIdx = ((vidIdx % N) + N) % N;
     if (vidIdx === cur) return;
 
-    // Rate-limit: ignore navigation faster than 1.5s
+    // Rate-limit: 300ms — блокирует случайные двойные тапы, но не мешает
+    // нормальному темпу пользовательских свайпов. Было 1000ms — слишком долго.
     var now = Date.now();
-    if (now - lastNavTime < 1000) return;
+    if (now - lastNavTime < 300) return;
     lastNavTime = now;
 
     // Start loading phone video immediately — concurrent with animation, not after
@@ -470,16 +548,55 @@ var WallpaperPhone = (function () {
     if (dot) goTo(parseInt(dot.getAttribute('data-idx'), 10));
   });
 
-  // ── Phone click → wallpapers.html with pre-selected category ──
+  // ── Свайп по стейджу wallpapers — 1 карточка за жест, порог 40px.
+  //    Как только распознали горизонтальный жест — блокируем vertical scroll
+  //    (preventDefault на touchmove с {passive:false}). Страница не съезжает. ──
+  (function () {
+    var sX = 0, sY = 0, tracking = false, swipingH = false;
+    stageEl.addEventListener('touchstart', function (e) {
+      sX = e.touches[0].clientX;
+      sY = e.touches[0].clientY;
+      tracking = true;
+      swipingH = false;
+    }, { passive: true });
+    stageEl.addEventListener('touchmove', function (e) {
+      if (!tracking) return;
+      var dx = e.touches[0].clientX - sX;
+      var dy = e.touches[0].clientY - sY;
+      if (!swipingH && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        swipingH = true;
+      }
+      if (swipingH) e.preventDefault();   // блок vertical scroll на этом жесте
+    }, { passive: false });
+    stageEl.addEventListener('touchend', function (e) {
+      if (!tracking) return;
+      tracking = false;
+      var dx = e.changedTouches[0].clientX - sX;
+      var dy = e.changedTouches[0].clientY - sY;
+      swipingH = false;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+      goTo(cur + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  }());
+
+  // ── Phone click → wallpapers.html#collection (hash — wallpapers.js читает hash) ──
   phoneEl.addEventListener('click', function () {
-    window.location.href = 'wallpapers.html?filter=' + encodeURIComponent(vids[cur].col);
+    window.location.href = 'wallpapers.html#' + encodeURIComponent(vids[cur].col);
   });
 
   // ── Card click ──
+  /* Peek-карточка → goTo (сдвиг карусели). Активная центральная → навигация
+     на wallpapers.html#col (дублирует phone click, т.к. на mobile центральная
+     карточка перекрыта телефоном, но клики бывают по краям). */
   track.addEventListener('click', function (e) {
     var card = e.target.closest('[data-tpos]');
     if (!card) return;
-    var vidIdx = trackArr[parseInt(card.getAttribute('data-tpos'), 10)];
+    var tPos = parseInt(card.getAttribute('data-tpos'), 10);
+    var vidIdx = trackArr[tPos];
+    if (tPos === curTrackPos) {
+      window.location.href = 'wallpapers.html#' + encodeURIComponent(vids[vidIdx].col);
+      return;
+    }
     goTo(vidIdx);
   });
 
@@ -490,7 +607,26 @@ var WallpaperPhone = (function () {
   buildTrack();
   initDots();
   requestAnimationFrame(function () { setTrackX(curTrackPos, false); syncVideos(); });
-  if (WallpaperPhone) WallpaperPhone.setVideo(encodeURI(vids[cur].src));
+  if (WallpaperPhone) {
+    WallpaperPhone.setVideo(encodeURI(vids[cur].src));
+    /* v29: пред-грузим следующий видео на hidEl, чтобы ПЕРВЫЙ свайп имел
+       готовый буфер и переключение phone-видео произошло мгновенно
+       (иначе первый setVideo идёт через canplay ожидание, phone молчит). */
+    requestAnimationFrame(function () {
+      if (WallpaperPhone.preload) {
+        WallpaperPhone.preload(encodeURI(vids[(cur + 1) % N].src));
+      }
+    });
+  }
+
+  /* iOS Safari fallback: если autoplay заблокирован, при первом touch
+     принудительно вызываем play() на visible video. Once — снимаем listener. */
+  document.addEventListener('touchstart', function () {
+    if (WallpaperPhone) {
+      if (WallpaperPhone.forcePlay) WallpaperPhone.forcePlay();
+      if (WallpaperPhone.warm)      WallpaperPhone.warm();
+    }
+  }, { once: true, passive: true });
 
   // ── Eager preload: buffer nearest neighbours only ──────────────
   // Was N (13 parallel video downloads + decoders on window.load) — a
@@ -637,6 +773,35 @@ var WallpaperPhone = (function () {
     var colIdx = trackArr[parseInt(card.getAttribute('data-tpos'), 10)];
     goTo(colIdx);
   });
+
+  // ── Свайп по стейджу photo collections — 1 карточка + блок vertical scroll ──
+  (function () {
+    var sX = 0, sY = 0, tracking = false, swipingH = false;
+    stageEl.addEventListener('touchstart', function (e) {
+      sX = e.touches[0].clientX;
+      sY = e.touches[0].clientY;
+      tracking = true;
+      swipingH = false;
+    }, { passive: true });
+    stageEl.addEventListener('touchmove', function (e) {
+      if (!tracking) return;
+      var dx = e.touches[0].clientX - sX;
+      var dy = e.touches[0].clientY - sY;
+      if (!swipingH && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        swipingH = true;
+      }
+      if (swipingH) e.preventDefault();
+    }, { passive: false });
+    stageEl.addEventListener('touchend', function (e) {
+      if (!tracking) return;
+      tracking = false;
+      var dx = e.changedTouches[0].clientX - sX;
+      var dy = e.changedTouches[0].clientY - sY;
+      swipingH = false;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+      goTo(cur + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  }());
 
   window.__onResize(function () { setTrackX(curTrackPos, false); });
 
@@ -1099,5 +1264,85 @@ var WallpaperPhone = (function () {
     if (!document.hidden) video.play().catch(function () {});
   });
 
+  /* iOS Safari: muted+playsinline autoplay может быть заблокирован до
+     первого user-gesture. loadeddata firer уже пробовал — но play() без
+     user gesture тихо reject-ится. При первом touch форсируем play(). */
+  document.addEventListener('touchstart', function () {
+    video.play().catch(function () {});
+  }, { once: true, passive: true });
+
   update();
+}());
+
+
+// ─── Author name — mobile "lav" alignment via runtime font measurement ──
+//   На пропорциональном шрифте ch-приближение даёт погрешность → "l"
+//   визуально наезжает на "s". Меряем реальную ширину "Yaros", "Bu",
+//   "lav", "in" через offscreen-probe в том же шрифте/кегле, выставляем
+//   inline padding так, чтобы "l" каждого "lav" был в одинаковой X-координате,
+//   а bbox композиции центрировался на 50% viewport.
+(function () {
+  var name = document.querySelector('.mp-about__name');
+  if (!name) return;
+
+  function apply() {
+    var yaros   = name.children[0];
+    var bulavin = name.children[1];
+    if (!yaros || !bulavin) return;
+
+    /* Desktop — очищаем inline padding, отдаём стилю main-page.css */
+    if (!window.matchMedia || !window.matchMedia('(max-width: 768px)').matches) {
+      yaros.style.paddingRight = '';
+      bulavin.style.paddingLeft = '';
+      return;
+    }
+
+    var cs = getComputedStyle(name);
+    var probe = document.createElement('span');
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;top:-9999px;left:-9999px;pointer-events:none;';
+    probe.style.fontFamily = cs.fontFamily;
+    probe.style.fontSize   = cs.fontSize;
+    probe.style.fontWeight = cs.fontWeight;
+    probe.style.fontStyle  = cs.fontStyle;
+    probe.style.letterSpacing = cs.letterSpacing;
+    document.body.appendChild(probe);
+
+    function W(s) { probe.textContent = s; return probe.getBoundingClientRect().width; }
+    var yarosW = W('Yaros');
+    var buW    = W('Bu');
+    var lavW   = W('lav');
+    var inW    = W('in');
+
+    document.body.removeChild(probe);
+
+    var C = name.getBoundingClientRect().width;
+    if (!C) return;
+
+    /* Yaroslav = "Yaros"+"lav"; text-align:right, padding-right = R
+       → "v" ends at C-R; "l" position = C - R - lavW.
+       Bulavin  = "Bu"+"lav"+"in"; text-align:left, padding-left = L
+       → "B" starts at L; "l" position = L + buW.
+       Alignment: C - R - lavW = L + buW  →  R + L = C - lavW - buW.
+       Bbox = [Yaroslav_left, Bulavin_right] = [C-R-yarosW-lavW, L+buW+lavW+inW].
+       Center on 50% → R = (C - lavW - yarosW + inW)/2,
+                       L = (C - lavW - 2·buW + yarosW - inW)/2. */
+    var R = (C - lavW - yarosW + inW) / 2;
+    var L = (C - lavW - 2 * buW + yarosW - inW) / 2;
+
+    yaros.style.paddingRight   = Math.max(0, R) + 'px';
+    bulavin.style.paddingLeft  = Math.max(0, L) + 'px';
+  }
+
+  if (document.readyState === 'complete') apply();
+  else window.addEventListener('load', apply);
+
+  var _rt = null;
+  window.addEventListener('resize', function () {
+    if (_rt) clearTimeout(_rt);
+    _rt = setTimeout(apply, 150);
+  }, { passive: true });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(apply);
+  }
 }());
