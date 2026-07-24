@@ -8,6 +8,9 @@
       "maxDuration": 15
     }
   },
+  "rewrites": [
+    { "source": "/", "destination": "/main-page.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)\\.(css|js|woff2|woff|ttf|otf|webp|jpg|jpeg|png|svg|ico|gif|avif|mp4|webm|mov|m4v)",
