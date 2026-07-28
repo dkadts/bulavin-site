@@ -27,15 +27,15 @@
 
   /* Cover images keyed by collection id */
   var COVERS = {
-    'northern-lights':  '../visual/photo collections web/03_NORTHERN_LIGHTS/nor_01_ring.webp',
-    'etudes':           '../visual/photo collections web/06_ETUDES/bw_01_air_of_youth.webp',
-    'russian-youth':    '../visual/photo collections web/02_RUSSIAN_YOUTH/com_01_grandad_s_kitchen.webp',
-    'swamps':           '../visual/photo collections web/01_SWAMPS/swamp_01_guardian.webp',
-    'puddle':           '../visual/photo collections web/04_PUDDLE/puddle_01_stranger.webp',
-    'belgrade':         '../visual/photo collections web/05_BELGRADE/bel_01_neon.webp',
-    'montenegro':       '../visual/photo collections web/06_MONTENEGRO/mn_01_wildfire.webp',
-    'nature-portraits': '../visual/photo collections web/07_NATURE_PORTRAITS/portrait_01_witch.webp',
-    'russian-north':    '../visual/photo collections web/09_RUSSIAN_NORTH/north_01_visitor.webp'
+    'northern-lights':  'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/nor_01_ring.webp',
+    'etudes':           'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/bw_01_air_of_youth.webp',
+    'russian-youth':    'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/com_01_grandad_s_kitchen.webp',
+    'swamps':           'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/swamp_01_guardian.webp',
+    'puddle':           'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/puddle_01_stranger.webp',
+    'belgrade':         'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/bel_01_neon.webp',
+    'montenegro':       'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/mn_01_wildfire.webp',
+    'nature-portraits': 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/portrait_01_witch.webp',
+    'russian-north':    'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/north_01_visitor.webp'
   };
 
   /* Build id → collection object map */
@@ -414,7 +414,7 @@
     /* Poster maps — mirror wallpapers.js. Curated first-frame JPGs by item id,
        collection cover fallback. Fixes iOS Safari "grey block" when video
        preload='metadata' fails to render a poster frame. */
-    var FRAMES_BASE = '../visual/video wallpapers/frames/';
+    var FRAMES_BASE = 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/frames/';
     var FRAME_BY_ID = {
       'at01': 'aurora_I', 'at02': 'aurora_II', 'at03': 'moon',
       'sl01': 'lava_I',   'sl02': 'lava_II',   'sl03': 'solaris_I', 'sl04': 'solaris_II',

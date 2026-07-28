@@ -3,7 +3,7 @@
   if (!data) return;
 
   /* Poster maps — mirror wallpapers.js. Fixes iOS Safari "grey block" на peek-карточках. */
-  var FRAMES_BASE = '../visual/video wallpapers/frames/';
+  var FRAMES_BASE = 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/frames/';
   var FRAME_BY_ID = {
     'at01': 'aurora_I', 'at02': 'aurora_II', 'at03': 'moon',
     'sl01': 'lava_I',   'sl02': 'lava_II',   'sl03': 'solaris_I', 'sl04': 'solaris_II',
@@ -60,10 +60,11 @@
   // ── Cart state (delegates to global CART if available) ──
   var currentItem = null;
 
-  // Backstage photos keyed by collection id
+  // Backstage photos keyed by collection id (R2 public bucket bulavin-preview/backstages/)
+  var BS_BASE = 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/backstages/';
   var BACKSTAGES = {
-    waves:   '../visual/backstages/photo_2026-06-27_17-06-53.jpg',
-    spheres: '../visual/backstages/photo_2026-06-27_17-16-22.jpg'
+    waves:   BS_BASE + 'waves.jpg',
+    spheres: BS_BASE + 'spheres.jpg'
   };
 
   // Visual affinity between collections (higher = more similar style/mood).

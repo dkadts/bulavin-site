@@ -650,15 +650,15 @@ var WallpaperPhone = (function () {
 // ─── Collections carousel (infinite loop) ────────────────────────
 (function () {
   var cols = [
-    { img: '../visual/photo collections web/01_SWAMPS/swamp_01_guardian.webp',            name: 'Swamps',           id: 'swamps'           },
-    { img: '../visual/photo collections web/02_RUSSIAN_YOUTH/com_01_grandad_s_kitchen.webp', name: 'Russian Youth', id: 'russian-youth'    },
-    { img: '../visual/photo collections web/03_NORTHERN_LIGHTS/nor_01_ring.webp',         name: 'Northern Lights',  id: 'northern-lights'  },
-    { img: '../visual/photo collections web/04_PUDDLE/puddle_01_stranger.webp',           name: 'Puddle',           id: 'puddle'           },
-    { img: '../visual/photo collections web/05_BELGRADE/bel_01_neon.webp',                name: 'Belgrade',         id: 'belgrade'         },
-    { img: '../visual/photo collections web/06_ETUDES/bw_01_air_of_youth.webp',           name: 'Etudes',           id: 'etudes'           },
-    { img: '../visual/photo collections web/06_MONTENEGRO/mn_01_wildfire.webp',           name: 'Montenegro',       id: 'montenegro'       },
-    { img: '../visual/photo collections web/07_NATURE_PORTRAITS/portrait_01_witch.webp',  name: 'Nature Portraits', id: 'nature-portraits' },
-    { img: '../visual/photo collections web/09_RUSSIAN_NORTH/north_01_visitor.webp',       name: 'Russian North',    id: 'russian-north'    },
+    { img: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/swamp_01_guardian.webp',            name: 'Swamps',           id: 'swamps'           },
+    { img: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/com_01_grandad_s_kitchen.webp', name: 'Russian Youth', id: 'russian-youth'    },
+    { img: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/nor_01_ring.webp',         name: 'Northern Lights',  id: 'northern-lights'  },
+    { img: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/puddle_01_stranger.webp',           name: 'Puddle',           id: 'puddle'           },
+    { img: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/bel_01_neon.webp',                name: 'Belgrade',         id: 'belgrade'         },
+    { img: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/bw_01_air_of_youth.webp',           name: 'Etudes',           id: 'etudes'           },
+    { img: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/mn_01_wildfire.webp',           name: 'Montenegro',       id: 'montenegro'       },
+    { img: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/portrait_01_witch.webp',  name: 'Nature Portraits', id: 'nature-portraits' },
+    { img: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/north_01_visitor.webp',       name: 'Russian North',    id: 'russian-north'    },
   ];
   var N      = cols.length; // 9
   var BUFFER = 3;
@@ -840,14 +840,14 @@ var WallpaperPhone = (function () {
 // ─── Northern Lights carousel (click-to-advance, same layout as Russian North) ───
 (function () {
   var photos = [
-    { src: '../visual/photo collections web/03_NORTHERN_LIGHTS/nor_03_light.webp',     cls: 'mp-nl__card--ls' },
-    { src: '../visual/photo collections web/03_NORTHERN_LIGHTS/nor_06_schaman.webp',   cls: 'mp-nl__card--pt' },
-    { src: '../visual/photo collections web/03_NORTHERN_LIGHTS/nor_04_stargazer.webp', cls: 'mp-nl__card--ls' },
-    { src: '../visual/photo collections web/03_NORTHERN_LIGHTS/nor_02_Loznica.webp',   cls: 'mp-nl__card--ls' },
-    { src: '../visual/photo collections web/03_NORTHERN_LIGHTS/nor_05_abyss.webp',     cls: 'mp-nl__card--pt' },
-    { src: '../visual/photo collections web/03_NORTHERN_LIGHTS/nor_07_Gucevo.webp',    cls: 'mp-nl__card--ls' },
-    { src: '../visual/photo collections web/03_NORTHERN_LIGHTS/nor_01_ring.webp',      cls: 'mp-nl__card--ls' },
-    { src: '../visual/photo collections web/03_NORTHERN_LIGHTS/nor_07_endless.webp',   cls: 'mp-nl__card--pt' },
+    { src: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/nor_03_light.webp',     cls: 'mp-nl__card--ls' },
+    { src: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/nor_06_schaman.webp',   cls: 'mp-nl__card--pt' },
+    { src: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/nor_04_stargazer.webp', cls: 'mp-nl__card--ls' },
+    { src: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/nor_02_Loznica.webp',   cls: 'mp-nl__card--ls' },
+    { src: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/nor_05_abyss.webp',     cls: 'mp-nl__card--pt' },
+    { src: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/nor_07_Gucevo.webp',    cls: 'mp-nl__card--ls' },
+    { src: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/nor_01_ring.webp',      cls: 'mp-nl__card--ls' },
+    { src: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/nor_07_endless.webp',   cls: 'mp-nl__card--pt' },
   ];
 
   var N      = photos.length; // 8
@@ -926,11 +926,11 @@ var WallpaperPhone = (function () {
 // ─── Russian North carousel (click-to-advance, same {Next} cursor) ───
 (function () {
   var photos = [
-    { src: '../visual/photo collections web/09_RUSSIAN_NORTH/north_01_visitor.webp',  cls: 'mp-rn__card--ls' },
-    { src: '../visual/photo collections web/09_RUSSIAN_NORTH/north_02_graveyard.webp', cls: 'mp-rn__card--ls' },
-    { src: '../visual/photo collections web/09_RUSSIAN_NORTH/north_03_whale.webp',     cls: 'mp-rn__card--ls' },
-    { src: '../visual/photo collections web/09_RUSSIAN_NORTH/north_04_waiting.webp',   cls: 'mp-rn__card--ls' },
-    { src: '../visual/photo collections web/09_RUSSIAN_NORTH/north_05_leviathan.webp', cls: 'mp-rn__card--ls' },
+    { src: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/north_01_visitor.webp',  cls: 'mp-rn__card--ls' },
+    { src: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/north_02_graveyard.webp', cls: 'mp-rn__card--ls' },
+    { src: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/north_03_whale.webp',     cls: 'mp-rn__card--ls' },
+    { src: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/north_04_waiting.webp',   cls: 'mp-rn__card--ls' },
+    { src: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/north_05_leviathan.webp', cls: 'mp-rn__card--ls' },
   ];
 
   var N      = photos.length;
@@ -1002,7 +1002,7 @@ var WallpaperPhone = (function () {
 
 // ─── Russian Youth: 3-slot carousel (preview flows into active, grows in size) ───
 (function () {
-  var BASE = '../visual/photo collections web/02_RUSSIAN_YOUTH/';
+  var BASE = 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/';
   var photos = [
     BASE + 'com_01_grandad_s_kitchen.webp',
     BASE + 'com_02_actress_1.webp',

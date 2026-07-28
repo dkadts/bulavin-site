@@ -33,7 +33,7 @@
     'bubbles':      'data/wallpaper-posters/wprv-3.jpg'
   };
 
-  var FRAMES_BASE = '../visual/video wallpapers/frames/';
+  var FRAMES_BASE = 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/frames/';
   var FRAME_BY_ID = {
     'at01': 'aurora_I', 'at02': 'aurora_II', 'at03': 'moon',
     'sl01': 'lava_I',   'sl02': 'lava_II',   'sl03': 'solaris_I', 'sl04': 'solaris_II',
