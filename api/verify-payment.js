@@ -192,6 +192,7 @@ module.exports = async function handler(req, res) {
     const { html, text } = buildEmail(itemIds, links);
     await resend.emails.send({
       from:    process.env.FROM_EMAIL,
+      reply_to: process.env.REPLY_TO_EMAIL || 'yasastudios@gmail.com',
       to:      buyerEmail,
       subject: 'Your wallpapers from Yaroslav Bulavin',
       html,
