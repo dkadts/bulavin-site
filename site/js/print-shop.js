@@ -31,7 +31,7 @@
     'etudes':           'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/bw_01_air_of_youth.webp',
     'russian-youth':    'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/com_01_grandad_s_kitchen.webp',
     'swamps':           'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/swamp_01_guardian.webp',
-    'puddle':           'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/puddle_01_stranger.webp',
+    'puddle':           'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/puddle_01_stranger-2.webp',
     'belgrade':         'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/bel_01_neon.webp',
     'montenegro':       'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/mn_01_wildfire.webp',
     'nature-portraits': 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/portrait_01_witch.webp',

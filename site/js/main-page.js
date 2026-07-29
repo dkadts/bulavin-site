@@ -653,7 +653,7 @@ var WallpaperPhone = (function () {
     { img: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/swamp_01_guardian.webp',            name: 'Swamps',           id: 'swamps'           },
     { img: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/com_01_grandad_s_kitchen.webp', name: 'Russian Youth', id: 'russian-youth'    },
     { img: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/nor_01_ring.webp',         name: 'Northern Lights',  id: 'northern-lights'  },
-    { img: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/puddle_01_stranger.webp',           name: 'Puddle',           id: 'puddle'           },
+    { img: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/puddle_01_stranger-2.webp',           name: 'Puddle',           id: 'puddle'           },
     { img: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/bel_01_neon.webp',                name: 'Belgrade',         id: 'belgrade'         },
     { img: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/bw_01_air_of_youth.webp',           name: 'Etudes',           id: 'etudes'           },
     { img: 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/mn_01_wildfire.webp',           name: 'Montenegro',       id: 'montenegro'       },
