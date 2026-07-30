@@ -111,6 +111,13 @@
 
   <!-- ── PayPal checkout ── -->
   <section class="cart-payment-section">
+    <div class="cart-email-field">
+      <label class="cart-email-label" for="buyerEmail">Email for download links</label>
+      <input class="cart-email-input" id="buyerEmail" type="email" required
+             autocomplete="email" inputmode="email"
+             placeholder="you@example.com">
+      <p class="cart-email-hint">Download links (valid 48 h) will be sent to this address.</p>
+    </div>
     <div id="paypal-button-container"></div>
     <p class="cart-pay-status" id="payStatus" hidden></p>
   </section>
@@ -148,7 +155,12 @@
   var minDiff      = document.getElementById('cartMinDiff');
   var payContainer = document.getElementById('paypal-button-container');
   var payStatus    = document.getElementById('payStatus');
+  var emailInput   = document.getElementById('buyerEmail');
   var MIN_ORDER    = 15;
+  var EMAIL_RE     = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function isEmailValid() {
+    return !!emailInput && EMAIL_RE.test((emailInput.value || '').trim());
+  }
   var API_BASE     = (document.querySelector('meta[name="api-base"]') || {}).content || '';
   var API_VERIFY   = API_BASE + '/api/verify-payment';
 
@@ -163,15 +175,22 @@
     if (csSubtotal)   csSubtotal.textContent   = fmt(sub);
     if (ctTotalVal)   ctTotalVal.textContent   = fmt(sub);
     if (csItemsCount) csItemsCount.textContent = ids.length;
-    /* Минимум 15€ — красное предупреждение + скрываем PayPal-кнопки */
-    var belowMin = ids.length > 0 && sub < MIN_ORDER;
-    var empty    = ids.length === 0;
+    /* Минимум 15€ + email — красное предупреждение + скрываем PayPal-кнопки */
+    var belowMin  = ids.length > 0 && sub < MIN_ORDER;
+    var empty     = ids.length === 0;
+    var noEmail   = !isEmailValid();
+    var blocked   = belowMin || empty || noEmail;
     if (minWarning) minWarning.hidden = !belowMin;
     if (minDiff)    minDiff.textContent = fmt(MIN_ORDER - sub);
     if (payContainer) {
-      payContainer.style.opacity       = (belowMin || empty) ? '0.35'       : '';
-      payContainer.style.pointerEvents = (belowMin || empty) ? 'none'        : '';
+      payContainer.style.opacity       = blocked ? '0.35' : '';
+      payContainer.style.pointerEvents = blocked ? 'none' : '';
     }
+  }
+
+  if (emailInput) {
+    emailInput.addEventListener('input', updateTotals);
+    emailInput.addEventListener('blur',  updateTotals);
   }
 
   /* ── Render the full cart table body ── */
@@ -320,6 +339,11 @@
         if (ids.length === 0) return Promise.reject(new Error('empty cart'));
         var total = currentTotal();
         if (total < MIN_ORDER) return Promise.reject(new Error('below minimum'));
+        if (!isEmailValid()) {
+          showStatus('Please enter a valid email address.', 'error');
+          if (emailInput) emailInput.focus();
+          return Promise.reject(new Error('email required'));
+        }
         return actions.order.create({
           purchase_units: [{
             amount:      { value: total.toFixed(2), currency_code: 'EUR' },
@@ -331,11 +355,12 @@
 
       onApprove: function (data, actions) {
         showStatus('Processing…', 'info');
-        var ids = Object.keys(cart.items || {});
+        var ids   = Object.keys(cart.items || {});
+        var email = (emailInput && emailInput.value || '').trim();
         return fetch(API_VERIFY, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body:    JSON.stringify({ paypalOrderId: data.orderID, itemIds: ids }),
+          body:    JSON.stringify({ paypalOrderId: data.orderID, itemIds: ids, buyerEmail: email }),
         })
           .then(function (r) {
             return r.json().then(function (j) { return { ok: r.ok, body: j }; });

@@ -308,6 +308,58 @@
 .cart-pay-status[data-kind="ok"]    { color: #2e7d32; }
 .cart-pay-status[data-kind="error"] { color: #c62828; }
 
+/* ── Email field before PayPal button ── */
+.cart-email-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.481vw;
+  width: 21vw;
+}
+
+.cart-email-label {
+  font-family: var(--font-ui);
+  font-size: 0.797vw;
+  font-weight: 400;
+  color: #303030;
+  line-height: 1.35;
+}
+
+.cart-email-input {
+  font-family: var(--font-ui);
+  font-size: 0.95vw;
+  font-weight: 400;
+  color: #303030;
+  background: #fff;
+  border: 0.1vw solid #D5D5D5;
+  border-radius: 0.337vw;
+  padding: 0.85vw 1.05vw;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease;
+}
+.cart-email-input:focus {
+  border-color: #303030;
+}
+.cart-email-input::placeholder {
+  color: #B8B8B8;
+}
+
+.cart-email-hint {
+  font-family: var(--font-display);
+  font-size: 0.85vw;
+  line-height: 1.35;
+  color: #888;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .cart-email-field { width: 74vw; gap: 1.6vw; }
+  .cart-email-label { font-size: 3.2vw; }
+  .cart-email-input { font-size: 3.8vw; padding: 3vw 3.6vw; border-width: 0.35vw; border-radius: 1.2vw; }
+  .cart-email-hint  { font-size: 3vw; }
+}
+
 .cart-payment-card {
   width: 27.6vw;
   background: #fff;

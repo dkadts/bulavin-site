@@ -114,7 +114,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST')    return res.status(405).json({ error: 'Method not allowed' });
 
   try {
-    const { paypalOrderId, itemIds } = req.body || {};
+    const { paypalOrderId, itemIds, buyerEmail: buyerEmailInput } = req.body || {};
 
     // 1. Валидация входа
     if (typeof paypalOrderId !== 'string' || paypalOrderId.length < 5) {
@@ -126,6 +126,18 @@ module.exports = async function handler(req, res) {
     for (const id of itemIds) {
       if (typeof id !== 'string' || !PRICES[id]) {
         return res.status(400).json({ error: `Unknown item: ${id}` });
+      }
+    }
+
+    // Email от клиента (опционально) — валидируем формат перед использованием
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    let clientEmail = null;
+    if (typeof buyerEmailInput === 'string') {
+      const trimmed = buyerEmailInput.trim();
+      if (trimmed && EMAIL_RE.test(trimmed) && trimmed.length <= 254) {
+        clientEmail = trimmed;
+      } else if (trimmed) {
+        return res.status(400).json({ error: 'Invalid buyerEmail' });
       }
     }
 
@@ -156,9 +168,10 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'Amount mismatch' });
     }
 
-    // 4. Email из PayPal
-    const buyerEmail = order.payer && order.payer.email_address;
-    if (!buyerEmail) return res.status(400).json({ error: 'PayPal missing payer email' });
+    // 4. Email: приоритет — тот, что клиент указал в форме; fallback — из PayPal
+    const paypalEmail = order.payer && order.payer.email_address;
+    const buyerEmail  = clientEmail || paypalEmail;
+    if (!buyerEmail) return res.status(400).json({ error: 'buyer email missing' });
 
     // 5. Supabase: UNIQUE constraint защищает от replay
     const { error: dbError } = await supabase.from('orders').insert({
@@ -177,12 +190,17 @@ module.exports = async function handler(req, res) {
     }
 
     // 6. Presigned URLs из приватной папки full/
+    //    ResponseContentDisposition заставляет R2 отдать
+    //    Content-Disposition: attachment — браузер начнёт скачивание,
+    //    а не откроет видео во вкладке.
+    const safeName = s => (TITLES[s] || s).replace(/[^A-Za-z0-9._ -]/g, '_');
     const links = await Promise.all(
       itemIds.map(id => getSignedUrl(
         s3,
         new GetObjectCommand({
           Bucket: process.env.R2_BUCKET_NAME,
           Key:    r2Path(id),
+          ResponseContentDisposition: `attachment; filename="${safeName(id)}.mp4"`,
         }),
         { expiresIn: DOWNLOAD_TTL_SECONDS }
       ))
