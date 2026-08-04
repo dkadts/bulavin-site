@@ -31,7 +31,7 @@
 .header--scrolled .header__nav a       { color: rgba(48,48,48,0.6); }
 .header--scrolled .header__nav a:hover { color: #303030; }
 .header--scrolled .nav-line::before    { background: #303030; }
-.header--scrolled .header__brand-line  { color: #303030; }
+.header--scrolled .header__brand-line  { color: rgba(48,48,48,0.7); }
 .header--scrolled .header__cart        { color: rgba(48,48,48,0.55); }
 .header--scrolled .header__cart:hover  { color: #303030; }
 
@@ -78,12 +78,17 @@
 }
 .nav-line:hover::before { transform: scaleX(1); }
 
+/* ── active nav item (current page) — mirrors hover visuals, persists until navigation ── */
+.nav-line--active::before                       { transform: scaleX(1); }
+.nav-line--active                               { color: rgba(242,242,242,1) !important; }
+.header--scrolled .nav-line--active             { color: #303030 !important; }
+
 /* ── brand (column 2) ── */
 .header__brand {
   display: flex;
   flex-direction: column;
   line-height: 1.15;
-  cursor: default;
+  cursor: pointer;
   user-select: none;
   text-decoration: none;
   transform: translateY(-16px);
@@ -94,9 +99,12 @@
   font-weight: 400;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  color: rgba(242,242,242,0.92);
+  color: rgba(242,242,242,0.75);
   display: block;
+  transition: color 0.4s cubic-bezier(0.16,1,0.3,1);
 }
+.header__brand:hover .header__brand-line { color: rgba(242,242,242,1); }
+.header--scrolled .header__brand:hover .header__brand-line { color: #303030; }
 .header__brand-line:last-child {
   padding-left: 1.4em;
 }
