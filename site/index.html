@@ -31,6 +31,7 @@
   <nav class="header__nav header__nav--right">
     <a href="videostock.html" class="nav-line">videostock</a>
     <a href="media.html" class="nav-line">media</a>
+    <a href="#contacts" class="nav-line">contacts</a>
     <a href="cart.html" class="header__cart mp-cart-icon" aria-label="Cart">
       <svg width="26" height="26" viewBox="0 0 101 101" fill="none" stroke="currentColor" stroke-width="6.3125" stroke-linecap="round" stroke-linejoin="round">
         <path fill-rule="evenodd" clip-rule="evenodd" d="M21.0425 39.1375C20.9863 35.0128 24.2824 31.6225 28.4071 31.5625H72.5946C76.7192 31.6225 80.0153 35.0128 79.9592 39.1375V73.225C80.0739 81.4753 73.4803 88.2573 65.23 88.375H35.7717C27.5214 88.2573 20.9278 81.4753 21.0425 73.225V39.1375Z"/>
@@ -51,6 +52,7 @@
   <a href="videostock.html">videostock</a>
   <a href="media.html">media</a>
   <a href="cart.html">cart</a>
+  <a href="#contacts">contacts</a>
 </nav>
 <main class="page">
 
@@ -257,7 +259,7 @@
   <!-- ═══════════════════════════════════════════════════
        BLOCK 9 — CONTACTS
   ════════════════════════════════════════════════════ -->
-  <section class="mp-contacts">
+  <section class="mp-contacts" id="contacts">
     <h2 class="mp-contacts__heading section-title">
       <span class="section-title__line">Contacts</span>
     </h2>
@@ -318,6 +320,35 @@
 <script src="js/main.js?v=14"></script>
 <script src="js/main-page.js?v=14"></script>
 <script src="js/social.js?v=14"></script>
+<script>
+/* ── #contacts anchor: smooth scroll (in-page click + hash arrival from other pages) ── */
+(function () {
+  function scrollToContacts() {
+    var el = document.getElementById('contacts');
+    if (!el) return;
+    var y = el.getBoundingClientRect().top + window.scrollY;
+    if (window.smoothScrollTo) window.smoothScrollTo(y, { priority: true });
+    else window.scrollTo({ top: y, behavior: 'smooth' });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href="#contacts"]');
+    if (!a) return;
+    e.preventDefault();
+    /* Close mobile burger if open, then scroll */
+    var burger = document.querySelector('.header__burger[aria-expanded="true"]');
+    if (burger) burger.click();
+    scrollToContacts();
+  });
+  /* Arrival with #contacts from other pages — prevent native anchor jump, then smooth */
+  if (location.hash === '#contacts') {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+    window.addEventListener('load', function () {
+      setTimeout(scrollToContacts, 150);
+    });
+  }
+}());
+</script>
 <script defer src="js/page-transition.js?v=14"></script>
 </body>
 </html>
