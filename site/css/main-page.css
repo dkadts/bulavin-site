@@ -868,8 +868,12 @@ body.home {
 
 .mp-collab__body {
   display: flex;
-  gap: 17vw;
+  gap: 3vw;
   align-items: flex-start;
+  /* Contain body between the same red-line verticals as .mp-about:
+     18.33vw from viewport L/R (matches .mp-about__body padding).
+     Container .mp-collab has 5.208vw padding, so add 13.122vw more here. */
+  padding: 0 13.122vw;
 }
 
 .mp-collab__desc {
@@ -909,7 +913,7 @@ body.home {
   display: table;
   margin-top: 2vw;
   margin-left: auto;
-  margin-right: calc(9vw + 1.5vw);
+  margin-right: calc(7vw + 1.5vw);
 }
 
 .mp-collab__field {
@@ -929,7 +933,7 @@ body.home {
   border: 0.104vw solid #303030;
   padding: 0 1.25vw;
   font-family: var(--font-display);
-  font-size: 1.458vw;
+  font-size: 1.02vw;    /* -30% from 1.458vw — user input text is more compact */
   color: #303030;
   outline: none;
   resize: none;
@@ -946,7 +950,7 @@ body.home {
 
 .mp-collab__label {
   flex-shrink: 0;
-  width: 9vw;
+  width: 7vw;
   font-family: var(--font-display);
   font-size: 1.25vw;
   color: #303030;

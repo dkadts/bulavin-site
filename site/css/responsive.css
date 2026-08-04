@@ -760,6 +760,7 @@ body.is-menu-open { overflow: hidden; }
   .mp-collab__body {
     flex-direction: column !important;
     gap: 24px !important;
+    padding: 0 !important;   /* reset desktop 13.122vw side-padding (used to align to about-body verticals) */
   }
   .mp-collab__desc {
     flex: 1 1 auto !important;
