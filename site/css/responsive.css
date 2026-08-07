@@ -888,6 +888,10 @@ body.is-menu-open { overflow: hidden; }
   .wp-card__price {
     font-size: 14px !important;
   }
+  .wp-card__price { gap: 5px !important; }
+  .wp-card__price-old { font-size: 12px !important; }
+  .pmod__price { gap: 6px !important; }
+  .pmod__price-old { font-size: 15px !important; }
   .wp-card__coll {
     font-size: 11px !important;
     /* Ellipsis без flex-переделок — не влияет на размер карточки.
@@ -940,14 +944,21 @@ body.is-menu-open { overflow: hidden; }
     line-height: 1.15 !important;
   }
 
-  /* Wallpapers nav-карусель — ×2 от desktop (аналог .ps-col-nav скейлинга).
-     Base desktop: card flex 8vw, gap 1.04vw. Верхний padding 9.375vw сохранён. */
+  /* Wallpapers nav-карусель — 1:1 mirror of .ps-col-nav mobile scaling.
+     Desktop base: card 12.5vw, gap 1.04vw. Mobile ×2.25 (same as print-shop). */
   .wp-detail-nav {
-    gap: 2.08vw !important;
-    padding-bottom: 4vw !important;
+    padding-bottom: 4.5vw !important;
+  }
+  .wp-detail-nav__track {
+    gap: 2.34vw !important;
   }
   .wp-detail-nav__card {
-    flex: 0 0 16vw !important;
+    flex: 0 0 28.125vw !important;
+  }
+  /* Name overlay — larger on mobile, matches heading scaling */
+  .wp-detail-nav__name,
+  .ps-col-nav__name {
+    font-size: 2.5vw !important;
   }
 }
 
@@ -971,6 +982,38 @@ body.is-menu-open { overflow: hidden; }
   .pmod__toolbar {
     padding: 12px 20px !important;
   }
+
+  /* Mobile sheet: slightly less backdrop (10vh vs desktop 12vh) + tighter radius +
+     room for iOS-style drag handle. Close remains in flow on title line via .pmod__top. */
+  .pmod__scroll {
+    top: 10vh !important;
+    border-radius: 16px 16px 0 0 !important;
+    padding-top: 32px !important;   /* room for drag handle */
+  }
+
+  /* Expanded (scroll > 0) — sheet fills the screen, backdrop hides */
+  .pmod--expanded .pmod__scroll {
+    top: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  /* Drag handle — pill at top-center of sheet, iOS-style. Mobile only. */
+  .pmod__scroll::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 4px;
+    background: rgba(48, 48, 48, 0.3);
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* Close — in natural flow on the same line as title (.pmod__top).
+     Sizing kept 40x40 with clean circular border. */
   .pmod__close {
     width: 40px !important;
     height: 40px !important;
@@ -984,8 +1027,18 @@ body.is-menu-open { overflow: hidden; }
     padding: 0 !important;
     font-size: 16px !important;
   }
-  .pmod__scroll {
-    padding-top: 64px !important;
+
+  /* Toast — mobile-sized pill above bottom edge */
+  .pmod__toast {
+    bottom: 16px !important;
+    padding: 10px 16px !important;
+    gap: 12px !important;
+    font-size: 14px !important;
+    border-radius: 8px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
+  }
+  .pmod__toast-link {
+    text-underline-offset: 2px !important;
   }
   .pmod__main {
     display: block !important;
@@ -1068,14 +1121,30 @@ body.is-menu-open { overflow: hidden; }
     color: #303030 !important;
   }
 
-  /* Backstage — ×2 от desktop (14.583vw → 29.166vw), left-aligned,
-     сдвинут выше add-to-cart (order изменён в HTML). */
+  /* Backstage — 2 tumbnails side-by-side ~29vw each, left-aligned.
+     Container grows for 2 images; empty state = single grey 29vw box. */
   .pmod__backstage {
-    max-width: 29.166vw !important;
+    max-width: none !important;
+    min-height: 0 !important;
     margin: 0 auto 16px 0 !important;
+    gap: 8px !important;
+  }
+  .pmod__backstage--empty {
+    max-width: 29.166vw !important;
+    aspect-ratio: 3 / 2 !important;
+  }
+  .pmod__backstage-img {
+    width: 29.166vw !important;
   }
   .pmod__backstage-ph {
     font-size: 12px !important;
+  }
+
+  /* Description truncate — mobile stays at 5 lines (same as desktop) */
+  .pmod__desc-toggle {
+    margin: -12px 0 20px !important;
+    font-size: 13px !important;
+    text-underline-offset: 2px !important;
   }
   .pmod__carousel-section {
     padding: 0 20px !important;
@@ -1549,15 +1618,94 @@ body.is-menu-open { overflow: hidden; }
     font-size: 15px !important;
     margin-top: 4px !important;
   }
-  .cart-min-order {
-    /* Match .media-heading mobile size */
-    font-size: clamp(22px, 5.5vw, 32px) !important;
+  /* Promo banner — mobile-sized card at top of cart */
+  .cart-promo {
+    font-size: 14px !important;
+    line-height: 1.4 !important;
     margin: 0 0 16px !important;
+    padding: 12px 14px !important;
+    border-radius: 8px !important;
   }
-  .cart-min-warning {
+
+  /* Savings badge — mobile scaling */
+  .cart-savings {
     font-size: 13px !important;
-    margin: 6px 0 0 !important;
-    text-align: right !important;
+    padding: 8px 0 0 !important;
+    gap: 6px !important;
+  }
+  .cart-savings strong {
+    font-size: 15px !important;
+  }
+
+  /* Recommendation strip — mobile */
+  .cart-recommend {
+    margin: 20px 0 16px !important;
+    padding: 16px 0 4px !important;
+  }
+  .cart-recommend__header {
+    gap: 8px !important;
+    margin: 0 0 12px !important;
+  }
+  .cart-recommend__heading {
+    font-size: 14px !important;
+    margin: 0 !important;
+  }
+  .cart-recommend__nav {
+    gap: 6px !important;
+  }
+  .cart-recommend__nav-btn {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    aspect-ratio: 1 !important;
+    box-sizing: border-box !important;
+    border-radius: 50% !important;
+    border-width: 1px !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    flex-shrink: 0 !important;
+    font-size: 18px !important;
+  }
+  .cart-recommend__cta {
+    padding: 20px 0 8px !important;
+  }
+  .cart-recommend__track {
+    gap: 12px !important;
+  }
+  .cart-recommend__card {
+    flex: 0 0 120px !important;
+    gap: 8px !important;
+  }
+  .cart-recommend__add {
+    top: 6px !important;
+    right: 6px !important;
+    width: 24px !important;
+    height: 24px !important;
+    min-width: 24px !important;
+    min-height: 24px !important;
+    aspect-ratio: 1 !important;
+    box-sizing: border-box !important;
+    border-radius: 50% !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    flex-shrink: 0 !important;
+    font-size: 16px !important;
+  }
+  .cart-recommend__title {
+    font-size: 13px !important;
+  }
+  .cart-recommend__price-old {
+    font-size: 12px !important;
+  }
+  .cart-recommend__price {
+    font-size: 14px !important;
+  }
+
+  /* Strikethrough price on cart row extras — mobile */
+  .cart-item-price-old {
+    font-size: 12px !important;
+    margin-right: 6px !important;
   }
   /* Table head: hide labels; each row becomes a card */
   .cart-table__head { display: none !important; }
@@ -1660,10 +1808,12 @@ body.is-menu-open { overflow: hidden; }
   .cart-total-val { font-size: 20px !important; }
   .cart-total-row { padding-top: 16px !important; margin-bottom: 32px !important; }
 
-  /* Payment card — full width, no left offset */
+  /* Payment card — align horizontal padding to .cart-section (20px) */
   .cart-payment-section {
-    padding: 0 0 40px 0 !important;
+    padding: 0 20px 40px 20px !important;
   }
+  .cart-email-field { width: 100% !important; }
+  #paypal-button-container { width: 100% !important; }
   .cart-payment-card {
     width: 100% !important;
     border-radius: 12px !important;

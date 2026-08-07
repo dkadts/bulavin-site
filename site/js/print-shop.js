@@ -14,10 +14,45 @@
   var psMore       = document.getElementById('psMore');
 
   function encodePath(raw) {
+    /* Passthrough for absolute URLs (R2, http/https). Otherwise segment-encode. */
+    if (/^https?:\/\//i.test(raw)) return raw;
     return raw.split('/').map(function (seg) {
       return (seg === '..' || seg === '.') ? seg : encodeURIComponent(seg);
     }).join('/');
   }
+
+  /* Dynamic price markup for pmod__ccard (more-offers carousel).
+     Per-collection base (6 € / 8 €) from WALLPAPERS_DATA; extras at
+     base × 0.75 rounded when cart has items and this one isn't in it. */
+  function itemBasePrice(itemId) {
+    var d = window.WALLPAPERS_DATA;
+    if (!d || !d.items) return 0;
+    for (var i = 0; i < d.items.length; i++) {
+      if (d.items[i].id === itemId) {
+        var s = String(d.items[i].price).replace(/[^0-9.]/g, '');
+        return parseInt(s, 10) || 0;
+      }
+    }
+    return 0;
+  }
+  function ccardPriceMarkupFor(itemId) {
+    var base = itemBasePrice(itemId);
+    var cart = window.CART;
+    var cartHas    = cart && cart.count() > 0;
+    var thisInCart = cart && cart.has(itemId);
+    if (cartHas && !thisInCart) {
+      var discounted = Math.max(0, base - 2);   /* 8→6, 6→4 */
+      return '<span class="pmod__ccard-price-old">' + base + ' €</span>' +
+             '<span class="pmod__ccard-price-new">' + discounted + ' €</span>';
+    }
+    return base + ' €';
+  }
+  window.addEventListener('cart:change', function () {
+    var nodes = document.querySelectorAll('.pmod__ccard-price[data-id]');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].innerHTML = ccardPriceMarkupFor(nodes[i].getAttribute('data-id'));
+    }
+  });
 
   /* Overview order — swamps and russian-youth moved to positions 1-2 */
   var OVERVIEW_ORDER = [
@@ -137,6 +172,12 @@
         img.alt       = col.label;
         img.loading   = 'lazy';
         imgWrap.appendChild(img);
+
+        /* Collection name overlay — visible on inactive; fades out on active */
+        var nameEl = document.createElement('span');
+        nameEl.className   = 'ps-col-nav__name';
+        nameEl.textContent = col.label.toLowerCase();
+        imgWrap.appendChild(nameEl);
 
         card.appendChild(imgWrap);
         card.addEventListener('click', function () {
@@ -293,9 +334,17 @@
       if (psDetail) psDetail.style.display = '';
       if (psMore)   psMore.style.display   = '';
 
-      /* Update large heading with active collection name */
+      /* Update large heading with active collection name — fade sync (0.4s
+         mirrors .ps-col-nav__name fade on cards). */
       if (psColHeading && colById[id]) {
-        psColHeading.textContent = colById[id].label;
+        var newLabel = colById[id].label;
+        if (psColHeading.textContent !== newLabel) {
+          psColHeading.classList.add('ps-col-heading--fading');
+          setTimeout(function () {
+            psColHeading.textContent = newLabel;
+            psColHeading.classList.remove('ps-col-heading--fading');
+          }, 400);
+        }
       }
 
       /* Show only the matching collection */
@@ -545,7 +594,9 @@
 
         var row1 = document.createElement('div');
         row1.className = 'pmod__ccard-row';
-        row1.innerHTML = '<span class="pmod__ccard-title">' + item.title + '</span>';
+        row1.innerHTML =
+          '<span class="pmod__ccard-title">' + item.title + '</span>' +
+          '<span class="pmod__ccard-price" data-id="' + item.id + '">' + ccardPriceMarkupFor(item.id) + '</span>';
 
         var row2 = document.createElement('div');
         row2.className = 'pmod__ccard-row';

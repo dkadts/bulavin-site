@@ -329,20 +329,56 @@ var WallpaperPhone = (function () {
   var R2 = 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/';
   var POSTER_BASE = 'data/wallpaper-posters/wprv-';
   var vids = [
-    { src: R2 + 'at03-prv.mp4', poster: POSTER_BASE + '0.jpg',  name: 'Crescent Moon',        col: 'astro',        price: '5 €', badge: 'new' },
-    { src: R2 + 'ur05-prv.mp4', poster: POSTER_BASE + '1.jpg',  name: 'Neon Arena III',       col: 'urban',        price: '5 €', badge: 'special offer' },
-    { src: R2 + 'sp05-prv.mp4', poster: POSTER_BASE + '2.jpg',  name: 'Light Sphere II',      col: 'spheres',      price: '5 €', badge: 'new' },
-    { src: R2 + 'bb04-prv.mp4', poster: POSTER_BASE + '3.jpg',  name: 'Gloss',                col: 'bubbles',      price: '5 €', badge: 'new' },
-    { src: R2 + 'wr06-prv.mp4', poster: POSTER_BASE + '4.jpg',  name: 'Golden Waves VI',      col: 'waves',        price: '5 €', badge: 'bestseller' },
-    { src: R2 + 'wr03-prv.mp4', poster: POSTER_BASE + '5.jpg',  name: 'Neon Pink Waves III',  col: 'waves',        price: '5 €', badge: 'special offer' },
-    { src: R2 + 'sp01-prv.mp4', poster: POSTER_BASE + '6.jpg',  name: 'Aqua Sphere',          col: 'spheres',      price: '5 €', badge: 'new' },
-    { src: R2 + 'bb03-prv.mp4', poster: POSTER_BASE + '7.jpg',  name: 'Bubble II',            col: 'bubbles',      price: '5 €', badge: 'bestseller' },
-    { src: R2 + 'sl01-prv.mp4', poster: POSTER_BASE + '8.jpg',  name: 'Lava I',               col: 'solaris',      price: '5 €', badge: 'new' },
-    { src: R2 + 'bb01-prv.mp4', poster: POSTER_BASE + '9.jpg',  name: 'Air & Light',          col: 'bubbles',      price: '5 €', badge: 'new' },
-    { src: R2 + 'ap03-prv.mp4', poster: POSTER_BASE + '10.jpg', name: 'Alien Globe (green)',  col: 'alien-puddle', price: '5 €', badge: 'new' },
-    { src: R2 + 'ur02-prv.mp4', poster: POSTER_BASE + '11.jpg', name: 'Firework',             col: 'urban',        price: '5 €', badge: 'special offer' },
-    { src: R2 + 'ur01-prv.mp4', poster: POSTER_BASE + '12.jpg', name: 'City 17',              col: 'urban',        price: '5 €', badge: 'new' },
+    { id: 'at03', src: R2 + 'at03-prv.mp4', poster: POSTER_BASE + '0.jpg',  name: 'Crescent Moon',        col: 'astro',        badge: 'new' },
+    { id: 'ur05', src: R2 + 'ur05-prv.mp4', poster: POSTER_BASE + '1.jpg',  name: 'Neon Arena III',       col: 'urban',        badge: 'special offer' },
+    { id: 'sp05', src: R2 + 'sp05-prv.mp4', poster: POSTER_BASE + '2.jpg',  name: 'Light Sphere II',      col: 'spheres',      badge: 'new' },
+    { id: 'bb04', src: R2 + 'bb04-prv.mp4', poster: POSTER_BASE + '3.jpg',  name: 'Gloss',                col: 'bubbles',      badge: 'new' },
+    { id: 'wr06', src: R2 + 'wr06-prv.mp4', poster: POSTER_BASE + '4.jpg',  name: 'Golden Waves VI',      col: 'waves',        badge: 'bestseller' },
+    { id: 'wr03', src: R2 + 'wr03-prv.mp4', poster: POSTER_BASE + '5.jpg',  name: 'Neon Pink Waves III',  col: 'waves',        badge: 'special offer' },
+    { id: 'sp01', src: R2 + 'sp01-prv.mp4', poster: POSTER_BASE + '6.jpg',  name: 'Aqua Sphere',          col: 'spheres',      badge: 'new' },
+    { id: 'bb03', src: R2 + 'bb03-prv.mp4', poster: POSTER_BASE + '7.jpg',  name: 'Bubble II',            col: 'bubbles',      badge: 'bestseller' },
+    { id: 'sl01', src: R2 + 'sl01-prv.mp4', poster: POSTER_BASE + '8.jpg',  name: 'Lava I',               col: 'solaris',      badge: 'new' },
+    { id: 'bb01', src: R2 + 'bb01-prv.mp4', poster: POSTER_BASE + '9.jpg',  name: 'Air & Light',          col: 'bubbles',      badge: 'new' },
+    { id: 'ap03', src: R2 + 'ap03-prv.mp4', poster: POSTER_BASE + '10.jpg', name: 'Alien Globe (green)',  col: 'alien-puddle', badge: 'new' },
+    { id: 'ur02', src: R2 + 'ur02-prv.mp4', poster: POSTER_BASE + '11.jpg', name: 'Firework',             col: 'urban',        badge: 'special offer' },
+    { id: 'ur01', src: R2 + 'ur01-prv.mp4', poster: POSTER_BASE + '12.jpg', name: 'City 17',              col: 'urban',        badge: 'new' },
   ];
+
+  /* Dynamic price: base per item from window.WALLPAPERS_DATA (source of truth in
+     data/wallpapers.js). If cart has ≥1 item AND this item is not yet in cart,
+     show <base> struck through + <base − 2> as discounted (mirrors wallpapers.js
+     priceMarkupFor). Kept in sync via cart:change. */
+  function itemBasePrice(itemId) {
+    var d = window.WALLPAPERS_DATA;
+    if (!d || !d.items) return 0;
+    for (var i = 0; i < d.items.length; i++) {
+      if (d.items[i].id === itemId) {
+        var s = String(d.items[i].price).replace(/[^0-9.]/g, '');
+        return parseInt(s, 10) || 0;
+      }
+    }
+    return 0;
+  }
+  function priceMarkupFor(itemId) {
+    var base = itemBasePrice(itemId);
+    var cart = window.CART;
+    var cartHas    = cart && cart.count() > 0;
+    var thisInCart = cart && cart.has(itemId);
+    if (cartHas && !thisInCart) {
+      var discounted = Math.max(0, base - 2);
+      return '<span class="wp-card__price-old">' + base + ' €</span>' +
+             '<span class="wp-card__price-new">' + discounted + ' €</span>';
+    }
+    return base + ' €';
+  }
+  function refreshAllPrices() {
+    if (!track) return;
+    var nodes = track.querySelectorAll('.wp-card__price[data-id]');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].innerHTML = priceMarkupFor(nodes[i].getAttribute('data-id'));
+    }
+  }
+  window.addEventListener('cart:change', refreshAllPrices);
   var N      = vids.length; // 13
   var BUFFER = 3;            // clone slots on each side → total 16 track positions
 
@@ -372,7 +408,7 @@ var WallpaperPhone = (function () {
       '<footer class="wp-card__foot">' +
         '<div class="wp-card__row">' +
           '<span class="wp-card__title">' + v.name + '</span>' +
-          '<span class="wp-card__price">' + v.price + '</span>' +
+          '<span class="wp-card__price" data-id="' + v.id + '">' + priceMarkupFor(v.id) + '</span>' +
         '</div>' +
         '<div class="wp-card__row">' +
           '<span class="wp-card__coll">collection: ' + v.col + '</span>' +

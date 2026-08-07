@@ -22,12 +22,12 @@
   var titleEl      = document.getElementById('pmodTitle');
   var priceEl      = document.getElementById('pmodPrice');
   var descEl       = document.getElementById('pmodDesc');
+  var descToggle   = document.getElementById('pmodDescToggle');
   var addBtn       = document.getElementById('pmodAddBtn');
   var scrollEl     = document.getElementById('pmodScroll');
   var colNavEl     = document.getElementById('pmodColNav');
-  var bsImg        = document.getElementById('pmodBsImg');
   var bsPh         = document.getElementById('pmodBsPh');
-  var bsWrap       = bsImg ? bsImg.parentElement : null;
+  var bsWrap       = document.getElementById('pmodBsWrap');
   var lightbox     = document.getElementById('pmodLightbox');
   var lightboxImg  = document.getElementById('pmodLightboxImg');
   var lightboxClose = document.getElementById('pmodLightboxClose');
@@ -36,23 +36,41 @@
   var vidOverlayX  = document.getElementById('pmodVidOverlayClose');
   if (!modal) return;
 
+  // ── Description read-more toggle ──
+  if (descToggle && descEl) {
+    descToggle.addEventListener('click', function () {
+      var expanded = descEl.classList.toggle('pmod__desc-text--expanded');
+      descToggle.textContent = expanded ? 'show less' : 'read more';
+    });
+  }
+
   // ── Backstage lightbox ──
-  if (lightbox && lightboxImg && lightboxClose && bsImg) {
-    bsImg.addEventListener('click', function () {
-      if (!bsImg.src || bsImg.style.display === 'none') return;
-      lightboxImg.src = bsImg.src;
-      lightboxImg.alt = bsImg.alt;
-      lightbox.classList.add('pmod__lightbox--open');
-    });
-    lightboxClose.addEventListener('click', function () {
-      lightbox.classList.remove('pmod__lightbox--open');
-    });
+  function openLightbox(src, alt) {
+    if (!lightbox || !lightboxImg) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = alt || 'backstage';
+    lightbox.classList.add('pmod__lightbox--open');
+  }
+  function closeLightbox() {
+    if (lightbox) lightbox.classList.remove('pmod__lightbox--open');
+  }
+  if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+  if (lightbox) {
     lightbox.addEventListener('click', function (e) {
-      if (e.target === lightbox) lightbox.classList.remove('pmod__lightbox--open');
+      if (e.target === lightbox) closeLightbox();
     });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && lightbox.classList.contains('pmod__lightbox--open')) {
-        lightbox.classList.remove('pmod__lightbox--open');
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && lightbox && lightbox.classList.contains('pmod__lightbox--open')) {
+      closeLightbox();
+    }
+  });
+  /* Delegation on bsWrap — catches click on any injected <img.pmod__backstage-img> */
+  if (bsWrap) {
+    bsWrap.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.classList && t.classList.contains('pmod__backstage-img')) {
+        openLightbox(t.src, t.alt);
       }
     });
   }
@@ -60,11 +78,64 @@
   // ── Cart state (delegates to global CART if available) ──
   var currentItem = null;
 
-  // Backstage photos keyed by collection id (R2 public bucket bulavin-preview/backstages/)
-  var BS_BASE = 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/backstages/';
+  /* Per-collection base (6 € / 8 €) read from window.WALLPAPERS_DATA.
+     Rule: base × 0.75 rounded when cart has items and this one isn't in it. */
+  function itemBasePrice(itemId) {
+    var d = window.WALLPAPERS_DATA;
+    if (!d || !d.items) return 0;
+    for (var i = 0; i < d.items.length; i++) {
+      if (d.items[i].id === itemId) {
+        var s = String(d.items[i].price).replace(/[^0-9.]/g, '');
+        return parseInt(s, 10) || 0;
+      }
+    }
+    return 0;
+  }
+  function priceMarkupFor(itemId) {
+    var base = itemBasePrice(itemId);
+    var cart = window.CART;
+    var cartHas    = cart && cart.count() > 0;
+    var thisInCart = cart && cart.has(itemId);
+    if (cartHas && !thisInCart) {
+      var discounted = Math.max(0, base - 2);   /* 8→6, 6→4 */
+      return '<span class="pmod__price-old">' + base + ' €</span>' +
+             '<span class="pmod__price-new">' + discounted + ' €</span>';
+    }
+    return base + ' €';
+  }
+  function ccardPriceMarkupFor(itemId) {
+    var base = itemBasePrice(itemId);
+    var cart = window.CART;
+    var cartHas    = cart && cart.count() > 0;
+    var thisInCart = cart && cart.has(itemId);
+    if (cartHas && !thisInCart) {
+      var discounted = Math.max(0, base - 2);   /* 8→6, 6→4 */
+      return '<span class="pmod__ccard-price-old">' + base + ' €</span>' +
+             '<span class="pmod__ccard-price-new">' + discounted + ' €</span>';
+    }
+    return base + ' €';
+  }
+  /* Reactive: cart changed → update popup title price + all carousel card prices */
+  window.addEventListener('cart:change', function () {
+    if (currentItem && priceEl && modal && modal.classList.contains('pmod--open')) {
+      priceEl.innerHTML = priceMarkupFor(currentItem.id);
+    }
+    var nodes = document.querySelectorAll('.pmod__ccard-price[data-id]');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].innerHTML = ccardPriceMarkupFor(nodes[i].getAttribute('data-id'));
+    }
+  });
+
+  // Backstage photos keyed by collection id. Local for dev; upload to R2
+  // and switch BS_BASE to the R2 URL when going to prod.
+  var BS_BASE = 'data/backstages/';
   var BACKSTAGES = {
-    waves:   BS_BASE + 'waves.jpg',
-    spheres: BS_BASE + 'spheres.jpg'
+    'waves':         ['waves-1.jpg',        'waves-2.jpg'],
+    'spheres':       ['spheres-1.png'],
+    'solaris':       ['solaris-1.jpg',      'solaris-2.jpeg'],
+    'bubbles':       ['bubbles-1.jpg',      'bubbles-2.jpg'],
+    'alien-puddle':  ['alien-puddle-1.png', 'alien-puddle-2.jpg']
+    /* astro, urban — no backstages yet → shows "coming soon" placeholder */
   };
 
   // Visual affinity between collections (higher = more similar style/mood).
@@ -326,7 +397,7 @@
         row1.className = 'pmod__ccard-row';
         row1.innerHTML =
           '<span class="pmod__ccard-title">' + item.title + '</span>' +
-          '<span class="pmod__ccard-price">' + item.price + '</span>';
+          '<span class="pmod__ccard-price" data-id="' + item.id + '">' + ccardPriceMarkupFor(item.id) + '</span>';
 
         var row2 = document.createElement('div');
         row2.className = 'pmod__ccard-row';
@@ -518,21 +589,51 @@
     var _update = function () {
       // Info text
       if (titleEl) titleEl.textContent = item.title;
-      if (priceEl) priceEl.textContent = item.price;
+      if (priceEl) priceEl.innerHTML = priceMarkupFor(item.id);
       if (descEl)  descEl.textContent  = item.desc || '';
+
+      /* Read-more toggle — shown only when text overflows the 5-line clamp */
+      if (descEl && descToggle) {
+        descEl.classList.remove('pmod__desc-text--expanded');
+        descToggle.textContent = 'read more';
+        descToggle.hidden = true;
+        /* Measure after layout has committed */
+        requestAnimationFrame(function () {
+          if (descEl.scrollHeight > descEl.clientHeight + 1) {
+            descToggle.hidden = false;
+          }
+        });
+      }
 
       // Restore cart button state for this item
       updateCartBtn(item.id);
 
-      // Backstage photo — per collection; hide entire block if none
-      var bsSrc = BACKSTAGES[item.collection];
+      // Backstage photos — per collection; up to N side-by-side. If no
+      // backstages for this collection, show "coming soon" placeholder.
+      var bsFiles = BACKSTAGES[item.collection];
       if (bsWrap) {
-        if (bsSrc) {
+        /* Clear any previously-injected <img> — keep the placeholder <span> */
+        var oldImgs = bsWrap.querySelectorAll('.pmod__backstage-img');
+        for (var bi = 0; bi < oldImgs.length; bi++) oldImgs[bi].remove();
+
+        if (bsFiles && bsFiles.length) {
           bsWrap.style.display = '';
-          if (bsImg) { bsImg.src = encodePath(bsSrc); bsImg.style.display = 'block'; }
-          if (bsPh)  { bsPh.style.display = 'none'; }
+          bsWrap.classList.remove('pmod__backstage--empty');
+          if (bsPh) bsPh.style.display = 'none';
+          /* Inject one <img> per file. Click handled via delegation below. */
+          for (var bj = 0; bj < bsFiles.length; bj++) {
+            var img = document.createElement('img');
+            img.className = 'pmod__backstage-img';
+            img.src       = encodePath(BS_BASE + bsFiles[bj]);
+            img.alt       = 'backstage';
+            img.loading   = 'lazy';
+            bsWrap.appendChild(img);
+          }
         } else {
-          bsWrap.style.display = 'none';
+          /* No backstages — show placeholder in a compact grey box */
+          bsWrap.style.display = '';
+          bsWrap.classList.add('pmod__backstage--empty');
+          if (bsPh) bsPh.style.display = '';
         }
       }
 
@@ -573,7 +674,9 @@
       // Show modal and scroll to top
       modal.classList.add('pmod--open');
       document.body.classList.add('modal-open');
-      if (scrollEl) scrollEl.scrollTo({ top: 0, behavior: 'smooth' });
+      /* Instant scroll reset (not smooth) — smooth fires scroll events
+         mid-animation and flickers .pmod--expanded on the way down. */
+      if (scrollEl) scrollEl.scrollTop = 0;
       lastScrollY = 0;
       if (closeBtn) closeBtn.classList.remove('pmod__close--light');
     };
@@ -588,8 +691,16 @@
   // ── Close modal ──
   function closeModal() {
     modal.classList.remove('pmod--open');
+    modal.classList.remove('pmod--expanded');   /* reset sheet state */
     document.body.classList.remove('modal-open');
+    /* Reset scroll so next open starts at 0 — otherwise stale scrollTop
+       fires scroll events on reopen and flickers .pmod--expanded. */
+    if (scrollEl) scrollEl.scrollTop = 0;
     resizeHandlers.length = 0;
+    /* Reset toast so it never lingers to next open. hideToast is defined
+       later in the IIFE — inline the same work here to keep call order safe. */
+    var _t = document.getElementById('pmodToast');
+    if (_t) _t.classList.remove('pmod__toast--show');
     if (mainVideo) { mainVideo.pause(); mainVideo.removeAttribute('src'); mainVideo.load(); }
   }
 
@@ -631,11 +742,27 @@
     }
   }
 
+  // ── Toast (view cart CTA) — appears on ADD, hides after 3s or on modal close ──
+  var toast      = document.getElementById('pmodToast');
+  var toastTimer = null;
+  function showToast() {
+    if (!toast) return;
+    toast.classList.add('pmod__toast--show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 3000);
+  }
+  function hideToast() {
+    if (!toast) return;
+    toast.classList.remove('pmod__toast--show');
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+  }
+
   if (addBtn) {
     addBtn.addEventListener('click', function () {
       if (!currentItem) return;
+      var wasInCart = window.CART ? window.CART.has(currentItem.id) : false;
       if (window.CART) {
-        if (window.CART.has(currentItem.id)) {
+        if (wasInCart) {
           window.CART.remove(currentItem.id);
         } else {
           window.CART.add(currentItem);
@@ -643,15 +770,20 @@
       }
       updateCartBtn(currentItem.id);
       window.updateCartBadge && window.updateCartBadge();
+      /* Show toast only on ADD (not on remove); hide immediately on remove */
+      if (wasInCart) hideToast(); else showToast();
       addBtn.blur();  /* убираем sticky :hover state на iOS — при повторном тапе кнопка возвращается в белую */
     });
   }
 
-  // ── Close button light/dark on scroll ──
+  // ── Close button light/dark on scroll + sheet expansion on scroll ──
   var lastScrollY = 0;
   if (scrollEl && closeBtn) {
     scrollEl.addEventListener('scroll', function () {
       lastScrollY = scrollEl.scrollTop;
+      /* Sheet expansion: any scroll > 0 → sheet fills viewport, backdrop hides.
+         Return to top → sheet contracts, backdrop reappears. */
+      modal.classList.toggle('pmod--expanded', lastScrollY > 0);
       var firstStage = scrollEl.querySelector('.pmod__carousel-stage');
       if (firstStage) {
         var stageTop = firstStage.getBoundingClientRect().top;
@@ -717,6 +849,13 @@
         closeModal();
       }
     }
+  });
+
+  /* Click on backdrop (only .pmod itself, not its children like .pmod__scroll) closes.
+     On desktop the sheet fills .pmod entirely so this never fires except on empty margins.
+     On mobile the top 10vh strip above .pmod__scroll is bare .pmod → click there closes. */
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) closeModal();
   });
 
 })();

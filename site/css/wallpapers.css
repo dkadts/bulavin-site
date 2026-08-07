@@ -68,9 +68,9 @@
 .wp-grid {
   padding: 0 5.208vw 2vw;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  column-gap: 2.1vw;
-  row-gap: 3.125vw;
+  grid-template-columns: repeat(5, 1fr);
+  column-gap: 1.563vw;   /* match print-shop card-to-card gap */
+  row-gap: 1.563vw;      /* match print-shop card-to-card gap */
 }
 
 /* ─── Individual card ─── */
@@ -135,6 +135,20 @@
   font-size: 1.0vw;
   font-weight: 400;
   color: #303030;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35vw;
+}
+
+/* Discount pricing — shown when cart already has ≥1 item AND this card isn't in cart yet */
+.wp-card__price-old {
+  color: #999;
+  text-decoration: line-through;
+  font-size: 0.85vw;
+}
+.wp-card__price-new {
+  color: #2e7d32;
+  font-weight: 500;
 }
 
 .wp-card__coll {
@@ -169,72 +183,105 @@
 
 
 /* ═══════════════════════════════════════════════════════
-   UPPER CAROUSEL — native CSS scroll-snap (no JS transform).
-   Horizontal flex strip, hidden scrollbar, snap-align center.
-   Padding at start/end mirrors print-shop .ps-col-nav (9.375vw
-   from menu to carousel content, 2vw before the heading).
+   UPPER CAROUSEL — 1:1 mirror of print-shop .ps-col-nav.
+   Landscape 3:2 cards, gap 1.04vw, card 12.5vw.
+   Same JS-driven translateX mechanics, same dark overlay on
+   inactive cards, same collection name centered on inactive
+   cards, same 0.6s ease scale animation.
 ═══════════════════════════════════════════════════════ */
 
 .wp-detail-nav {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 1.04vw;
-  padding: 9.375vw 5.208vw 2vw;
-  clip-path: inset(0 5.208vw);
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 5.208vw;
-  /* Prevent scroll chaining into the page when user swipes past the
-     carousel edges — keeps the browser from bouncing / rubber-banding
-     the whole page during fast horizontal scroll. */
-  overscroll-behavior-x: contain;
-  /* Hint to compositor: this container will scroll → keep its layer. */
-  will-change: scroll-position;
-  contain: layout paint;
-  /* NO scroll-behavior: smooth here — that would animate the invisible
-     wrap jump and the user would see the carousel "reset". Smooth
-     animation on card click is triggered from JS via
-     scrollTo({behavior:'smooth'}). */
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  overflow: hidden;
+  padding: 9.375vw 0 2vw;                  /* 9.375vw top = site-wide menu→content standard */
+  clip-path: inset(0 5.208vw);             /* Match ps-col-nav — cards peek on both sides */
 }
-.wp-detail-nav::-webkit-scrollbar { display: none; }
+
+.wp-detail-nav__track {
+  display: flex;
+  gap: 1.04vw;                             /* Matches ps-col-nav */
+  will-change: transform;
+}
 
 .wp-detail-nav__card {
-  flex: 0 0 8vw;
-  min-width: 0;
+  flex: 0 0 12.5vw;                        /* Matches ps-col-nav */
   padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
   position: relative;
   transform: scale(0.94);
-  transition: transform 0.35s ease;
-  scroll-snap-align: center;
-  scroll-snap-stop: always;
+  transition: transform 0.6s ease;
+}
+
+.wp-detail-nav__img-wrap {
+  width: 100%;
+  aspect-ratio: 3 / 2;                     /* Landscape, matches ps-col-nav */
+  position: relative;
+  overflow: hidden;
+  background: #1c1c1c;
+}
+
+/* Dark overlay on all inactive cards — mirrors .ps-col-nav__img-wrap::after */
+.wp-detail-nav__img-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 1;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .wp-detail-nav__img {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  aspect-ratio: 9 / 16;
+  height: 100%;
   object-fit: cover;
-  background: #1c1c1c;
-  /* GPU-promote so scale transforms don't rasterise on the main thread. */
-  transform: translateZ(0);
-  backface-visibility: hidden;
 }
 
+/* Collection name overlay — centered on card, visible on INACTIVE cards only.
+   Fades out when card becomes active (0.4s, matches ps-col-nav). */
+.wp-detail-nav__name {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  font-family: var(--font-ui);
+  font-size: 1vw;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.85);
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+  text-align: center;
+  pointer-events: none;
+  padding: 0 0.5vw;
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+.wp-detail-nav__card--active .wp-detail-nav__name {
+  opacity: 0;
+}
+
+/* Active card: full brightness, scaled up */
 .wp-detail-nav__card--active {
   transform: scale(1.04);
 }
+.wp-detail-nav__card--active .wp-detail-nav__img-wrap::after {
+  opacity: 0;
+}
 
-/* Collection heading — SEPARATE element between carousel and grid,
-   mirrors .ps-col-heading exactly (same padding/font). Sitting outside
-   the card avoids two bugs: (a) card's transform:scale(1.04) enlarging
-   the text 4%, (b) .wp-detail-nav's overflow:hidden clipping wide labels. */
+/* Hover on non-active card: lighten overlay slightly */
+.wp-detail-nav__card:not(.wp-detail-nav__card--active):hover .wp-detail-nav__img-wrap::after {
+  opacity: 0.5;
+}
+
+/* Collection heading — SEPARATE element between carousel and grid.
+   Original site spacing: nav padding-bottom 2vw + heading padding-top 1.563vw.
+   JS pre-formats capitalization. Fades on collection switch. */
 .wp-detail-heading {
   font-family: var(--font-ui);
   font-size: 1.875vw;
@@ -244,7 +291,11 @@
   padding: 1.563vw 5.208vw 2.083vw;
   text-align: center;
   margin: 0;
-  text-transform: capitalize;
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+.wp-detail-heading--fading {
+  opacity: 0;
 }
 
 /* Back-to-collections CTA — mirrors .ps-back-cta padding. Sits after the grid. */

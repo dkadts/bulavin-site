@@ -104,6 +104,7 @@
         <hr class="pmod__divider">
         <p class="pmod__desc-label">Description</p>
         <p class="pmod__desc-text" id="pmodDesc"></p>
+        <button class="pmod__desc-toggle" id="pmodDescToggle" type="button" hidden>read more</button>
         <div class="pmod__tabs">
           <button class="mp-pill pmod__tab" data-panel="lic">Licensing</button>
           <button class="mp-pill pmod__tab" data-panel="del">Delivery and return</button>
@@ -116,8 +117,8 @@
             Digital delivery — a secure download link is sent to your email immediately after payment confirmation. All sales are final (digital goods, no refunds). Technical support: <a href="mailto:yasastudios@gmail.com">yasastudios@gmail.com</a> within 24–48h. See <a href="refund-and-cancellation-policy.html">Refund Policy</a>.
           </div>
         </div>
-        <div class="pmod__backstage">
-          <img class="pmod__backstage-img" id="pmodBsImg" alt="backstage" style="display:none">
+        <div class="pmod__backstage" id="pmodBsWrap">
+          <!-- JS injects <img class="pmod__backstage-img"> per file; falls back to placeholder if none -->
           <span class="pmod__backstage-ph" id="pmodBsPh">coming soon</span>
         </div>
         <button class="pmod__add-to-cart" id="pmodAddBtn">add to cart</button>
@@ -181,6 +182,12 @@
     </footer>
 
   </div><!-- /.pmod__scroll -->
+
+  <!-- Toast — shown 3s after "add to cart"; link navigates to cart -->
+  <div class="pmod__toast" id="pmodToast" role="status" aria-live="polite">
+    <span class="pmod__toast-text">✓ Added to cart</span>
+    <a href="cart.html" class="pmod__toast-link" id="pmodToastLink">view cart →</a>
+  </div>
 </div><!-- /.pmod -->
 
 <!-- ─── VIDEO FULLSCREEN OVERLAY ─── -->
@@ -244,7 +251,7 @@
 <script src="js/main.js"></script>
 <script src="js/main-page.js"></script>
 <script src="js/wallpapers.js"></script>
-<script src="js/product-modal.js"></script>
+<script src="js/product-modal.js?v=42"></script>
 <script src="js/social.js"></script>
 
 <div class="pmod__lightbox" id="pmodLightbox" role="dialog" aria-modal="true" aria-label="Full size photo">

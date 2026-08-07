@@ -22,6 +22,7 @@ const {
   MIN_ORDER_EUR,
   DOWNLOAD_TTL_SECONDS,
   r2Path,
+  computeTotal,
 } = require('./catalog');
 
 const { S3Client, GetObjectCommand } = require('@aws-sdk/client-s3');
@@ -141,8 +142,8 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    // 2. Сумма
-    const expectedTotal = itemIds.reduce((sum, id) => sum + PRICES[id], 0);
+    // 2. Сумма — discount: first item BASE, extras EXTRA (see catalog.computeTotal)
+    const expectedTotal = computeTotal(itemIds);
     if (expectedTotal < MIN_ORDER_EUR) {
       return res.status(400).json({ error: `Below minimum order (${MIN_ORDER_EUR} €)` });
     }

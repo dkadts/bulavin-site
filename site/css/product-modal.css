@@ -5,27 +5,21 @@
    Same font sizes as main-page.css / wallpapers.css
 ═══════════════════════════════════════════════════════ */
 
-/* ── Overlay ── */
+/* ── Overlay — semi-transparent backdrop; sheet inside is the actual card ── */
 .pmod {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  background: #F2F2F2;
+  background: rgba(0, 0, 0, 0.6);   /* darkened backdrop = clear "modal" signal */
   color: #303030;
   opacity: 0;
   pointer-events: none;
-  transform: translateY(20px);
-  transition:
-    opacity  0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .pmod--open {
   opacity: 1;
   pointer-events: auto;
-  transform: translateY(0);
 }
 
 /* ── Toolbar — fixed inside modal (transform ancestor = containing block) ── */
@@ -80,13 +74,38 @@
   color: #F2F2F2;
 }
 
-/* ── Scroll container ── */
+/* ── Sheet — sits at bottom, leaving 12vh dark backdrop visible at top.
+   Slides up from bottom when modal opens. Same treatment for all screens;
+   mobile only slightly overrides top offset (10vh) for content density.
+   Expanded state (added by JS on first scroll) grows sheet to fullscreen
+   — top backdrop strip hides, corners un-round smoothly. */
 .pmod__scroll {
-  flex: 1;
+  position: absolute;
+  top: 12vh;
+  left: 0;
+  right: 0;
+  bottom: 0;
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: none;
+  background: #FFFFFF;
+  border-radius: 1.04vw 1.04vw 0 0;
   padding-top: 2.604vw;
+  transform: translateY(100%);
+  transition:
+    transform    0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    top          0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-radius 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, top;
+}
+
+.pmod--open .pmod__scroll {
+  transform: translateY(0);
+}
+
+.pmod--expanded .pmod__scroll {
+  top: 0;
+  border-radius: 0;
 }
 
 .pmod__scroll::-webkit-scrollbar { display: none; }
@@ -166,10 +185,17 @@
   letter-spacing: 0.06em;
 }
 
-/* ── Right: product info ── */
+/* ── Right: product info ──
+   Height locked to video-column height (grid align-items: stretch on parent
+   .pmod__main). Video-col dictates track height via aspect-ratio 9/16, so
+   info-col matches. min-height: 0 lets the desc scroll if long. Flex-column
+   + margin-top:auto on backstage pins it to the info-col bottom = same
+   vertical line as bottom of video. */
 .pmod__info-col {
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  height: 100%;
 }
 
 .pmod__top {
@@ -196,6 +222,20 @@
   color: #898989;
   white-space: nowrap;
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4vw;
+}
+
+/* Discount markup inside .pmod__price — shown when cart has items and popup item is not in it */
+.pmod__price-old {
+  color: #B0B0B0;
+  text-decoration: line-through;
+  font-size: 1.35vw;
+}
+.pmod__price-new {
+  color: #2e7d32;
+  font-weight: 500;
 }
 
 /* Left cluster in pmod__top: title + price */
@@ -222,7 +262,9 @@
   margin: 0 0 0.625vw;
 }
 
-/* Body text — Playfair Display, same as mp-about__bio / mp-collab__desc (1.25vw) */
+/* Body text — Playfair Display, same as mp-about__bio / mp-collab__desc (1.25vw).
+   Clamped to 5 lines by default; JS shows the read-more toggle when the text
+   is clipped. .pmod__desc-text--expanded removes the clamp. */
 .pmod__desc-text {
   font-family: var(--font-display);
   font-size: 1.25vw;
@@ -233,7 +275,34 @@
   /* pre-line: сохраняет \n\n в desc-строке как визуальный разрыв абзаца
      (используется для отделения location-метаданных от основного текста). */
   white-space: pre-line;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
 }
+.pmod__desc-text--expanded {
+  -webkit-line-clamp: unset;
+  display: block;
+}
+
+/* Read-more toggle — subtle underlined link right under desc-text */
+.pmod__desc-toggle {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: -1.25vw 0 1.875vw;
+  font-family: var(--font-ui);
+  font-size: 0.85vw;
+  color: #303030;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.15vw;
+  align-self: flex-start;
+}
+.pmod__desc-toggle:hover {
+  color: #000;
+}
+.pmod__desc-toggle[hidden] { display: none; }
 
 /* ── Tab pills — mp-pill standard ── */
 .pmod__tabs {
@@ -308,28 +377,86 @@
   background: #555;
 }
 
-/* ── Backstage — compact, bottom of info col ── */
+/* ── Toast — appears after "add to cart", auto-hides after 3s ── */
+.pmod__toast {
+  position: fixed;
+  bottom: 2vw;
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1.25vw;
+  padding: 0.83vw 1.667vw;
+  background: #303030;
+  color: #F2F2F2;
+  border-radius: 0.5vw;
+  font-family: var(--font-display);
+  font-size: 1vw;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 0.4vw 1.5vw rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transform: translate(-50%, 20px);
+  pointer-events: none;
+  transition:
+    opacity   0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pmod__toast--show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+.pmod__toast-text {
+  color: #F2F2F2;
+}
+
+.pmod__toast-link {
+  color: #F2F2F2;
+  text-decoration: underline;
+  text-underline-offset: 0.2vw;
+  cursor: pointer;
+  font-family: var(--font-ui);
+}
+
+/* ── Backstage — compact strip at bottom of info col.
+   Each image = 14.583vw × (aspect-ratio 3/2); container grows to fit N images.
+   margin-top: auto pushes the strip to the info-col bottom → visually aligns
+   with the bottom edge of the phone/video in the media-col. */
 .pmod__backstage {
+  display: flex;
+  gap: 0.5vw;
+  align-items: flex-end;
+  margin-top: auto;
+  margin-bottom: 1.875vw;
+  min-height: 9.72vw;                       /* = 14.583vw × 2/3 → holds placeholder space */
+  background: transparent;
+}
+
+/* Placeholder-only mode (no images) — JS toggles .pmod__backstage--empty */
+.pmod__backstage--empty {
   max-width: 14.583vw;
   width: 100%;
   aspect-ratio: 3 / 2;
+  min-height: 0;
   background: #D8D8D8;
-  /* Vertical rhythm ~1.875vw — согласуется с pmod__desc-text margin-bottom
-     и .pmod__tabs margin-bottom. Не должен прилипать к add-to-cart. */
-  margin-bottom: 1.875vw;
-  display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  margin-top: auto;
 }
 
 .pmod__backstage-img {
-  width: 100%;
-  height: 100%;
+  width: 14.583vw;
+  aspect-ratio: 3 / 2;
   object-fit: cover;
   display: block;
   cursor: zoom-in;
+  background: #1c1c1c;
+  transition: opacity 0.2s ease;
+}
+.pmod__backstage-img:hover {
+  opacity: 0.9;
 }
 
 .pmod__backstage-ph {
@@ -478,6 +605,20 @@
   font-size: 0.8vw;
   font-weight: 400;
   color: #303030;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3vw;
+}
+
+/* Discount markup — shown when cart has items and this ccard is not in cart */
+.pmod__ccard-price-old {
+  color: #999;
+  text-decoration: line-through;
+  font-size: 0.68vw;
+}
+.pmod__ccard-price-new {
+  color: #2e7d32;
+  font-weight: 500;
 }
 
 .pmod__ccard-coll {

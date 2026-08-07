@@ -7,20 +7,20 @@
  */
 
 const PRICES = {
-  // Waves — 5 €
-  wr01: 5, wr02: 5, wr03: 5, wr04: 5, wr05: 5, wr06: 5,
-  // Spheres — 5 €
-  sp01: 5, sp03: 5, sp04: 5, sp05: 5, sp07: 5, sp08: 5, sp09: 5,
-  // Astro — 5 €
-  at01: 5, at02: 5, at03: 5,
-  // Solaris — 5 €
-  sl01: 5, sl02: 5, sl03: 5, sl04: 5,
-  // Urban — 5 €
-  ur01: 5, ur02: 5, ur03: 5, ur04: 5, ur05: 5,
-  // Alien Puddle — 5 €
-  ap01: 5, ap02: 5, ap03: 5, ap04: 5,
-  // Bubbles — 5 €
-  bb01: 5, bb02: 5, bb03: 5, bb04: 5,
+  // Waves — 8 €
+  wr01: 8, wr02: 8, wr03: 8, wr04: 8, wr05: 8, wr06: 8,
+  // Spheres — 8 €
+  sp01: 8, sp03: 8, sp04: 8, sp05: 8, sp07: 8, sp08: 8, sp09: 8,
+  // Astro — 6 €
+  at01: 6, at02: 6, at03: 6,
+  // Solaris — 8 €
+  sl01: 8, sl02: 8, sl03: 8, sl04: 8,
+  // Urban — 6 €
+  ur01: 6, ur02: 6, ur03: 6, ur04: 6, ur05: 6,
+  // Alien Puddle — 6 €
+  ap01: 6, ap02: 6, ap03: 6, ap04: 6,
+  // Bubbles — 8 €
+  bb01: 8, bb02: 8, bb03: 8, bb04: 8,
 };
 
 /** Отображаемое имя товара для email — синхронизировано с wallpapers.js title. */
@@ -42,7 +42,33 @@ const TITLES = {
   bb04: 'Gloss',
 };
 
-const MIN_ORDER_EUR = 15;
+/**
+ * Discount pricing (fixed −2 € for each extra):
+ *   - Each item has a per-collection base (6 € or 8 €, see PRICES above)
+ *   - Most expensive item at full base
+ *   - Every other item at BASE − 2 €  → 8→6, 6→4
+ * Example: [Waves 8, Waves 8, Urban 6]
+ *   sorted desc → 8, 8, 6
+ *   total = 8 + (8−2) + (6−2) = 8 + 6 + 4 = 18 €
+ * Client-side cart.html mirrors this formula exactly; server is source of truth.
+ */
+const EXTRA_DISCOUNT = 2;
+
+function computeTotal(itemIds) {
+  if (!itemIds || !itemIds.length) return 0;
+  const prices = itemIds
+    .map(id => PRICES[id])
+    .filter(p => typeof p === 'number')
+    .sort((a, b) => b - a);
+  if (!prices.length) return 0;
+  let total = prices[0];
+  for (let i = 1; i < prices.length; i++) {
+    total += Math.max(0, prices[i] - EXTRA_DISCOUNT);
+  }
+  return total;
+}
+
+const MIN_ORDER_EUR = 6;   // Cheapest single item (Astro / Urban / Alien Puddle)
 const DOWNLOAD_TTL_SECONDS = 48 * 3600; // 48 часов
 
 /** @param {string} id */
@@ -50,4 +76,4 @@ function r2Path(id) {
   return `full/${id}.mp4`;
 }
 
-module.exports = { PRICES, TITLES, MIN_ORDER_EUR, DOWNLOAD_TTL_SECONDS, r2Path };
+module.exports = { PRICES, TITLES, MIN_ORDER_EUR, DOWNLOAD_TTL_SECONDS, r2Path, EXTRA_DISCOUNT, computeTotal };

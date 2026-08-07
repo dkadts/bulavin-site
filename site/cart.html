@@ -67,7 +67,7 @@
   <!-- ── Cart Table ── -->
   <section class="cart-section">
 
-    <p class="cart-min-order">Minimum order amount: <strong>€15</strong></p>
+    <p class="cart-promo">One wallpaper at full price · each additional <strong>−€2 off</strong>. Your support keeps the original creative work of the author alive.</p>
 
     <!-- Column headers — Quantity колонка убрана: товар штучный, всегда 1 шт. -->
     <div class="cart-table__head">
@@ -82,6 +82,21 @@
     <div id="cartBody">
       <div class="cart-empty" id="cartEmpty">Your cart is empty.
         <a href="wallpapers.html" style="color:#303030; text-decoration:underline; margin-left:0.4em;">Browse wallpapers →</a>
+      </div>
+    </div>
+
+    <!-- Recommendation strip — up to 12 wallpapers NOT in cart at €3 each -->
+    <div class="cart-recommend" id="cartRecommend" hidden>
+      <div class="cart-recommend__header">
+        <h3 class="cart-recommend__heading">Complete your collection · <strong>−€2 off each</strong></h3>
+        <div class="cart-recommend__nav">
+          <button type="button" class="cart-recommend__nav-btn" id="cartRecPrev" aria-label="Previous">‹</button>
+          <button type="button" class="cart-recommend__nav-btn" id="cartRecNext" aria-label="Next">›</button>
+        </div>
+      </div>
+      <div class="cart-recommend__track" id="cartRecommendTrack"></div>
+      <div class="cart-recommend__cta">
+        <a href="wallpapers.html#waves" class="mp-pill">view catalog</a>
       </div>
     </div>
 
@@ -101,13 +116,14 @@
       </div>
     </div>
 
+    <div class="cart-savings" id="cartSavings" hidden>
+      You've saved <strong id="cartSavingsPct">0%</strong>
+    </div>
+
     <div class="cart-total-row">
       <span class="cart-total-label">Total :</span>
       <span class="cart-total-val" id="ctTotalVal">€0</span>
     </div>
-    <p class="cart-min-warning" id="cartMinWarning" role="alert" hidden>
-      Minimum order €15 — add <span id="cartMinDiff">€15</span> more to proceed to checkout.
-    </p>
 
   </section>
 
@@ -126,6 +142,7 @@
 
 </main>
 
+<script src="data/wallpapers.js"></script>
 <script src="js/cart-state.js"></script>
 <script src="js/cart-badge.js"></script>
 <script src="js/smooth-scroll.js"></script>
@@ -134,8 +151,9 @@
   var cart = window.CART;
   if (!cart) return;
 
-  /* ── Path encoder (same as product-modal.js) ── */
+  /* ── Path encoder — passthrough for absolute R2/HTTP(S) URLs, otherwise per-segment ── */
   function encodePath(raw) {
+    if (/^https?:\/\//i.test(raw)) return raw;
     return raw.split('/').map(function (seg) {
       return (seg === '..' || seg === '.') ? seg : encodeURIComponent(seg);
     }).join('/');
@@ -153,12 +171,36 @@
   var csSubtotal   = document.getElementById('csSubtotal');
   var csItemsCount = document.getElementById('csItemsCount');
   var ctTotalVal   = document.getElementById('ctTotalVal');
-  var minWarning   = document.getElementById('cartMinWarning');
-  var minDiff      = document.getElementById('cartMinDiff');
+  var savingsEl    = document.getElementById('cartSavings');
+  var savingsPct   = document.getElementById('cartSavingsPct');
+  var recommendEl  = document.getElementById('cartRecommend');
+  var recommendTrk = document.getElementById('cartRecommendTrack');
   var payContainer = document.getElementById('paypal-button-container');
   var payStatus    = document.getElementById('payStatus');
   var emailInput   = document.getElementById('buyerEmail');
-  var MIN_ORDER    = 15;
+
+  /* Discount pricing — must match api/catalog.js computeTotal exactly.
+     Per-collection base (6 € or 8 €) read from window.WALLPAPERS_DATA;
+     most expensive item at full price, each other item at BASE − 2 €.
+     Result: 8 → 6, 6 → 4. Fixed conditions. */
+  var EXTRA_DISCOUNT = 2;
+  var MIN_ORDER      = 6;
+  var RECOMMEND_MAX  = 12;
+
+  /* Parse the "N €" price stored on each item in WALLPAPERS_DATA */
+  function itemBasePrice(itemId) {
+    var data = window.WALLPAPERS_DATA;
+    if (!data || !data.items) return 0;
+    for (var i = 0; i < data.items.length; i++) {
+      if (data.items[i].id === itemId) {
+        var s = String(data.items[i].price).replace(/[^0-9.]/g, '');
+        return parseInt(s, 10) || 0;
+      }
+    }
+    return 0;
+  }
+  function extraPrice(base) { return Math.max(0, base - EXTRA_DISCOUNT); }
+
   var EMAIL_RE     = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   function isEmailValid() {
     return !!emailInput && EMAIL_RE.test((emailInput.value || '').trim());
@@ -166,24 +208,53 @@
   var API_BASE     = (document.querySelector('meta[name="api-base"]') || {}).content || '';
   var API_VERIFY   = API_BASE + '/api/verify-payment';
 
-  /* ── Update totals + минимальная сумма 15€ ── */
-  function currentTotal() {
-    var ids = Object.keys(cart.items || {});
-    return ids.reduce(function (s, id) { return s + cart.priceOf(id); }, 0);
+  /* Cart total: sort item base-prices desc, keep the most expensive
+     at full price, apply −25 % to each of the rest (rounded to whole €).
+     Matches api/catalog.js computeTotal exactly. */
+  function sortedIdsByPriceDesc() {
+    return Object.keys(cart.items).sort(function (a, b) {
+      return itemBasePrice(b) - itemBasePrice(a);
+    });
   }
+  function computeTotalFromCart() {
+    var ids = sortedIdsByPriceDesc();
+    if (ids.length === 0) return 0;
+    var total = itemBasePrice(ids[0]);
+    for (var i = 1; i < ids.length; i++) {
+      total += extraPrice(itemBasePrice(ids[i]));
+    }
+    return total;
+  }
+  function computeSavingsPct() {
+    var ids = Object.keys(cart.items);
+    if (ids.length < 2) return 0;
+    var fullTotal = ids.reduce(function (s, id) { return s + itemBasePrice(id); }, 0);
+    if (fullTotal === 0) return 0;
+    return Math.round(((fullTotal - computeTotalFromCart()) / fullTotal) * 100);
+  }
+
   function updateTotals() {
     var ids = Object.keys(cart.items || {});
-    var sub = currentTotal();
+    var n   = ids.length;
+    var sub = computeTotalFromCart();
     if (csSubtotal)   csSubtotal.textContent   = fmt(sub);
     if (ctTotalVal)   ctTotalVal.textContent   = fmt(sub);
-    if (csItemsCount) csItemsCount.textContent = ids.length;
-    /* Минимум 15€ + email — красное предупреждение + скрываем PayPal-кнопки */
-    var belowMin  = ids.length > 0 && sub < MIN_ORDER;
-    var empty     = ids.length === 0;
-    var noEmail   = !isEmailValid();
-    var blocked   = belowMin || empty || noEmail;
-    if (minWarning) minWarning.hidden = !belowMin;
-    if (minDiff)    minDiff.textContent = fmt(MIN_ORDER - sub);
+    if (csItemsCount) csItemsCount.textContent = n;
+
+    /* Savings badge: shown only when N ≥ 2 (i.e. real discount unlocked) */
+    if (savingsEl && savingsPct) {
+      var pct = computeSavingsPct();
+      if (pct > 0) {
+        savingsPct.textContent = pct + '%';
+        savingsEl.hidden = false;
+      } else {
+        savingsEl.hidden = true;
+      }
+    }
+
+    var empty   = n === 0;
+    var noEmail = !isEmailValid();
+    var blocked = empty || noEmail || sub < MIN_ORDER;
     if (payContainer) {
       payContainer.style.opacity       = blocked ? '0.35' : '';
       payContainer.style.pointerEvents = blocked ? 'none' : '';
@@ -195,96 +266,304 @@
     emailInput.addEventListener('blur',  updateTotals);
   }
 
-  /* ── Render the full cart table body ── */
-  function renderCart() {
-    /* clear dynamic rows */
-    var existing = cartBody.querySelectorAll('.cart-row');
-    for (var i = 0; i < existing.length; i++) existing[i].remove();
+  /* ── Build a single cart row (thumb + info + price + × button).
+     Extracted so surgical add-from-carousel can append a row without
+     re-rendering the whole table (which would reset carousel scroll +
+     video preload state). */
+  function buildCartRow(id, item, index) {
+    var row = document.createElement('div');
+    row.className = 'cart-row';
+    row.setAttribute('data-id', id);
 
-    var ids = Object.keys(cart.items);
-
-    if (ids.length === 0) {
-      if (cartEmpty) cartEmpty.style.display = '';
-      updateTotals();
-      return;
-    }
-
-    if (cartEmpty) cartEmpty.style.display = 'none';
-
-    ids.forEach(function (id) {
-      var entry = cart.items[id];
-      var item  = entry.item;
-
-      /* ─ Row ─ */
-      var row = document.createElement('div');
-      row.className = 'cart-row';
-      row.setAttribute('data-id', id);
-
-      /* ─ Product column: thumb + info ─ */
-      var vid = document.createElement('video');
-      vid.className    = 'cart-thumb';
-      vid.muted        = true;
-      vid.preload      = 'metadata';
-      vid.setAttribute('playsinline', '');
-      vid.src = encodePath(item.video);
-      /* iOS Safari не рендерит первый кадр по canplay — нужен явный seek
-         на 0.1s после loadedmetadata. */
-      vid.addEventListener('loadedmetadata', function () {
-        try { vid.currentTime = 0.1; } catch (e) {}
-      });
-
-      var info = document.createElement('div');
-      info.className   = 'cart-item-info';
-      var titleSpan    = document.createElement('span');
-      titleSpan.className = 'cart-item-title';
-      titleSpan.textContent = item.title;
-      var catSpan      = document.createElement('span');
-      catSpan.className = 'cart-item-cat';
-      var rawCat = item.category || 'dynamic wallpaper';
-      catSpan.textContent = rawCat.charAt(0).toUpperCase() + rawCat.slice(1);
-      info.appendChild(titleSpan);
-      info.appendChild(catSpan);
-
-      var productCol = document.createElement('div');
-      productCol.className = 'ct-col--product';
-      productCol.appendChild(vid);
-      productCol.appendChild(info);
-
-      /* ─ Price column ─ товар штучный: показываем ЦЕНУ товара (не умножаем на qty) ─ */
-      var priceEl = document.createElement('span');
-      priceEl.className   = 'cart-item-price';
-      priceEl.textContent = fmt(cart.priceOf(id));
-
-      var priceCol = document.createElement('div');
-      priceCol.className = 'ct-col--price';
-      priceCol.appendChild(priceEl);
-
-      /* ─ Remove column ─ */
-      var removeBtn = document.createElement('button');
-      removeBtn.className   = 'cart-remove-btn';
-      removeBtn.textContent = '×';
-      removeBtn.type        = 'button';
-
-      var delCol = document.createElement('div');
-      delCol.className = 'ct-col--del';
-      delCol.appendChild(removeBtn);
-
-      row.appendChild(productCol);
-      row.appendChild(priceCol);
-      row.appendChild(delCol);
-      cartBody.appendChild(row);
-
-      /* ─ Remove handler ─ */
-      (function (itemId) {
-        removeBtn.addEventListener('click', function () {
-          cart.remove(itemId);
-          renderCart();
-          window.updateCartBadge && window.updateCartBadge();
-        });
-      }(id));
+    /* Product column */
+    var vid = document.createElement('video');
+    vid.className    = 'cart-thumb';
+    vid.muted        = true;
+    vid.preload      = 'metadata';
+    vid.setAttribute('playsinline', '');
+    vid.src = encodePath(item.video);
+    vid.addEventListener('loadedmetadata', function () {
+      try { vid.currentTime = 0.1; } catch (e) {}
     });
 
+    var info = document.createElement('div');
+    info.className = 'cart-item-info';
+    var titleSpan = document.createElement('span');
+    titleSpan.className = 'cart-item-title';
+    titleSpan.textContent = item.title;
+    var catSpan = document.createElement('span');
+    catSpan.className = 'cart-item-cat';
+    var rawCat = item.category || 'dynamic wallpaper';
+    catSpan.textContent = rawCat.charAt(0).toUpperCase() + rawCat.slice(1);
+    info.appendChild(titleSpan);
+    info.appendChild(catSpan);
+
+    var productCol = document.createElement('div');
+    productCol.className = 'ct-col--product';
+    productCol.appendChild(vid);
+    productCol.appendChild(info);
+
+    /* Price column — most expensive item at index 0 = full base price,
+       rest at base × 0.75 (rounded) with base struck through. */
+    var priceCol = document.createElement('div');
+    priceCol.className = 'ct-col--price';
+    var basePrice = itemBasePrice(id);
+    if (index === 0) {
+      var priceEl = document.createElement('span');
+      priceEl.className   = 'cart-item-price';
+      priceEl.textContent = fmt(basePrice);
+      priceCol.appendChild(priceEl);
+    } else {
+      var oldEl = document.createElement('span');
+      oldEl.className   = 'cart-item-price-old';
+      oldEl.textContent = fmt(basePrice);
+      var newEl = document.createElement('span');
+      newEl.className   = 'cart-item-price';
+      newEl.textContent = fmt(extraPrice(basePrice));
+      priceCol.appendChild(oldEl);
+      priceCol.appendChild(newEl);
+    }
+
+    /* Remove button */
+    var removeBtn = document.createElement('button');
+    removeBtn.className   = 'cart-remove-btn';
+    removeBtn.textContent = '×';
+    removeBtn.type        = 'button';
+    var delCol = document.createElement('div');
+    delCol.className = 'ct-col--del';
+    delCol.appendChild(removeBtn);
+
+    row.appendChild(productCol);
+    row.appendChild(priceCol);
+    row.appendChild(delCol);
+
+    /* Remove flow — full re-render (removing first item shifts prices of others) */
+    removeBtn.addEventListener('click', function () {
+      cart.remove(id);
+      renderCart();
+      window.updateCartBadge && window.updateCartBadge();
+    });
+    return row;
+  }
+
+  /* Rebuild only the cart rows (not the carousel).  Used both by full
+     renderCart AND by surgical add-from-recommend, which needs to
+     re-sort rows without touching the recommendation carousel. */
+  function renderCartItemsOnly() {
+    var existing = cartBody.querySelectorAll('.cart-row');
+    for (var i = 0; i < existing.length; i++) existing[i].remove();
+    var ids = Object.keys(cart.items);
+    if (ids.length === 0) {
+      if (cartEmpty) cartEmpty.style.display = '';
+      return;
+    }
+    if (cartEmpty) cartEmpty.style.display = 'none';
+    var sortedIds = sortedIdsByPriceDesc();
+    sortedIds.forEach(function (id, index) {
+      cartBody.appendChild(buildCartRow(id, cart.items[id].item, index));
+    });
+  }
+
+  /* ── Render the full cart (rows + carousel + totals) ── */
+  function renderCart() {
+    renderCartItemsOnly();
+    renderRecommend();
     updateTotals();
+  }
+
+  /* ── Recommendation strip — up to 8 wallpapers NOT already in cart ──
+     Native horizontal scroll: touch/trackpad swipe works out of the box;
+     for desktop mouse users (site's smooth-scroll.js hijacks vertical wheel),
+     ‹ › arrow buttons call track.scrollBy(). Card click = add to cart. */
+  var recPrev = document.getElementById('cartRecPrev');
+  var recNext = document.getElementById('cartRecNext');
+
+  function updateRecNavState() {
+    if (!recommendTrk || !recPrev || !recNext) return;
+    var atStart = recommendTrk.scrollLeft <= 1;
+    var atEnd   = recommendTrk.scrollLeft + recommendTrk.clientWidth >= recommendTrk.scrollWidth - 1;
+    recPrev.disabled = atStart;
+    recNext.disabled = atEnd;
+  }
+  function scrollRec(dir) {
+    if (!recommendTrk) return;
+    var first = recommendTrk.children[0];
+    if (!first) return;
+    var gap   = parseFloat(getComputedStyle(recommendTrk).columnGap) || 0;
+    var step  = first.offsetWidth + gap;
+    recommendTrk.scrollBy({ left: dir * step, behavior: 'smooth' });
+  }
+  if (recPrev) recPrev.addEventListener('click', function () { scrollRec(-1); });
+  if (recNext) recNext.addEventListener('click', function () { scrollRec( 1); });
+  if (recommendTrk) recommendTrk.addEventListener('scroll', updateRecNavState, { passive: true });
+  function renderRecommend() {
+    if (!recommendEl || !recommendTrk) return;
+    var data = window.WALLPAPERS_DATA;
+    if (!data || !data.items || !data.items.length) {
+      recommendEl.hidden = true;
+      return;
+    }
+    /* Round-robin across collections — guarantees variety even when
+       user filled cart mostly from one collection.
+       Group by collection, then interleave: waves[0], spheres[0], astro[0],
+       …, waves[1], spheres[1], … until we have RECOMMEND_MAX items. */
+    var cartIds = cart.items || {};
+    var byCollection = {};
+    var collOrder = [];
+    for (var i = 0; i < data.items.length; i++) {
+      var it = data.items[i];
+      if (cartIds[it.id]) continue;
+      if (!byCollection[it.collection]) {
+        byCollection[it.collection] = [];
+        collOrder.push(it.collection);
+      }
+      byCollection[it.collection].push(it);
+    }
+    if (!collOrder.length) {
+      recommendEl.hidden = true;
+      return;
+    }
+    var picks = [];
+    var round = 0;
+    while (picks.length < RECOMMEND_MAX) {
+      var pickedThisRound = false;
+      for (var c = 0; c < collOrder.length; c++) {
+        var list = byCollection[collOrder[c]];
+        if (list[round]) {
+          picks.push(list[round]);
+          pickedThisRound = true;
+          if (picks.length >= RECOMMEND_MAX) break;
+        }
+      }
+      if (!pickedThisRound) break;
+      round++;
+    }
+
+    /* Rebuild track */
+    recommendTrk.innerHTML = '';
+    picks.forEach(function (item) {
+      recommendTrk.appendChild(buildRecommendCard(item));
+    });
+
+    recommendEl.hidden = false;
+    /* Reset scroll to start + recompute nav-btn disabled state after re-render */
+    recommendTrk.scrollLeft = 0;
+    requestAnimationFrame(updateRecNavState);
+  }
+
+  /* ── Build a single recommend card (video + "+" + title + price group).
+     Click = surgical add: removes this card, appends new row to cart,
+     appends replacement card to the end of the track. */
+  function buildRecommendCard(item) {
+    var card = document.createElement('div');
+    card.className = 'cart-recommend__card';
+    card.setAttribute('data-id', item.id);
+
+    var media = document.createElement('div');
+    media.className = 'cart-recommend__media';
+    var vid = document.createElement('video');
+    vid.className = 'cart-recommend__video';
+    vid.muted = true;
+    vid.preload = 'metadata';
+    vid.setAttribute('playsinline', '');
+    vid.src = encodePath(item.video);
+    vid.addEventListener('loadedmetadata', function () {
+      try { vid.currentTime = 0.1; } catch (e) {}
+    });
+    media.appendChild(vid);
+    var addBadge = document.createElement('button');
+    addBadge.type = 'button';
+    addBadge.className = 'cart-recommend__add';
+    addBadge.setAttribute('aria-label', 'Add to cart');
+    addBadge.textContent = '+';
+    media.appendChild(addBadge);
+
+    var meta = document.createElement('div');
+    meta.className = 'cart-recommend__meta';
+    var title = document.createElement('span');
+    title.className = 'cart-recommend__title';
+    title.textContent = item.title;
+    var price = document.createElement('span');
+    price.className = 'cart-recommend__price-group';
+    var base = itemBasePrice(item.id);
+    price.innerHTML =
+      '<span class="cart-recommend__price-old">' + fmt(base) + '</span>' +
+      '<span class="cart-recommend__price">' + fmt(extraPrice(base)) + '</span>';
+    meta.appendChild(title);
+    meta.appendChild(price);
+
+    card.appendChild(media);
+    card.appendChild(meta);
+
+    /* Card body click → navigate to wallpapers popup for this item.
+       #<item_id> hash triggers wallpapers.js to open popup on load. */
+    card.addEventListener('click', function () {
+      window.location.href = 'wallpapers.html#' + item.id;
+    });
+    /* + badge click → add to cart (surgical: swap card, no full re-render).
+       stopPropagation prevents also firing the card's navigate handler. */
+    addBadge.addEventListener('click', function (e) {
+      e.stopPropagation();
+      handleAddFromRecommend(item, card);
+    });
+    return card;
+  }
+
+  /* ── Surgical add from carousel: no full re-render, just append + swap ──
+     Rationale: user asked that other cards stay put; the tapped card leaves,
+     one fresh card appears at the right end. */
+  function handleAddFromRecommend(item, cardEl) {
+    cart.add(item);                                  /* fires cart:change globally */
+
+    /* Re-render cart rows only (sort order may have changed — new item might
+       be more expensive than existing "first", pushing it to discount row).
+       Carousel stays put; only the tapped card is swapped below. */
+    renderCartItemsOnly();
+    updateTotals();
+
+    /* Swap: remove tapped card, append next round-robin candidate to end */
+    cardEl.remove();
+    var replacement = pickReplacementRecommend();
+    if (replacement) {
+      recommendTrk.appendChild(buildRecommendCard(replacement));
+    }
+    /* Post-DOM change: recompute nav-btn disabled state (scroll extents changed) */
+    requestAnimationFrame(updateRecNavState);
+
+    window.updateCartBadge && window.updateCartBadge();
+  }
+
+  /* ── Pick next candidate for the recommend track: not in cart AND not
+     already rendered. Uses same round-robin ordering as renderRecommend. ── */
+  function pickReplacementRecommend() {
+    var data = window.WALLPAPERS_DATA;
+    if (!data || !data.items) return null;
+
+    /* IDs already visible in the carousel */
+    var shown = {};
+    var cards = recommendTrk.querySelectorAll('.cart-recommend__card');
+    for (var i = 0; i < cards.length; i++) shown[cards[i].getAttribute('data-id')] = 1;
+
+    /* Round-robin by collection, first item that's not in cart AND not shown */
+    var byCollection = {};
+    var collOrder = [];
+    for (var k = 0; k < data.items.length; k++) {
+      var it = data.items[k];
+      if (cart.items[it.id]) continue;
+      if (shown[it.id]) continue;
+      if (!byCollection[it.collection]) {
+        byCollection[it.collection] = [];
+        collOrder.push(it.collection);
+      }
+      byCollection[it.collection].push(it);
+    }
+    if (!collOrder.length) return null;
+
+    /* Take first-round pick across collections — simple + varied */
+    for (var c = 0; c < collOrder.length; c++) {
+      if (byCollection[collOrder[c]][0]) return byCollection[collOrder[c]][0];
+    }
+    return null;
   }
 
   /* ── Clear all ── */
@@ -339,7 +618,7 @@
       createOrder: function (data, actions) {
         var ids = Object.keys(cart.items || {});
         if (ids.length === 0) return Promise.reject(new Error('empty cart'));
-        var total = currentTotal();
+        var total = computeTotalFromCart();
         if (total < MIN_ORDER) return Promise.reject(new Error('below minimum'));
         if (!isEmailValid()) {
           showStatus('Please enter a valid email address.', 'error');

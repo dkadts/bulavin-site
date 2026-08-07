@@ -348,13 +348,20 @@
 
     modal.classList.add('pmod--open');
     document.body.classList.add('modal-open');
-    if (scrollEl) scrollEl.scrollTo({ top: 0, behavior: 'smooth' });
+    /* Instant scroll reset (auto) — smooth would fire scroll events during
+       the animation and repeatedly toggle .pmod--expanded, causing the sheet
+       to flash between collapsed (top: 12vh) and expanded (top: 0). */
+    if (scrollEl) scrollEl.scrollTop = 0;
   }
 
   // ── Close modal ──
   function closeModal() {
     modal.classList.remove('pmod--open');
+    modal.classList.remove('pmod--expanded');   /* reset sheet state */
     document.body.classList.remove('modal-open');
+    /* Reset scroll now so next open starts at 0 — otherwise stale scrollTop
+       triggers scroll events on reopen that flicker the expanded class. */
+    if (scrollEl) scrollEl.scrollTop = 0;
     resizeHandlers.length = 0;
   }
 
@@ -409,11 +416,13 @@
     });
   });
 
-  // Close button light/dark on modal scroll
+  // Close button light/dark on modal scroll + sheet expansion on scroll
   var lastScrollY = 0;
   if (scrollEl && closeBtn) {
     scrollEl.addEventListener('scroll', function () {
       lastScrollY = scrollEl.scrollTop;
+      /* Sheet expansion: any scroll > 0 → sheet fills viewport, backdrop hides. */
+      modal.classList.toggle('pmod--expanded', lastScrollY > 0);
       var firstStage = scrollEl.querySelector('.pmod__carousel-stage');
       if (firstStage) {
         var stageTop = firstStage.getBoundingClientRect().top;

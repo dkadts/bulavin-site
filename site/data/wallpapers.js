@@ -22,205 +22,205 @@
       // Waves — listed first
       {
         id: 'wr01', collection: 'waves',
-        title: 'Tiger Waves I',   price: '5 €', badge: 'new',
+        title: 'Tiger Waves I',   price: '8 €', badge: 'new',
         video:     prv('wr01'),
         desc: 'Early morning: the first horizontal light catching a still water surface. Gold, sharp, slow — the day beginning as a single perfect line across still water.' + WAVES_LOC
       },
       {
         id: 'wr02', collection: 'waves',
-        title: 'Tiger Waves II',  price: '5 €', badge: 'new',
+        title: 'Tiger Waves II',  price: '8 €', badge: 'new',
         video:     prv('wr02'),
         desc: 'The surface breaks slightly — a breath of wind, a ripple. The light fragments and reassembles continuously, never the same twice and never anything less than beautiful.' + WAVES_LOC
       },
       {
         id: 'wr03', collection: 'waves',
-        title: 'Neon Pink Waves III', price: '5 €', badge: 'special offer',
+        title: 'Neon Pink Waves III', price: '8 €', badge: 'special offer',
         video:     prv('wr03'),
         desc: 'Pink-tinted reflections at the beginning of sunrise, when the water becomes a canvas for colour the sky refuses to hold on its own. The surface and the light trade identities.' + WAVES_LOC
       },
       {
         id: 'wr04', collection: 'waves',
-        title: 'Neon Pink Waves IV',  price: '5 €', badge: 'special offer',
+        title: 'Neon Pink Waves IV',  price: '8 €', badge: 'special offer',
         video:     prv('wr04'),
         desc: 'The first waves appearing. The reflections are harsher, more insistent. Heat made visible on the surface of water — neon warmth suspended in perpetual loop.' + WAVES_LOC
       },
       {
         id: 'wr05', collection: 'waves',
-        title: 'Golden Waves V',   price: '5 €', badge: 'bestseller',
+        title: 'Golden Waves V',   price: '8 €', badge: 'bestseller',
         video:     prv('wr05'),
         desc: 'The light spreads across the frame — a field of golden sparks across dark water, each one independent, together forming something continuous and impossible to look away from.' + WAVES_LOC
       },
       {
         id: 'wr06', collection: 'waves',
-        title: 'Golden Waves VI',  price: '5 €', badge: 'bestseller',
+        title: 'Golden Waves VI',  price: '8 €', badge: 'bestseller',
         video:     prv('wr06'),
         desc: 'Lots of small golden highlights form a large wave that slowly crosses the frame, creating a hypnotic effect.' + WAVES_LOC
       },
       // Spheres
       {
         id: 'sp01', collection: 'spheres',
-        title: 'Aqua Sphere',       price: '5 €', badge: 'new',
+        title: 'Aqua Sphere',       price: '8 €', badge: 'new',
         video:     prv('sp01'),
         desc: 'A glass sphere lies among colorful algae, reminiscent of the nostalgic landscapes of the frutiger family of styles from the 2000s, only in the real world.'
       },
       {
         id: 'sp07', collection: 'spheres',
-        title: 'Green Sphere',      price: '5 €', badge: 'bestseller',
+        title: 'Green Sphere',      price: '8 €', badge: 'bestseller',
         video:     prv('sp07'),
         desc: 'The sphere refracts the sun\'s glare between a bright red stone and dense green algae, similar to moss.'
       },
       {
         id: 'sp03', collection: 'spheres',
-        title: 'Blue Sphere',       price: '5 €', badge: 'bestseller',
+        title: 'Blue Sphere',       price: '8 €', badge: 'bestseller',
         video:     prv('sp03'),
         desc: 'The glass sphere becomes a witness to the refraction of light rays on the surface of the water, which creates a bizarre contrast between the moving, breathing water and light - and the cold calm of perfect glass form.'
       },
       {
         id: 'sp04', collection: 'spheres',
-        title: 'Light Sphere I',    price: '5 €', badge: 'special offer',
+        title: 'Light Sphere I',    price: '8 €', badge: 'special offer',
         video:     prv('sp04'),
         desc: 'The glass sphere is located on the border of the iridescent sea waves above and the dancing of the sun\'s glare cast by them below, as if containing the quintessence of both.'
       },
       {
         id: 'sp05', collection: 'spheres',
-        title: 'Light Sphere II',   price: '5 €', badge: 'new',
+        title: 'Light Sphere II',   price: '8 €', badge: 'new',
         video:     prv('sp05'),
         desc: 'The glass sphere is located on the border of the iridescent sea waves above and the dancing of the sun\'s glare cast by them below, as if containing the quintessence of both.'
       },
       {
         id: 'sp08', collection: 'spheres',
-        title: 'Pearl Sphere',      price: '5 €', badge: 'special offer',
+        title: 'Pearl Sphere',      price: '8 €', badge: 'special offer',
         video:     prv('sp08'),
         desc: 'Like an invisible pearl, this sphere appears among the yellow sunlight dancing on the rocks.'
       },
       {
         id: 'sp09', collection: 'spheres',
-        title: 'Black Sphere',      price: '5 €', badge: 'new',
+        title: 'Black Sphere',      price: '8 €', badge: 'new',
         video:     prv('sp09'),
         desc: 'A black obsidian pearl surrounded by iridescent sunlight highlights the perfection of its perfect shape in a changing world.'
       },
       // ── Astro ──
       {
         id: 'at01', collection: 'astro',
-        title: 'Aurora Bar',        price: '5 €', badge: 'new',
+        title: 'Aurora Bar',        price: '6 €', badge: 'new',
         video:     prv('at01'),
         desc: 'A unique and one-of-a-kind shot of the Northern Lights over the city of Bar, Montenegro, 01/20/2025'
       },
       {
         id: 'at02', collection: 'astro',
-        title: 'Aurora Skadar',     price: '5 €', badge: 'bestseller',
+        title: 'Aurora Skadar',     price: '6 €', badge: 'bestseller',
         video:     prv('at02'),
         desc: 'A unique and one-of-a-kind shot of the Northern Lights over Lake Skadar, Montenegro, 01/20/2025'
       },
       {
         id: 'at03', collection: 'astro',
-        title: 'Crescent Moon',    price: '5 €', badge: 'new',
+        title: 'Crescent Moon',    price: '6 €', badge: 'new',
         video:     prv('at03'),
         desc: 'A crescent moon suspended in a gradient between deep teal blue and a burning red-orange horizon over a flat dark sea. The sky layers itself into strata: blue, lavender, grey cloud, fire. The moon is barely lit — a ghost of itself against the last warmth of the day.'
       },
       // ── Solaris ──
       {
         id: 'sl01', collection: 'solaris',
-        title: 'Lava I',           price: '5 €', badge: 'new',
+        title: 'Lava I',           price: '8 €', badge: 'new',
         video:     prv('sl01'),
         desc: 'The bubbling mountain river, filmed with a red filter, looks like boiling lava or the surface of a star.'
       },
       {
         id: 'sl02', collection: 'solaris',
-        title: 'Lava II',          price: '5 €', badge: 'special offer',
+        title: 'Lava II',          price: '8 €', badge: 'special offer',
         video:     prv('sl02'),
         desc: 'The bubbling mountain river, filmed with a red filter, looks like boiling lava or the surface of a star.'
       },
       {
         id: 'sl03', collection: 'solaris',
-        title: 'Solaris I',        price: '5 €', badge: 'new',
+        title: 'Solaris I',        price: '8 €', badge: 'new',
         video:     prv('sl03'),
         desc: 'The bubbling mountain river, filmed with a blue filter, resembles the Solaris Ocean from Lem\'s novel.'
       },
       {
         id: 'sl04', collection: 'solaris',
-        title: 'Solaris II',       price: '5 €', badge: 'bestseller',
+        title: 'Solaris II',       price: '8 €', badge: 'bestseller',
         video:     prv('sl04'),
         desc: 'The bubbling mountain river, filmed with a blue filter, resembles the Solaris Ocean from Lem\'s novel.'
       },
       // ── Urban ──
       {
         id: 'ur01', collection: 'urban',
-        title: 'City 17',          price: '5 €', badge: 'new',
+        title: 'City 17',          price: '6 €', badge: 'new',
         video:     prv('ur01'),
         desc: 'The dystopian urban landscape with low clouds, fluttering pigeons and the gloomy Beogradjanka skyscraper in Belgrade, Serbia, is reminiscent of City 17 from the Half-Life universe.'
       },
       {
         id: 'ur02', collection: 'urban',
-        title: 'Firework',         price: '5 €', badge: 'special offer',
+        title: 'Firework',         price: '6 €', badge: 'special offer',
         video:     prv('ur02'),
         desc: 'A viral shots with firework show filmed from above the cloud layer — hidden for audience, open for drone. New Year\'s Eye in Belgrade, 2025'
       },
       {
         id: 'ur03', collection: 'urban',
-        title: 'Neon Arena I',     price: '5 €', badge: 'bestseller',
+        title: 'Neon Arena I',     price: '6 €', badge: 'bestseller',
         video:     prv('ur03'),
         desc: 'The Belgrade Waterfront Tower from the air at night — elliptical rings of warm neon trace its form against a blue-to-crimson atmospheric glow.'
       },
       {
         id: 'ur04', collection: 'urban',
-        title: 'Neon Arena II',    price: '5 €', badge: 'new',
+        title: 'Neon Arena II',    price: '6 €', badge: 'new',
         video:     prv('ur04'),
         desc: 'The Belgrade Waterfront Tower\'s facade head-on: a perfect grid of red neon lines receding in perspective against deep crimson atmospheric glow, light points scattered in the dark.'
       },
       {
         id: 'ur05', collection: 'urban',
-        title: 'Neon Arena III',   price: '5 €', badge: 'special offer',
+        title: 'Neon Arena III',   price: '6 €', badge: 'special offer',
         video:     prv('ur05'),
         desc: 'The Belgrade Waterfront Tower from below and to the side — its neon ring visible against deep red-pink light, small sparkling points scattered across the frame. Different angle, same authority.'
       },
       // ── Alien Puddle ──
       {
         id: 'ap01', collection: 'alien-puddle',
-        title: 'Alien Forest',        price: '5 €', badge: 'new',
+        title: 'Alien Forest',        price: '6 €', badge: 'new',
         video:     prv('ap01'),
         desc: 'Thin organic spires rise from a mineral floor, each one capped with a silver bubble dome, each one complete in itself. The puddle configured itself into a forest without consultation. The macro world has its own urbanism, its own patience.'
       },
       {
         id: 'ap02', collection: 'alien-puddle',
-        title: 'Alien Globe',         price: '5 €', badge: 'special offer',
+        title: 'Alien Globe',         price: '6 €', badge: 'special offer',
         video:     prv('ap02'),
         desc: 'A sphere of an oxygen bubble appears in the alien landscape — smooth, reflective, different in kind from everything that grew around it. The one object that looks like it arrived rather than formed. The puddle kept it anyway.'
       },
       {
         id: 'ap03', collection: 'alien-puddle',
-        title: 'Alien Globe (green)', price: '5 €', badge: 'new',
+        title: 'Alien Globe (green)', price: '6 €', badge: 'new',
         video:     prv('ap03'),
         desc: 'The same perfect sphere, now saturated in deep green — chlorophyll logic absorbed into geometry, organic and mineral agreeing on a form neither could produce alone. The puddle\'s most deliberate composition.'
       },
       {
         id: 'ap04', collection: 'alien-puddle',
-        title: 'Alien Pearls',        price: '5 €', badge: 'bestseller',
+        title: 'Alien Pearls',        price: '6 €', badge: 'bestseller',
         video:     prv('ap04'),
         desc: 'Transparent bubbles cluster on every surface, each one a lens holding a distorted reflection of the world above.'
       },
       // ── Bubbles ──
       {
         id: 'bb01', collection: 'bubbles',
-        title: 'Air & Light',      price: '5 €', badge: 'new',
+        title: 'Air & Light',      price: '8 €', badge: 'new',
         video:     prv('bb01'),
         desc: 'Light moving through air bubbles going up to surface — each bubble a prism, each prism a brief second sun. The shot from "Incipience" movie.'
       },
       {
         id: 'bb02', collection: 'bubbles',
-        title: 'Bubble I',         price: '5 €', badge: 'special offer',
+        title: 'Bubble I',         price: '8 €', badge: 'special offer',
         video:     prv('bb02'),
         desc: 'The camera follows a bubble of air rising from the bottom of a freshwater lake, refracting, transforming, and reflecting the world around it. The shot from "Incipience" movie.'
       },
       {
         id: 'bb03', collection: 'bubbles',
-        title: 'Bubble II',        price: '5 €', badge: 'bestseller',
+        title: 'Bubble II',        price: '8 €', badge: 'bestseller',
         video:     prv('bb03'),
         desc: 'The camera follows a bubble of air rising from the bottom of a freshwater lake, refracting, transforming, and reflecting the world around it.'
       },
       {
         id: 'bb04', collection: 'bubbles',
-        title: 'Gloss',            price: '5 €', badge: 'new',
+        title: 'Gloss',            price: '8 €', badge: 'new',
         video:     prv('bb04'),
         desc: 'Oil bubbles in the water create mesmerizing lighting effects. The shot from "Incipience" movie.'
       },

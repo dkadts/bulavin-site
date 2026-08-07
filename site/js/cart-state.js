@@ -14,6 +14,13 @@
 
   var items = load();
 
+  /* Fire 'cart:change' so subscribers (wallpapers grid, popup price) can
+     reactively update discount display without waiting for a page reload. */
+  function notify() {
+    try { global.dispatchEvent(new CustomEvent('cart:change')); }
+    catch (e) { /* older browsers — silent fallback */ }
+  }
+
   global.CART = {
     items: items,
 
@@ -33,23 +40,27 @@
         };
       }
       save(this.items);
+      notify();
     },
 
     remove: function (id) {
       delete this.items[id];
       save(this.items);
+      notify();
     },
 
     setQty: function (id, qty) {
       if (!this.items[id]) return;
       this.items[id].qty = Math.max(1, qty);
       save(this.items);
+      notify();
     },
 
     clear: function () {
       var keys = Object.keys(this.items);
       for (var i = 0; i < keys.length; i++) delete this.items[keys[i]];
       save(this.items);
+      notify();
     },
 
     has: function (id) { return !!this.items[id]; },

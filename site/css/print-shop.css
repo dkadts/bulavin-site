@@ -202,7 +202,8 @@
    → без префикса перебивает). С .ps-sections специфичность (0,4,0). */
 .ps-sections .ps-photo[data-id="bw_17_kids"] .ps-photo__img-wrap,
 .ps-sections .ps-photo[data-id="bel_07_rabbit_2"] .ps-photo__img-wrap,
-.ps-sections .ps-photo[data-id="north_05_leviathan"] .ps-photo__img-wrap {
+.ps-sections .ps-photo[data-id="north_05_leviathan"] .ps-photo__img-wrap,
+.ps-sections .ps-photo[data-id="portrait_03_strange_story"] .ps-photo__img-wrap {
   height: 40vw;
 }
 
@@ -617,8 +618,30 @@
   opacity: 0.5;
 }
 
+/* Collection name overlay — centered on card, visible on INACTIVE cards only.
+   Fades out smoothly when the card becomes active (0.4s, same easing as overlay). */
 .ps-col-nav__name {
-  display: none;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;                             /* above the dark ::after overlay */
+  font-family: var(--font-ui);
+  font-size: 1vw;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.85);
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+  text-align: center;
+  pointer-events: none;
+  padding: 0 0.5vw;
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+
+.ps-col-nav__card--active .ps-col-nav__name {
+  opacity: 0;
 }
 
 
@@ -635,6 +658,11 @@
   line-height: 1.15;
   padding: 1.563vw 5.208vw 2.083vw;
   text-align: center;
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+.ps-col-heading--fading {
+  opacity: 0;
 }
 
 

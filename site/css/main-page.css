@@ -879,7 +879,7 @@ body.home {
 .mp-collab__desc {
   flex: 0 0 22vw;
   font-family: var(--font-display);
-  font-size: 1.25vw;
+  font-size: 1.05vw;   /* -16% from 1.25vw — enough for "…discuss" (42 chars) to fit line-1 in 22vw */
   color: #303030;
   line-height: 1.55;
 }

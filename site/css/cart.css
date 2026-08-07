@@ -35,30 +35,23 @@
 ═══════════════════════════════════════════════════════ */
 
 .cart-section {
-  padding: 13vw 13.1vw 0 11.9vw;
+  padding: 9.375vw 13.1vw 0 11.9vw;   /* top: site-wide menu→content standard (matches media/videostock) */
 }
 
-/* ── Minimum order warning — красный, показывается когда subtotal < 15€ ── */
-.cart-min-warning {
-  font-family: var(--font-display);
-  font-size: 1.02vw;
-  color: #c62828;
-  margin: 0.5vw 0 0;
-  text-align: right;
-}
-.cart-min-warning[hidden] { display: none; }
-
-/* ── Minimum order notice — стилизовано как .media-heading ── */
-.cart-min-order {
+/* ── Promo banner: "First €5, each additional €3" — replaces old min-order text ── */
+.cart-promo {
   font-family: var(--font-ui);
-  font-size: 1.875vw;
+  font-size: 1.25vw;
   font-weight: 400;
   color: #303030;
-  line-height: 1.1;
+  line-height: 1.35;
   margin: 0 0 1.5vw;
+  padding: 1vw 1.4vw;
+  background: #F7F1E5;                    /* warm accent — highlights the offer */
+  border-radius: 0.5vw;
 }
-.cart-min-order strong {
-  font-weight: 400;
+.cart-promo strong {
+  font-weight: 500;
 }
 
 /* ── Column grid — shared by header row and item rows.
@@ -199,6 +192,16 @@
   color: #303030;
 }
 
+/* Strikethrough original €5 next to new €3 for discounted extras */
+.cart-item-price-old {
+  font-family: var(--font-ui);
+  font-size: 0.9vw;
+  font-weight: 400;
+  color: #999;
+  text-decoration: line-through;
+  margin-right: 0.5vw;
+}
+
 /* ── Remove button ── */
 .cart-remove-btn {
   background: none;
@@ -224,11 +227,11 @@
   text-align: left;
 }
 
-/* ── Summary (right-aligned below divider) ── */
+/* ── Summary (LEFT-aligned below divider) ── */
 .cart-summary {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 0.437vw;
   padding: 1.4vw 0 1.05vw;
   border-bottom: 0.071vw solid #D9D9D9;
@@ -255,11 +258,11 @@
 /* ── Total row ── */
 .cart-total-row {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-items: baseline;
   gap: 0.42vw;
   padding-top: 1.05vw;
-  margin-bottom: 4.375vw;
+  margin-bottom: 1vw;              /* was 4.375vw — tightened to payment section */
 }
 
 .cart-total-label {
@@ -275,6 +278,196 @@
   color: #303030;
 }
 
+/* ── Savings badge — LEFT-aligned, shown when N ≥ 2 ── */
+.cart-savings {
+  display: flex;
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 0.42vw;
+  padding: 0.6vw 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.958vw;
+  color: #2e7d32;
+}
+.cart-savings strong {
+  font-weight: 500;
+  font-size: 1.1vw;
+}
+.cart-savings[hidden] { display: none; }
+
+/* ══════════════════════════════════════════════════════════════
+   Recommendation strip — up to 8 wallpapers NOT in cart at €3 each.
+   Native horizontal scroll (short, secondary section — no need for
+   JS-driven carousel here). Card = video thumb + "+" badge + title +
+   struck €5 next to €3.
+════════════════════════════════════════════════════════════════ */
+
+.cart-recommend {
+  margin: 2vw 0 1.5vw;
+  padding: 1.5vw 0 0.5vw;
+  border-top: 0.071vw solid #D9D9D9;
+}
+.cart-recommend[hidden] { display: none; }
+
+.cart-recommend__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1vw;
+  margin: 0 0 1vw;
+}
+
+.cart-recommend__heading {
+  font-family: var(--font-ui);
+  font-size: 1.05vw;
+  font-weight: 400;
+  color: #303030;
+  margin: 0;
+}
+.cart-recommend__heading strong {
+  font-weight: 500;
+  color: #2e7d32;
+}
+
+/* Nav arrows — desktop click-scroll (mobile users swipe natively) */
+.cart-recommend__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5vw;
+  flex-shrink: 0;
+}
+.cart-recommend__nav-btn {
+  width: 2.2vw;
+  height: 2.2vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0.083vw solid #303030;
+  border-radius: 50%;
+  font-family: var(--font-ui);
+  font-size: 1.2vw;
+  line-height: 1;
+  color: #303030;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+}
+.cart-recommend__nav-btn:hover:not(:disabled) {
+  background: #303030;
+  color: #F2F2F2;
+}
+.cart-recommend__nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.cart-recommend__track {
+  display: flex;
+  gap: 1.04vw;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  padding-bottom: 0.5vw;
+}
+.cart-recommend__track::-webkit-scrollbar { display: none; }
+
+.cart-recommend__card {
+  flex: 0 0 9vw;
+  min-width: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5vw;
+  transition: transform 0.25s ease;
+}
+.cart-recommend__card:hover {
+  transform: translateY(-0.2vw);
+}
+
+/* CTA row under carousel — one mp-pill centered */
+.cart-recommend__cta {
+  display: flex;
+  justify-content: center;
+  padding: 1.5vw 0 0.5vw;
+}
+
+.cart-recommend__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: #1c1c1c;
+  /* Sharp corners — matches site convention (no other carousel rounds preview edges) */
+}
+.cart-recommend__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* "+" badge overlaid on video — clickable "add to cart" affordance.
+   Card body click opens popup; badge click adds to cart. */
+.cart-recommend__add {
+  position: absolute;
+  top: 0.4vw;
+  right: 0.4vw;
+  width: 1.8vw;
+  height: 1.8vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #303030;
+  font-family: var(--font-ui);
+  font-size: 1.2vw;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+  z-index: 2;
+}
+.cart-recommend__add:hover {
+  background: #FFFFFF;
+  transform: scale(1.1);
+}
+
+.cart-recommend__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15vw;
+}
+.cart-recommend__title {
+  font-family: var(--font-ui);
+  font-size: 0.85vw;
+  color: #303030;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cart-recommend__price-group {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4vw;
+}
+.cart-recommend__price-old {
+  font-family: var(--font-ui);
+  font-size: 0.78vw;
+  color: #999;
+  text-decoration: line-through;
+}
+.cart-recommend__price {
+  font-family: var(--font-ui);
+  font-size: 0.95vw;
+  color: #2e7d32;
+  font-weight: 500;
+}
+
 
 /* ═══════════════════════════════════════════════════════
    PAYMENT FORM CARD
@@ -283,9 +476,9 @@
 .cart-payment-section {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;                    /* was center — now left-aligned */
   gap: 1.25vw;
-  padding: 2.187vw 0 5.25vw;
+  padding: 1vw 11.9vw 5.25vw;                 /* tightened top to Total (was 2.187vw) */
 }
 
 /* PayPal SDK-контейнер — фиксированная ширина под кнопки, min-height,
