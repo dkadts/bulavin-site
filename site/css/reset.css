@@ -37,3 +37,15 @@ button {
   font: inherit;
   color: inherit;
 }
+
+/* Casual download protection (paired with js/media-protect.js):
+   blocks iOS/Android long-press "Save Image/Video" callout, blocks drag-to-save
+   on desktop, and prevents accidental text-selection on media. Not real DRM —
+   full paid videos live in a private R2 bucket and are only reachable via
+   short-lived presigned URLs issued after PayPal verify. */
+img, video {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
