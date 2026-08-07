@@ -130,11 +130,11 @@
   // and switch BS_BASE to the R2 URL when going to prod.
   var BS_BASE = 'data/backstages/';
   var BACKSTAGES = {
-    'waves':         ['waves-1.jpg',        'waves-2.jpg'],
-    'spheres':       ['spheres-1.png'],
-    'solaris':       ['solaris-1.jpg',      'solaris-2.jpeg'],
-    'bubbles':       ['bubbles-1.jpg',      'bubbles-2.jpg'],
-    'alien-puddle':  ['alien-puddle-1.png', 'alien-puddle-2.jpg']
+    'waves':         ['waves-1.webp',        'waves-2.webp'],
+    'spheres':       ['spheres-1.webp'],
+    'solaris':       ['solaris-1.webp',      'solaris-2.webp'],
+    'bubbles':       ['bubbles-1.webp',      'bubbles-2.webp'],
+    'alien-puddle':  ['alien-puddle-1.webp', 'alien-puddle-2.webp']
     /* astro, urban — no backstages yet → shows "coming soon" placeholder */
   };
 
