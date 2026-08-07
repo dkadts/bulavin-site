@@ -5,28 +5,66 @@
 // firing separate work per resize tick. Also pauses carousel-card
 // videos before recalc so hardware decoders release during the
 // layout flurry.
-/* ─── Collab form: валидация email по клику apply-кнопки ───
+/* ─── Collab form: submit → POST /api/collab-submit → email в yasastudios@gmail.com ───
        Email обязателен + должен содержать @ (pattern .+@.+). Остальные поля свободные.
-       Форма не отправляется никуда (action="#") — просто валидация через reportValidity(). */
+       Endpoint отвечает { success: true, id } — показываем ✓ sent на 5 сек, ошибку — «try again». */
 (function () {
   var applyBtn = document.getElementById('collabApply');
   var form     = document.getElementById('collabForm');
   var success  = document.getElementById('collabSuccess');
   if (!applyBtn || !form) return;
-  applyBtn.addEventListener('click', function () {
-    if (form.reportValidity()) {
-      form.reset();
-      if (success) success.classList.add('mp-collab__success--show');
-      applyBtn.textContent = '✓ sent';
-      applyBtn.disabled = true;
-      setTimeout(function () {
-        applyBtn.textContent = 'apply form';
-        applyBtn.disabled = false;
-        if (success) success.classList.remove('mp-collab__success--show');
-      }, 5000);
-      /* TODO: реальная отправка email на yasastudios@gmail.com — интегрировать
-         Formsubmit.co или backend endpoint позже. Сейчас только валидация UI. */
+
+  var emailEl = document.getElementById('collabEmail');
+  var conEl   = document.getElementById('collabContacts');
+  var descEl  = document.getElementById('collabDesc');
+
+  function restoreBtn() {
+    applyBtn.textContent = 'apply form';
+    applyBtn.disabled = false;
+  }
+  function flashSuccess(txt) {
+    if (success) {
+      success.textContent = txt || '';
+      success.classList.add('mp-collab__success--show');
     }
+    setTimeout(function () {
+      restoreBtn();
+      if (success) success.classList.remove('mp-collab__success--show');
+    }, 5000);
+  }
+
+  applyBtn.addEventListener('click', function () {
+    if (!form.reportValidity()) return;
+    applyBtn.disabled = true;
+    applyBtn.textContent = 'sending…';
+
+    var payload = {
+      email:       emailEl ? emailEl.value.trim() : '',
+      contacts:    conEl   ? conEl.value.trim()   : '',
+      description: descEl  ? descEl.value.trim()  : '',
+    };
+
+    fetch('/api/collab-submit', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload),
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; });
+    }).then(function (res) {
+      if (res.ok && res.j && res.j.success) {
+        form.reset();
+        applyBtn.textContent = '✓ sent';
+        flashSuccess('');
+      } else {
+        applyBtn.textContent = 'try again';
+        applyBtn.disabled = false;
+        console.error('[collab] submit failed:', res.j && res.j.error);
+      }
+    }).catch(function (e) {
+      applyBtn.textContent = 'try again';
+      applyBtn.disabled = false;
+      console.error('[collab] network error:', e && e.message);
+    });
   });
 }());
 

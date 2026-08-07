@@ -10,7 +10,9 @@
     "rename-wallpapers": "node scripts/rename-wallpapers.mjs",
     "convert-photos": "node convert-photos.mjs",
     "optimize-backstages": "node scripts/optimize-backstages.mjs",
-    "r2-cache-headers": "node scripts/r2-set-cache-headers.mjs"
+    "optimize-hero": "node scripts/optimize-hero.mjs",
+    "r2-cache-headers": "node scripts/r2-set-cache-headers.mjs",
+    "r2-cleanup-backstages": "node scripts/r2-cleanup-backstages.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.658.0",
