@@ -553,6 +553,101 @@
   .cart-email-hint  { font-size: 3vw; }
 }
 
+/* ── Consent checkbox (required by bank checklist) ── */
+.cart-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6vw;
+  width: 21vw;
+  font-family: var(--font-display);
+  font-size: 0.95vw;
+  line-height: 1.4;
+  color: #303030;
+  cursor: pointer;
+}
+.cart-consent input {
+  margin-top: 0.25vw;
+  width: 0.9vw;
+  height: 0.9vw;
+  flex-shrink: 0;
+  accent-color: #303030;
+  cursor: pointer;
+}
+.cart-consent a { color: #303030; text-decoration: underline; }
+
+/* ── "We accept" line ── */
+.cart-accept-line {
+  font-family: var(--font-display);
+  font-size: 0.95vw;
+  line-height: 1.4;
+  color: #303030;
+  margin: 0;
+  max-width: 34vw;
+}
+
+/* ── OR divider between PayPal and Raiffeisen button ── */
+.cart-pay-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.6vw;
+  width: 21vw;
+  font-family: var(--font-display);
+  font-size: 0.95vw;
+  color: #888;
+}
+.cart-pay-divider::before,
+.cart-pay-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--hairline);
+}
+
+/* ── Raiffeisen card-pay button — matches PayPal container width ── */
+.cart-raif-btn {
+  width: 21vw;
+  height: 3.2vw;
+  font-size: 0.948vw;
+  cursor: pointer;
+}
+.cart-raif-btn:disabled,
+.cart-raif-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Payment brand logos (Raiffeisen + 3-DS + card networks) ──
+   Sizes per Prilog 1 §2: 3-D Secure 60-155px, cards 37×23…180×113 px. */
+.cart-pay-brands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5vw;
+  margin-top: 1vw;
+  padding-top: 1.5vw;
+  border-top: 1px solid var(--hairline);
+  width: 100%;
+  max-width: 40vw;
+}
+.cart-pay-brands__group {
+  display: flex;
+  align-items: center;
+  gap: 0.8vw;
+}
+.cart-pay-brands__bank   { height: 2.2vw; width: auto; }
+.cart-pay-brands__secure { height: 3.2vw; width: auto; }   /* ≈61px @1920 — within 60-155 */
+.cart-pay-brands__card   { height: 2vw;   width: auto; }   /* ≈38px @1920 — within min */
+
+@media (max-width: 900px) {
+  .cart-consent      { width: 74vw; font-size: 3.4vw; gap: 2vw; }
+  .cart-consent input{ width: 3.4vw; height: 3.4vw; margin-top: 0.8vw; }
+  .cart-accept-line  { font-size: 3.4vw; max-width: 74vw; text-align: center; }
+  .cart-pay-divider  { width: 74vw; font-size: 3.4vw; gap: 2vw; }
+  .cart-raif-btn     { width: 74vw; height: 11vw; font-size: 3.4vw; }
+  .cart-pay-brands   { max-width: 74vw; gap: 4vw; justify-content: center; padding-top: 5vw; margin-top: 3vw; }
+  .cart-pay-brands__group  { gap: 2.5vw; }
+  .cart-pay-brands__bank   { height: 7vw; }
+  .cart-pay-brands__secure { height: 8vw; }
+  .cart-pay-brands__card   { height: 6vw; }
+}
+
 .cart-payment-card {
   width: 27.6vw;
   background: #fff;

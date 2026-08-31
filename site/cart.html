@@ -127,7 +127,7 @@
 
   </section>
 
-  <!-- ── PayPal checkout ── -->
+  <!-- ── Checkout ── -->
   <section class="cart-payment-section">
     <div class="cart-email-field">
       <label class="cart-email-label" for="buyerEmail">Email for download links</label>
@@ -136,8 +136,47 @@
              placeholder="you@example.com">
       <p class="cart-email-hint">Download links (valid 48 h) will be sent to this address.</p>
     </div>
+
+    <!-- Consent checkbox — required before payment (E-commerce checklist "prihvatanje uslova prodaje pre plaćanja") -->
+    <label class="cart-consent">
+      <input type="checkbox" id="cartConsent">
+      <span>I have read and agree to the
+        <a href="terms-of-service.html" target="_blank" rel="noopener">Terms of Service</a>,
+        <a href="refund-and-cancellation-policy.html" target="_blank" rel="noopener">Refund Policy</a> and
+        <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+    </label>
+
+    <!-- Accepted payment methods — required by E-commerce checklist "Jasan prikaz opcija načina za plaćanje" -->
+    <p class="cart-accept-line">We accept: <strong>PayPal</strong> · <strong>Visa / Mastercard / Maestro / DinaCard</strong> (via Raiffeisen banka)</p>
+
     <div id="paypal-button-container"></div>
+
+    <div class="cart-pay-divider"><span>or</span></div>
+
+    <button type="button" class="mp-pill cart-raif-btn" id="raifPayBtn">Pay by card (Raiffeisen)</button>
+
     <p class="cart-pay-status" id="payStatus" hidden></p>
+
+    <!-- Payment brand logos (Raiffeisen + 3-D Secure + accepted cards) — required by Prilog 1 §2 -->
+    <div class="cart-pay-brands">
+      <a href="https://raiffeisenbank.rs" target="_blank" rel="noopener" aria-label="Raiffeisen banka">
+        <img src="images/payment-logos/raiffeisen.png" alt="Raiffeisen banka" class="cart-pay-brands__bank">
+      </a>
+      <div class="cart-pay-brands__group cart-pay-brands__group--secure">
+        <a href="https://rs.visa.com/run-your-business/small-business-tools/payment-technology/visa-secure.html" target="_blank" rel="noopener" aria-label="Visa Secure">
+          <img src="images/payment-logos/visa-secure.png" alt="Visa Secure" class="cart-pay-brands__secure">
+        </a>
+        <a href="https://www.mastercard.rs/sr-rs/korisnici/podrska/sigurnost-i-zastita/identity-check.html" target="_blank" rel="noopener" aria-label="Mastercard Identity Check">
+          <img src="images/payment-logos/mc-identity-check.png" alt="Mastercard Identity Check" class="cart-pay-brands__secure">
+        </a>
+      </div>
+      <div class="cart-pay-brands__group cart-pay-brands__group--cards">
+        <img src="images/payment-logos/visa.png" alt="Visa" class="cart-pay-brands__card">
+        <img src="images/payment-logos/mastercard.png" alt="Mastercard" class="cart-pay-brands__card">
+        <img src="images/payment-logos/maestro.png" alt="Maestro" class="cart-pay-brands__card">
+        <img src="images/payment-logos/dinacard.jpg" alt="DinaCard" class="cart-pay-brands__card">
+      </div>
+    </div>
   </section>
 
 </main>
@@ -208,6 +247,24 @@
   }
   var API_BASE     = (document.querySelector('meta[name="api-base"]') || {}).content || '';
   var API_VERIFY   = API_BASE + '/api/verify-payment';
+  var API_RAIF     = API_BASE + '/api/raif-checkout';
+
+  var consentInput = document.getElementById('cartConsent');
+  var raifBtn      = document.getElementById('raifPayBtn');
+  function isConsented() { return !!(consentInput && consentInput.checked); }
+  function requireGatePasses() {
+    if (!isConsented()) {
+      showStatus('Please agree to the Terms of Service, Refund Policy and Privacy Policy.', 'error');
+      if (consentInput) consentInput.focus();
+      return false;
+    }
+    if (!isEmailValid()) {
+      showStatus('Please enter a valid email address.', 'error');
+      if (emailInput) emailInput.focus();
+      return false;
+    }
+    return true;
+  }
 
   /* Cart total: sort item base-prices desc, keep the most expensive
      at full price, apply −25 % to each of the rest (rounded to whole €).
@@ -621,11 +678,7 @@
         if (ids.length === 0) return Promise.reject(new Error('empty cart'));
         var total = computeTotalFromCart();
         if (total < MIN_ORDER) return Promise.reject(new Error('below minimum'));
-        if (!isEmailValid()) {
-          showStatus('Please enter a valid email address.', 'error');
-          if (emailInput) emailInput.focus();
-          return Promise.reject(new Error('email required'));
-        }
+        if (!requireGatePasses()) return Promise.reject(new Error('gate failed'));
         return actions.order.create({
           purchase_units: [{
             amount:      { value: total.toFixed(2), currency_code: 'EUR' },
@@ -673,6 +726,63 @@
       console.error('[paypal render]', e);
     });
   }
+
+  /* ── Raiffeisen card-payment: POST to /api/raif-checkout,
+     server signs the datastring with our RSA-1024 private key
+     and returns { gatewayUrl, fields }. We build a form and submit
+     — browser navigates to the UPC gateway secure page. */
+  function raifCheckoutClick() {
+    hideStatus();
+    var ids = Object.keys(cart.items || {});
+    if (ids.length === 0) { showStatus('Your cart is empty.', 'error'); return; }
+    var total = computeTotalFromCart();
+    if (total < MIN_ORDER) { showStatus('Order below minimum (€' + MIN_ORDER + ').', 'error'); return; }
+    if (!requireGatePasses()) return;
+
+    raifBtn.setAttribute('aria-disabled', 'true');
+    showStatus('Redirecting to secure card page…', 'info');
+
+    var email = (emailInput && emailInput.value || '').trim();
+    fetch(API_RAIF, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ itemIds: ids, buyerEmail: email }),
+    })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.body || !res.body.gatewayUrl || !res.body.fields) {
+          var msg = (res.body && res.body.error) || 'Checkout init failed';
+          showStatus('Error: ' + msg, 'error');
+          raifBtn.removeAttribute('aria-disabled');
+          return;
+        }
+        // Persist buyer email + order id locally so success page can render context
+        try {
+          sessionStorage.setItem('raifOrder', JSON.stringify({
+            orderId: res.body.fields.OrderID, email: email, total: total,
+          }));
+        } catch (e) {}
+
+        var form = document.createElement('form');
+        form.method = 'POST';
+        form.action = res.body.gatewayUrl;
+        Object.keys(res.body.fields).forEach(function (name) {
+          var input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = name;
+          input.value = res.body.fields[name];
+          form.appendChild(input);
+        });
+        document.body.appendChild(form);
+        form.submit();
+      })
+      .catch(function (e) {
+        showStatus('Network error. Please try again.', 'error');
+        raifBtn.removeAttribute('aria-disabled');
+        console.error('[raif-checkout]', e);
+      });
+  }
+  if (raifBtn) raifBtn.addEventListener('click', raifCheckoutClick);
 
   /* ── Initial render ── */
   renderCart();
