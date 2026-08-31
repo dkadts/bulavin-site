@@ -22,6 +22,9 @@ convert-photos.mjs
 .env.local
 .env.*.local
 
+# Raiffeisen (UPC) — банковские артефакты, включая приватный ключ .pem
+e-com-raif/
+
 # Vercel local state
 .vercel/
 
