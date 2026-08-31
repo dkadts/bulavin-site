@@ -1050,3 +1050,29 @@ body.home {
   text-align: right;
   justify-content: flex-start;
 }
+
+/* ── Payment-brand row (required by Prilog 1 §2 — Raiffeisen + card networks) ──
+   Shows on every page inside mp-footer. Cart page has a more detailed variant
+   inside .cart-pay-brands, this is the compact home/catalogue variant. */
+.mp-footer__payments {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2vw;
+  padding: 1.5vw 0 2.5vw;
+  border-top: 1px solid var(--hairline);
+}
+.mp-footer__payments-label {
+  font-family: var(--font-display);
+  font-size: 0.9vw;
+  color: #888;
+  margin: 0;
+}
+.mp-footer__payments a { display: inline-flex; }
+.mp-footer__payments img { height: 2.4vw; width: auto; display: block; }
+
+@media (max-width: 900px) {
+  .mp-footer__payments { flex-direction: column; gap: 3vw; padding: 5vw 0 6vw; }
+  .mp-footer__payments-label { font-size: 3.2vw; }
+  .mp-footer__payments img { height: 7vw; }
+}
