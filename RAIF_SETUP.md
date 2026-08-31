@@ -75,9 +75,9 @@ create index if not exists orders_raif_order_id_idx on orders(raif_order_id);
 
 | Поле | URL |
 |---|---|
-| SUCCESS_URL | `https://yarbulavin.com/api/raif-success` |
-| FAILURE_URL | `https://yarbulavin.com/api/raif-failure` |
-| NOTIFY_URL  | `https://yarbulavin.com/api/raif-notify` |
+| SUCCESS_URL | `https://www.yarbulavin.com/api/raif-success` |
+| FAILURE_URL | `https://www.yarbulavin.com/api/raif-failure` |
+| NOTIFY_URL  | `https://www.yarbulavin.com/api/raif-notify` |
 
 Сохранить.
 
