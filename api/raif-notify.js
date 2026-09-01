@@ -63,17 +63,21 @@ function expectedAmountMinor(totalEur) {
 }
 
 /**
- * Build datastring exactly as UPC does on their side.
- * Rule: if a group has an "Alt" partner missing, the comma is omitted;
- * if a scalar field is missing, its slot is kept empty ( ";;" ).
+ * Build datastring exactly as UPC does on their side. Verified against the
+ * PHP notify.php sample shipped by the bank:
+ *   MID;TID;PT;OrderID,Delay;XID;Currency[,AltCurrency];Amount[,AltAmount];SD;TranCode;ApprovalCode;
+ *
+ * Key quirk from the PHP reference: `OrderID,Delay` ALWAYS uses the comma,
+ * even when Delay is empty — different from the outgoing checkout string.
+ * Alt currency / alt amount, however, only appear when populated.
  */
 function buildResponseDatastring(p) {
-  const orderPart = p.Delay ? `${p.OrderID},${p.Delay}` : p.OrderID;
-  const curPart   = p.AltCurrency    ? `${p.Currency},${p.AltCurrency}`       : p.Currency;
-  const amtPart   = p.AltTotalAmount ? `${p.TotalAmount},${p.AltTotalAmount}` : p.TotalAmount;
+  const orderPart = `${p.OrderID || ''},${p.Delay || ''}`;
+  const curPart   = p.AltCurrency    ? `${p.Currency},${p.AltCurrency}`       : (p.Currency    || '');
+  const amtPart   = p.AltTotalAmount ? `${p.TotalAmount},${p.AltTotalAmount}` : (p.TotalAmount || '');
   return [
-    p.MerchantID, p.TerminalID, p.PurchaseTime, orderPart, p.XID,
-    curPart, amtPart, p.SD, p.TranCode, p.ApprovalCode,
+    p.MerchantID || '', p.TerminalID || '', p.PurchaseTime || '', orderPart, p.XID || '',
+    curPart, amtPart, p.SD || '', p.TranCode || '', p.ApprovalCode || '',
   ].join(';') + ';';
 }
 
@@ -129,7 +133,13 @@ module.exports = async function handler(req, res) {
   const dataString  = buildResponseDatastring(p);
   const isValid     = verifyRSA_SHA1(dataString, p.Signature, SERVER_CERT);
   if (!isValid) {
-    console.warn('[raif-notify] signature invalid', { orderId: p.OrderID });
+    // Full debug dump so we can compare the datastring we build against what UPC actually signed.
+    console.warn('[raif-notify] signature invalid', {
+      orderId:    p.OrderID,
+      dataString,
+      receivedKeys: Object.keys(p),
+      receivedBody: p,
+    });
     return replyPlainText(res, 'reverse', 'signature invalid');
   }
 
