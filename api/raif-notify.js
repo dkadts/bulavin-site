@@ -106,6 +106,12 @@ function replyPlainText(res, kind, reason) {
 }
 
 module.exports = async function handler(req, res) {
+  // Portal / uptime checks may probe with GET; respond 200 with a small note so the
+  // URL passes validation. Real notifications only ever arrive as POST from the gateway.
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    return res.status(200).send('Raiffeisen (UPC) NOTIFY_URL endpoint — accepts POST from the gateway only.');
+  }
   if (req.method !== 'POST') return res.status(405).send('Method not allowed');
   if (!SERVER_CERT)          return replyPlainText(res, 'reverse', 'gateway cert not configured');
 
