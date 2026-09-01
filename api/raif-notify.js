@@ -53,6 +53,14 @@ const supabase = createClient(
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 const SERVER_CERT = process.env.RAIF_SERVER_CERT_PEM;   // UPC's public cert (test-server.cert or prod)
+const CURRENCY    = process.env.RAIF_CURRENCY || '941'; // must match raif-checkout.js
+const EUR_TO_RSD  = parseFloat(process.env.RAIF_EUR_TO_RSD_RATE || '117.20');
+
+/** Same conversion as raif-checkout.js — mirror any changes there. */
+function expectedAmountMinor(totalEur) {
+  if (CURRENCY === '978') return Math.round(totalEur * 100);
+  return Math.round(totalEur * EUR_TO_RSD) * 100;
+}
 
 /**
  * Build datastring exactly as UPC does on their side.
@@ -154,7 +162,7 @@ module.exports = async function handler(req, res) {
     }
 
     // Verify amount matches (defence-in-depth vs tampering)
-    const expectedMinor = Math.round(computeTotal(order.items) * 100);
+    const expectedMinor = expectedAmountMinor(computeTotal(order.items));
     if (String(expectedMinor) !== String(p.TotalAmount)) {
       console.warn('[raif-notify] amount mismatch', { expectedMinor, got: p.TotalAmount });
       return replyPlainText(res, 'reverse', 'amount mismatch');

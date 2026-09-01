@@ -28,8 +28,24 @@ const supabase = createClient(
 const GATEWAY_URL   = process.env.RAIF_GATEWAY_URL   || 'https://ecg.test.upc.ua/rbrs/pay';
 const MERCHANT_ID   = process.env.RAIF_MERCHANT_ID;
 const TERMINAL_ID   = process.env.RAIF_TERMINAL_ID;
-const CURRENCY      = process.env.RAIF_CURRENCY      || '978';        // EUR
+const CURRENCY      = process.env.RAIF_CURRENCY      || '941';        // 941=RSD, 978=EUR
 const PRIVATE_KEY   = process.env.RAIF_PRIVATE_KEY_PEM;               // multi-line PEM
+
+// EUR→RSD conversion rate (NBS middle rate, update periodically or read from API).
+// Only used when CURRENCY=941; when CURRENCY=978 the totalEur is sent as-is.
+const EUR_TO_RSD = parseFloat(process.env.RAIF_EUR_TO_RSD_RATE || '117.20');
+
+/**
+ * Convert cart total (EUR) to the amount+currency the gateway expects.
+ * Returns { amountMinor, chargedCurrencyMinor, displayCurrency } where amountMinor
+ * is the amount in the smallest units (cents for EUR, para for RSD).
+ */
+function convertForGateway(totalEur) {
+  if (CURRENCY === '978') return { amountMinor: Math.round(totalEur * 100), chargedInRsd: null };
+  // Serbian dinar — round to whole RSD, then × 100 (para) for UPC's smallest-unit format.
+  const totalRsd = Math.round(totalEur * EUR_TO_RSD);
+  return { amountMinor: totalRsd * 100, chargedInRsd: totalRsd };
+}
 
 /** yyMMddHHmmss (UTC) — 12 digits, matches UPC spec. */
 function purchaseTimeUTC() {
@@ -97,7 +113,7 @@ module.exports = async function handler(req, res) {
     if (totalEur < MIN_ORDER_EUR) {
       return res.status(400).json({ error: `Below minimum order (${MIN_ORDER_EUR} €)` });
     }
-    const totalMinor = Math.round(totalEur * 100);  // cents
+    const { amountMinor: totalMinor, chargedInRsd } = convertForGateway(totalEur);
 
     const orderId      = generateOrderId();
     const purchaseTime = purchaseTimeUTC();
