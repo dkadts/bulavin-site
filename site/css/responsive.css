@@ -1627,6 +1627,31 @@ body.is-menu-open { overflow: hidden; }
     border-radius: 8px !important;
   }
 
+  /* Expandable disclaimer — mobile scaling */
+  .cart-disclaimer {
+    margin: 0 0 16px !important;
+    border-radius: 8px !important;
+  }
+  .cart-disclaimer__head {
+    gap: 10px !important;
+    padding: 12px 14px !important;
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+  }
+  .cart-disclaimer__icon {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  .cart-disclaimer__chev {
+    width: 14px !important;
+    height: 14px !important;
+  }
+  .cart-disclaimer__body {
+    padding: 0 14px 12px calc(14px + 18px + 10px) !important;
+    font-size: 14px !important;
+    line-height: 1.45 !important;
+  }
+
   /* Savings badge — mobile scaling */
   .cart-savings {
     font-size: 13px !important;
