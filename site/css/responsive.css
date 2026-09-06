@@ -1796,9 +1796,9 @@ body.is-menu-open { overflow: hidden; }
     text-align: center !important;
   }
 
-  /* Summary block */
+  /* Summary block — left-aligned like the rest of the page on mobile */
   .cart-summary {
-    align-items: flex-end !important;
+    align-items: flex-start !important;
     padding: 16px 0 !important;
     gap: 6px !important;
   }

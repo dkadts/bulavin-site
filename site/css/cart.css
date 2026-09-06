@@ -613,7 +613,7 @@
   .cart-pay-footnote { font-size: 2.7vw; max-width: 74vw; }
   .cart-total-alt    { font-size: 3vw; margin-left: 1.5vw; display: block; }
   .cart-pay-status   { font-size: 3.4vw; max-width: 74vw; }
-  .cart-pay-brands   { width: 74vw; gap: 4vw; justify-content: center; padding-top: 5vw; margin-top: 3vw; }
+  .cart-pay-brands   { width: 74vw; gap: 4vw; justify-content: flex-start; padding-top: 5vw; margin-top: 3vw; }
   .cart-pay-brands__group  { gap: 2.5vw; }
   .cart-pay-brands__bank   { height: 7vw; }
   .cart-pay-brands__secure { height: 8vw; }
