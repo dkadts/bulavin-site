@@ -63,16 +63,18 @@ function expectedAmountMinor(totalEur) {
 }
 
 /**
- * Build datastring exactly as UPC does on their side. Verified against the
- * PHP notify.php sample shipped by the bank:
- *   MID;TID;PT;OrderID,Delay;XID;Currency[,AltCurrency];Amount[,AltAmount];SD;TranCode;ApprovalCode;
+ * Build datastring exactly as UPC's current gateway signs it. Verified by
+ * reverse-engineering an actual signed NOTIFY payload — the PHP notify.php
+ * sample bundled with the integration pack is out of date on two counts:
+ *   1. Comma-Delay is only present when Delay is populated (matches spec §5,
+ *      contradicts PHP sample which always adds the comma).
+ *   2. Algorithm is RSA-SHA512, not the SHA1 default of openssl_verify().
  *
- * Key quirk from the PHP reference: `OrderID,Delay` ALWAYS uses the comma,
- * even when Delay is empty — different from the outgoing checkout string.
- * Alt currency / alt amount, however, only appear when populated.
+ * Format:
+ *   MID;TID;PT;OrderID[,Delay];XID;Currency[,AltCurrency];Amount[,AltAmount];SD;TranCode;ApprovalCode;
  */
 function buildResponseDatastring(p) {
-  const orderPart = `${p.OrderID || ''},${p.Delay || ''}`;
+  const orderPart = p.Delay          ? `${p.OrderID},${p.Delay}`              : (p.OrderID     || '');
   const curPart   = p.AltCurrency    ? `${p.Currency},${p.AltCurrency}`       : (p.Currency    || '');
   const amtPart   = p.AltTotalAmount ? `${p.TotalAmount},${p.AltTotalAmount}` : (p.TotalAmount || '');
   return [
@@ -81,9 +83,9 @@ function buildResponseDatastring(p) {
   ].join(';') + ';';
 }
 
-function verifyRSA_SHA1(data, signatureB64, pemCert) {
+function verifyRSA(data, signatureB64, pemCert) {
   try {
-    const verifier = crypto.createVerify('RSA-SHA1');
+    const verifier = crypto.createVerify('RSA-SHA512');
     verifier.update(data, 'utf8');
     return verifier.verify(pemCert, signatureB64, 'base64');
   } catch (e) {
@@ -131,7 +133,7 @@ module.exports = async function handler(req, res) {
 
   // 1. Verify signature
   const dataString  = buildResponseDatastring(p);
-  const isValid     = verifyRSA_SHA1(dataString, p.Signature, SERVER_CERT);
+  const isValid     = verifyRSA(dataString, p.Signature, SERVER_CERT);
   if (!isValid) {
     // Full debug dump so we can compare the datastring we build against what UPC actually signed.
     console.warn('[raif-notify] signature invalid', {
