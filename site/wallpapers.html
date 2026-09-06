@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Wallpapers — Yaroslav Bulavin</title>
+  <!-- PERF: TLS handshake к R2 CDN стартует параллельно с парсингом HTML,
+       экономит 100-300ms на первом видео-запросе (обычно cold DNS + TLS). -->
+  <link rel="preconnect" href="https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev" crossorigin>
+  <link rel="dns-prefetch" href="https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/reset.css">
   <link rel="stylesheet" href="css/layout.css">

@@ -141,10 +141,10 @@
   overflow: hidden;
   background: #000;
 }
-/* Видео — заполняет контейнер. Микроскейл 1.02 сохраняем — перекрывает
-   потенциальный 1-2px zaзор от sub-pixel rounding. Крупные чёрные поля
-   вокруг phone-мокапа кропать не пытаемся — они запечены в файл, любой
-   более агрессивный scale обрежет статус-бар и «swipe up» текст. */
+/* Видео — заполняет контейнер один к одному. Без scale: любой transform>1.0
+   кропает верх/низ phone-мокапа (обрезает скругления рамки) и создаёт
+   горизонтальные линии-артефакты по краям. Контейнер 9:16, файл 9:16 —
+   object-fit: cover рисует пиксель-в-пиксель. */
 .pmod__video {
   position: absolute;
   inset: 0;
@@ -152,8 +152,6 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  transform: scale(1.02);
-  transform-origin: center center;
 }
 
 /* ── Right: product info ──

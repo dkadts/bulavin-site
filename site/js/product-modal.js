@@ -352,8 +352,11 @@
         vid.muted     = true;
         vid.loop      = true;
         vid.setAttribute('playsinline', '');
-        vid.setAttribute('preload', 'metadata');
-        vid.src = encodePath(item.video);
+        /* PERF: раньше 41 карточка карусели одновременно тянула metadata (preload=metadata + src)
+           → 35 запросов в очереди за 6-слотовым HTTP-лимитом Chrome → блок главного видео.
+           Теперь src ставим только на карточки в окне ±2 от центра (см. promoteVisibleSrcs). */
+        vid.preload = 'none';
+        vid.dataset.pendingSrc = encodePath(item.video);
 
         /* Poster на КАЖДУЮ карточку (не только центральную): curated frame,
            иначе seek на 0.1s для рендера первого кадра. Иначе peek-карточки
@@ -547,6 +550,23 @@
           });
         }, { threshold: [0, 0.99, 1] })
       : null;
+    /* PERF: promote dataset.pendingSrc → src только на карточках в окне ±2 от центра.
+       Ограничивает параллельные метадата-фетчи 5 карточками (10 конкурентных).
+       Дальние карточки остаются без src → браузер не тратит очередь. */
+    function promoteVisibleSrcs() {
+      var kids = track.children;
+      for (var i = 0; i < kids.length; i++) {
+        var v = kids[i].querySelector('video');
+        if (!v) continue;
+        var dist = Math.abs(i - curTrackPos);
+        if (dist <= 2 && !v.getAttribute('src') && v.dataset.pendingSrc) {
+          v.preload = (dist === 0) ? 'auto' : 'metadata';
+          v.src = v.dataset.pendingSrc;
+          try { v.load(); } catch (e) {}
+        }
+      }
+    }
+
     function updateCenterVid() {
       var vids = track.querySelectorAll('video');
       for (var i = 0; i < vids.length; i++) {
@@ -557,6 +577,7 @@
       if (centerVid && centerIO) centerIO.unobserve(centerVid);
       if (centerVid) { centerVid.pause(); try { centerVid.currentTime = 0; } catch (e) {} }
       centerVid = nc;
+      promoteVisibleSrcs();
       if (centerVid && centerIO) centerIO.observe(centerVid);
     }
     track.addEventListener('transitionend', function (e) {

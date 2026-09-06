@@ -334,11 +334,25 @@
           v.pause();
           try { v.currentTime = 0; } catch (e) {}
         }
-        cm.addEventListener('mouseenter', playVid);
+        /* PERF: predictive prefetch — на hover уже начинаем тянуть длинную версию
+           через <link rel="prefetch">. Клик по карточке → поп-ап открывает
+           уже кэшированное видео → первый кадр мгновенно.
+           Prefetch делаем один раз per item (guard через dataset.prefetched). */
+        function prefetchFull() {
+          if (a.dataset.prefetched === '1') return;
+          if (!it.videoFull) return;
+          a.dataset.prefetched = '1';
+          try {
+            var l = document.createElement('link');
+            l.rel = 'prefetch'; l.as = 'video'; l.href = encodePath(it.videoFull);
+            document.head.appendChild(l);
+          } catch (e) {}
+        }
+        cm.addEventListener('mouseenter', function () { prefetchFull(); playVid(); });
         cm.addEventListener('mouseleave', pauseVid);
         /* Touch: тактильный hover — палец на карточке = play, отпустил = pause.
            Пауза-и-восстановление первого кадра, тап открывает модал (обычный click). */
-        cm.addEventListener('touchstart', playVid, { passive: true });
+        cm.addEventListener('touchstart', function () { prefetchFull(); playVid(); }, { passive: true });
         cm.addEventListener('touchend',   pauseVid, { passive: true });
         cm.addEventListener('touchcancel', pauseVid, { passive: true });
         a.addEventListener('click', function () {
