@@ -24,6 +24,7 @@ const {
   r2Path,
   computeTotal,
 } = require('./catalog');
+const { buildReceiptEmail, nowUTC } = require('./receipt');
 
 const { S3Client, GetObjectCommand } = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
@@ -76,30 +77,6 @@ async function fetchPayPalOrder(orderId, token) {
   });
   if (!r.ok) throw new Error(`PayPal order fetch failed: ${r.status}`);
   return r.json();
-}
-
-// ─── Email template ───────────────────────────────────────────────
-
-function buildEmail(itemIds, links) {
-  const rows = itemIds.map((id, i) => {
-    const title = TITLES[id] || id;
-    return `<li><a href="${links[i]}">${title}</a></li>`;
-  }).join('');
-  const rowsText = itemIds.map((id, i) => `• ${TITLES[id] || id} — ${links[i]}`).join('\n');
-
-  const html = `<!doctype html><html><body style="font-family:system-ui,sans-serif;color:#303030">
-    <h2 style="font-weight:400">Thank you for your purchase!</h2>
-    <p>Your download links are active for <strong>48 hours</strong>:</p>
-    <ul>${rows}</ul>
-    <p style="color:#888;font-size:13px;margin-top:24px">
-      Personal, non-commercial use only.<br>
-      Questions? <a href="mailto:yasastudios@gmail.com">yasastudios@gmail.com</a>
-    </p>
-  </body></html>`;
-
-  const text = `Thank you for your purchase!\n\nYour download links are active for 48 hours:\n\n${rowsText}\n\nPersonal, non-commercial use only.\nQuestions? yasastudios@gmail.com`;
-
-  return { html, text };
 }
 
 // ─── Handler ──────────────────────────────────────────────────────
@@ -207,8 +184,19 @@ module.exports = async function handler(req, res) {
       ))
     );
 
-    // 7. Email
-    const { html, text } = buildEmail(itemIds, links);
+    // 7. Email — receipt via shared template (identical layout to Raiffeisen receipt)
+    const captureId =
+      pu.payments && pu.payments.captures && pu.payments.captures[0] && pu.payments.captures[0].id;
+    const { html, text } = buildReceiptEmail({
+      itemIds,
+      links,
+      receipt: {
+        orderId: paypalOrderId,
+        date:    nowUTC(),
+        amount:  `€ ${paidAmount.toFixed(2)}`,
+        method:  captureId ? `PayPal · capture ${captureId}` : 'PayPal',
+      },
+    });
     await resend.emails.send({
       from:    process.env.FROM_EMAIL,
       reply_to: process.env.REPLY_TO_EMAIL || 'yasastudios@gmail.com',

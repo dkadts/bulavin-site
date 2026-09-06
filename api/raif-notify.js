@@ -31,6 +31,9 @@ const crypto = require('crypto');
 const {
   PRICES, TITLES, DOWNLOAD_TTL_SECONDS, r2Path, computeTotal,
 } = require('./catalog');
+const {
+  buildReceiptEmail, formatPurchaseTime, maskCard, formatAmount,
+} = require('./receipt');
 
 const { S3Client, GetObjectCommand } = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
@@ -92,22 +95,6 @@ function verifyRSA(data, signatureB64, pemCert) {
     console.error('[raif-notify verify]', e.message);
     return false;
   }
-}
-
-function buildEmail(itemIds, links) {
-  const rows     = itemIds.map((id, i) => `<li><a href="${links[i]}">${TITLES[id] || id}</a></li>`).join('');
-  const rowsText = itemIds.map((id, i) => `• ${TITLES[id] || id} — ${links[i]}`).join('\n');
-  const html = `<!doctype html><html><body style="font-family:system-ui,sans-serif;color:#303030">
-    <h2 style="font-weight:400">Thank you for your purchase!</h2>
-    <p>Your download links are active for <strong>48 hours</strong>:</p>
-    <ul>${rows}</ul>
-    <p style="color:#888;font-size:13px;margin-top:24px">
-      Personal, non-commercial use only.<br>
-      Questions? <a href="mailto:yasastudios@gmail.com">yasastudios@gmail.com</a>
-    </p>
-  </body></html>`;
-  const text = `Thank you for your purchase!\n\nYour download links are active for 48 hours:\n\n${rowsText}\n\nPersonal, non-commercial use only.\nQuestions? yasastudios@gmail.com`;
-  return { html, text };
 }
 
 function replyPlainText(res, kind, reason) {
@@ -203,8 +190,24 @@ module.exports = async function handler(req, res) {
       raif_tran_code:      p.TranCode,
     }).eq('raif_order_id', p.OrderID);
 
-    // 6. Email
-    const { html, text } = buildEmail(order.items, links);
+    // 6. Email — build receipt payload for the shared template.
+    //    Card amount shows RSD as charged + EUR equivalent for the buyer's reference.
+    const amountLine = p.Currency === '978'
+      ? formatAmount(p.TotalAmount, '978')
+      : `${formatAmount(p.TotalAmount, p.Currency)} <span style="color:#888">(≈ € ${order.total_eur.toFixed(2)})</span>`;
+
+    const { html, text } = buildReceiptEmail({
+      itemIds: order.items,
+      links,
+      receipt: {
+        orderId:      p.OrderID,
+        date:         formatPurchaseTime(p.PurchaseTime),
+        amount:       amountLine,
+        method:       `Card ${maskCard(p.ProxyPan)} · Raiffeisen banka a.d. Beograd`,
+        approvalCode: p.ApprovalCode,
+        rrn:          p.Rrn,
+      },
+    });
     await resend.emails.send({
       from:     process.env.FROM_EMAIL,
       reply_to: process.env.REPLY_TO_EMAIL || 'yasastudios@gmail.com',
