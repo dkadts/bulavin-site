@@ -12,13 +12,13 @@
   -->
   <meta name="paypal-client-id" content="BAAWLk9gXiarBbz9dbpGBX7y-1gDakY8Sb1jFaJ2oxgSPBIHWEvw0cks4mt7HVcsIgTfuFl4m3V9NOfMgc">
   <meta name="api-base" content="">
-  <link rel="stylesheet" href="css/tokens.css?v=raif1">
-  <link rel="stylesheet" href="css/reset.css?v=raif1">
-  <link rel="stylesheet" href="css/layout.css?v=raif1">
-  <link rel="stylesheet" href="css/main-page.css?v=raif1">
-  <link rel="stylesheet" href="css/cart.css?v=raif1">
-  <link rel="stylesheet" href="css/responsive.css?v=raif1">
-  <link rel="stylesheet" href="css/page-transition.css?v=raif1">
+  <link rel="stylesheet" href="css/tokens.css?v=raif2">
+  <link rel="stylesheet" href="css/reset.css?v=raif2">
+  <link rel="stylesheet" href="css/layout.css?v=raif2">
+  <link rel="stylesheet" href="css/main-page.css?v=raif2">
+  <link rel="stylesheet" href="css/cart.css?v=raif2">
+  <link rel="stylesheet" href="css/responsive.css?v=raif2">
+  <link rel="stylesheet" href="css/page-transition.css?v=raif2">
   <script defer src="js/mobile-menu.js"></script>
 </head>
 <body class="cart-page">
@@ -123,6 +123,7 @@
     <div class="cart-total-row">
       <span class="cart-total-label">Total :</span>
       <span class="cart-total-val" id="ctTotalVal">€0</span>
+      <span class="cart-total-alt" id="ctTotalAlt" hidden></span>
     </div>
 
   </section>
@@ -134,29 +135,26 @@
       <input class="cart-email-input" id="buyerEmail" type="email" required
              autocomplete="email" inputmode="email"
              placeholder="you@example.com">
-      <p class="cart-email-hint">Download links (valid 48 h) will be sent to this address.</p>
     </div>
 
-    <!-- Consent checkbox — required before payment (E-commerce checklist "prihvatanje uslova prodaje pre plaćanja") -->
     <label class="cart-consent">
       <input type="checkbox" id="cartConsent">
-      <span>I have read and agree to the
-        <a href="terms-of-service.html" target="_blank" rel="noopener">Terms of Service</a>,
-        <a href="refund-and-cancellation-policy.html" target="_blank" rel="noopener">Refund Policy</a> and
-        <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+      <span>I agree to the
+        <a href="terms-of-service.html" target="_blank" rel="noopener">Terms</a>,
+        <a href="refund-and-cancellation-policy.html" target="_blank" rel="noopener">Refund</a> &amp;
+        <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy</a> policies.</span>
     </label>
 
-    <!-- Accepted payment methods — required by E-commerce checklist "Jasan prikaz opcija načina za plaćanje" -->
-    <p class="cart-accept-line">We accept: <strong>PayPal</strong> · <strong>Visa / Mastercard / Maestro / DinaCard</strong> (via Raiffeisen banka)</p>
-    <p class="cart-accept-line" style="color:#888;font-size:0.85vw;margin-top:-0.3vw">Card payments are charged in RSD at the current National Bank of Serbia rate.</p>
-
-    <div id="paypal-button-container"></div>
-
-    <div class="cart-pay-divider"><span>or</span></div>
-
-    <button type="button" class="mp-pill cart-raif-btn" id="raifPayBtn">Pay Visa / Mastercard</button>
+    <div class="cart-pay-buttons">
+      <div id="paypal-button-container"></div>
+      <button type="button" class="mp-pill cart-raif-btn" id="raifPayBtn">Pay Visa / Mastercard</button>
+    </div>
 
     <p class="cart-pay-status" id="payStatus" hidden></p>
+
+    <p class="cart-pay-footnote">
+      PayPal charges in EUR. Card payments processed by Raiffeisen banka a.d. Beograd — charged in RSD at the current NBS rate. Download links (valid 48 h) are emailed after payment.
+    </p>
 
     <!-- Payment brand logos (Raiffeisen + 3-D Secure + accepted cards) — required by Prilog 1 §2 -->
     <div class="cart-pay-brands">
@@ -212,6 +210,7 @@
   var csSubtotal   = document.getElementById('csSubtotal');
   var csItemsCount = document.getElementById('csItemsCount');
   var ctTotalVal   = document.getElementById('ctTotalVal');
+  var ctTotalAlt   = document.getElementById('ctTotalAlt');
   var savingsEl    = document.getElementById('cartSavings');
   var savingsPct   = document.getElementById('cartSavingsPct');
   var recommendEl  = document.getElementById('cartRecommend');
@@ -227,6 +226,12 @@
   var EXTRA_DISCOUNT = 2;
   var MIN_ORDER      = 6;
   var RECOMMEND_MAX  = 12;
+
+  /* EUR→RSD rate used for the informational RSD amount shown next to the EUR total.
+     KEEP IN SYNC with the Vercel env var RAIF_EUR_TO_RSD_RATE. The server-side
+     `api/raif-checkout` re-computes the exact RSD amount from EUR using the env
+     rate; this constant is display-only. */
+  var EUR_TO_RSD = 117.20;
 
   /* Parse the "N €" price stored on each item in WALLPAPERS_DATA */
   function itemBasePrice(itemId) {
@@ -299,6 +304,18 @@
     if (csSubtotal)   csSubtotal.textContent   = fmt(sub);
     if (ctTotalVal)   ctTotalVal.textContent   = fmt(sub);
     if (csItemsCount) csItemsCount.textContent = n;
+
+    /* RSD equivalent — shown only when cart has something. */
+    if (ctTotalAlt) {
+      if (sub > 0) {
+        var rsd = Math.round(sub * EUR_TO_RSD);
+        var rsdFmt = String(rsd).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        ctTotalAlt.textContent = '≈ ' + rsdFmt + ' RSD via card';
+        ctTotalAlt.hidden = false;
+      } else {
+        ctTotalAlt.hidden = true;
+      }
+    }
 
     /* Savings badge: shown only when N ≥ 2 (i.e. real discount unlocked) */
     if (savingsEl && savingsPct) {
