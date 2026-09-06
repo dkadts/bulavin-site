@@ -542,22 +542,23 @@
 }
 .cart-consent a { color: #303030; text-decoration: underline; }
 
-/* ── Payment buttons row — PayPal + Raiffeisen on one line, equal width ── */
+/* ── Payment buttons row — PayPal + Raiffeisen on one line, equal fixed width ──
+   Explicit width (not flex) — PayPal SDK's horizontal layout otherwise ignores
+   flex:1 sizing and renders at its internal default, breaking visual parity.
+   flex-wrap: wrap is defence-in-depth: on any narrow viewport buttons stack. */
 .cart-pay-buttons {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
-  gap: 0.8vw;
-  width: 42vw;                       /* two buttons + gap; keeps below page width */
+  gap: 1vw;
 }
 #paypal-button-container {
-  flex: 1 1 0;
-  min-width: 0;                      /* allow flex-shrink for the PayPal SDK iframe */
+  width: 18vw;
   min-height: 3.2vw;
   transition: opacity 0.2s ease;
 }
 .cart-raif-btn {
-  flex: 1 1 0;
-  min-width: 0;
+  width: 18vw;
   height: 3.2vw;
   font-size: 0.948vw;
   cursor: pointer;
@@ -572,7 +573,7 @@
   line-height: 1.4;
   color: #888;
   margin: 0;
-  max-width: 42vw;
+  max-width: 37vw;                   /* matches 2 × 18vw + 1vw gap */
 }
 
 /* ── RSD equivalent next to EUR total ── */
@@ -606,9 +607,9 @@
   .cart-email-input  { font-size: 3.8vw; padding: 3vw 3.6vw; border-width: 0.35vw; border-radius: 1.2vw; }
   .cart-consent      { font-size: 3vw; gap: 2vw; width: 74vw; }
   .cart-consent input{ width: 3.4vw; height: 3.4vw; }
-  .cart-pay-buttons  { flex-direction: column; width: 74vw; gap: 3vw; }
-  .cart-raif-btn     { width: 100%; height: 11vw; font-size: 3.4vw; }
-  #paypal-button-container { width: 100%; }
+  .cart-pay-buttons        { flex-direction: column; align-items: stretch; width: 74vw; gap: 3vw; }
+  .cart-raif-btn           { width: 74vw; height: 11vw; font-size: 3.4vw; }
+  #paypal-button-container { width: 74vw; min-height: 11vw; }
   .cart-pay-footnote { font-size: 2.7vw; max-width: 74vw; }
   .cart-total-alt    { font-size: 3vw; margin-left: 1.5vw; display: block; }
   .cart-pay-status   { font-size: 3.4vw; max-width: 74vw; }
