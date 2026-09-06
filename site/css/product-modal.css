@@ -141,48 +141,18 @@
   overflow: hidden;
   background: #000;
 }
-/* Видео — заполняет весь контейнер */
+/* Видео — заполняет весь контейнер + 2px запаса сверху и снизу,
+   чтобы перекрыть тонкую серую полоску по границе контейнера. */
 .pmod__video {
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  top: -2px;
+  bottom: -2px;
   width: 100%;
-  height: 100%;
+  height: calc(100% + 4px);
   object-fit: cover;
   display: block;
-}
-/* HUD (время + дата + swipe hint) — поверх видео, ниже phone frame */
-.pmod__phone-hud {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  pointer-events: none;
-  z-index: 5;
-  color: #fff;
-  font-family: -apple-system, 'Helvetica Neue', sans-serif;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.6);
-}
-.pmod__phone-time {
-  margin-top: 12%;
-  font-size: 2.75vw;
-  font-weight: 100;
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
-.pmod__phone-date {
-  margin-top: 0.4vw;
-  font-size: 0.85vw;
-  font-weight: 400;
-  color: rgba(255,255,255,0.85);
-}
-.pmod__phone-swipe {
-  margin-top: auto;
-  margin-bottom: 6%;
-  font-size: 0.75vw;
-  font-weight: 400;
-  color: rgba(255,255,255,0.75);
-  letter-spacing: 0.06em;
 }
 
 /* ── Right: product info ──
