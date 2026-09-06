@@ -54,9 +54,9 @@
   font-weight: 500;
 }
 
-/* ── Expandable disclaimer — soft-red card, slides down on click ── */
+/* ── Expandable disclaimer — neutral gray card, slides down on click ── */
 .cart-disclaimer {
-  background: #F7DDD8;
+  background: #ECEAE6;
   border-radius: 0.5vw;
   margin: 0 0 1.5vw;
   overflow: hidden;
@@ -81,7 +81,7 @@
   width: 1.4vw;
   height: 1.4vw;
   flex-shrink: 0;
-  color: #B84A3F;
+  color: #666;
 }
 .cart-disclaimer__label { flex: 1; }
 .cart-disclaimer__chev {
@@ -121,6 +121,26 @@
 }
 .cart-disclaimer__body strong { font-weight: 600; }
 .cart-disclaimer__body em { font-style: italic; }
+
+/* Inline red warning callout — highlights quality caveat only */
+.cart-disclaimer__warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55vw;
+  background: #F7DDD8;
+  border-radius: 0.35vw;
+  padding: 0.65vw 0.85vw;
+  margin: 0.55vw 0;
+  color: #303030;
+}
+.cart-disclaimer__warn svg {
+  width: 1vw;
+  height: 1vw;
+  flex-shrink: 0;
+  color: #B84A3F;
+  margin-top: 0.15vw;
+}
+.cart-disclaimer__warn span { flex: 1; }
 
 /* ── Column grid — shared by header row and item rows.
      Product | Price | Remove (Quantity колонка удалена — товар штучный). ── */

@@ -1658,6 +1658,17 @@ body.is-menu-open { overflow: hidden; }
     font-size: 13px !important;
     margin: 10px 0 5px !important;
   }
+  .cart-disclaimer__warn {
+    gap: 8px !important;
+    padding: 8px 10px !important;
+    margin: 6px 0 !important;
+    border-radius: 6px !important;
+  }
+  .cart-disclaimer__warn svg {
+    width: 14px !important;
+    height: 14px !important;
+    margin-top: 2px !important;
+  }
 
   /* Savings badge — mobile scaling */
   .cart-savings {
