@@ -576,9 +576,21 @@
     var isAlreadyOpen = modal.classList.contains('pmod--open');
     var infoCol = modal.querySelector('.pmod__info-col');
 
-    // Video updates immediately (separate column, no need to delay)
+    // Video updates immediately (separate column, no need to delay).
+    // fetchpriority=high + <link rel=preload> → браузер начинает тянуть байты сразу,
+    // не дожидаясь автоплей-триггера. Заметно ускоряет "первый кадр" на медленной сети.
     if (mainVideo) {
-      mainVideo.src = encodePath(item.videoFull || item.video);
+      var _url = encodePath(item.videoFull || item.video);
+      try {
+        var _pre = document.createElement('link');
+        _pre.rel = 'preload'; _pre.as = 'video'; _pre.href = _url;
+        _pre.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(_pre);
+        setTimeout(function () { _pre.remove(); }, 4000);
+      } catch (e) {}
+      mainVideo.setAttribute('fetchpriority', 'high');
+      mainVideo.preload = 'auto';
+      mainVideo.src = _url;
       mainVideo.load();
       mainVideo.play().catch(function () {});
     }

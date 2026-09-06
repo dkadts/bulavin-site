@@ -141,18 +141,17 @@
   overflow: hidden;
   background: #000;
 }
-/* Видео — заполняет весь контейнер + 2px запаса сверху и снизу,
-   чтобы перекрыть тонкую серую полоску по границе контейнера. */
+/* Видео — заполняет контейнер + микроскейл 1.02, чтобы гарантированно перекрыть
+   тонкий зазор от несовпадения натурального аспекта видео и 9:16 контейнера. */
 .pmod__video {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: -2px;
-  bottom: -2px;
+  inset: 0;
   width: 100%;
-  height: calc(100% + 4px);
+  height: 100%;
   object-fit: cover;
   display: block;
+  transform: scale(1.02);
+  transform-origin: center center;
 }
 
 /* ── Right: product info ──
