@@ -66,9 +66,11 @@ function generateOrderId() {
   return 'B' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
 }
 
-/** Sign the datastring with our RSA private key (SHA1, PKCS#1 v1.5) → base64. */
-function signRSA_SHA1(data, pem) {
-  const signer = crypto.createSign('RSA-SHA1');
+/** Sign the datastring with our RSA private key (SHA-512, PKCS#1 v1.5) → base64.
+ *  UPC uses SHA-512 for both directions (confirmed by Data Signature API docs —
+ *  private key file even named privateKey512.pem in their sample). */
+function signRSA(data, pem) {
+  const signer = crypto.createSign('RSA-SHA512');
   signer.update(data, 'utf8');
   return signer.sign(pem, 'base64');
 }
@@ -120,7 +122,7 @@ module.exports = async function handler(req, res) {
 
     // Datastring: MID;TID;PT;OrderId;Currency;Amount;SD; (SD empty, no Delay/Alt)
     const dataString = `${MERCHANT_ID};${TERMINAL_ID};${purchaseTime};${orderId};${CURRENCY};${totalMinor};;`;
-    const signature  = signRSA_SHA1(dataString, PRIVATE_KEY);
+    const signature  = signRSA(dataString, PRIVATE_KEY);
 
     const { error: dbError } = await supabase.from('orders').insert({
       raif_order_id: orderId,
