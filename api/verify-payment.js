@@ -55,9 +55,9 @@ const PAYPAL_BASE = process.env.PAYPAL_BASE_URL || 'https://api-m.paypal.com';
 // ─── PayPal helpers ────────────────────────────────────────────────
 
 async function getPayPalToken() {
-  const creds = Buffer
-    .from(`${process.env.PAYPAL_CLIENT_ID}:${process.env.PAYPAL_CLIENT_SECRET}`)
-    .toString('base64');
+  const cid = process.env.PAYPAL_CLIENT_ID || '';
+  const sec = process.env.PAYPAL_CLIENT_SECRET || '';
+  const creds = Buffer.from(`${cid}:${sec}`).toString('base64');
   const r = await fetch(`${PAYPAL_BASE}/v1/oauth2/token`, {
     method:  'POST',
     headers: {
@@ -66,7 +66,12 @@ async function getPayPalToken() {
     },
     body: 'grant_type=client_credentials',
   });
-  if (!r.ok) throw new Error(`PayPal token failed: ${r.status}`);
+  if (!r.ok) {
+    const body = await r.text().catch(() => '');
+    throw new Error(
+      `PayPal token failed: HTTP ${r.status} — base=${PAYPAL_BASE} clientIdPrefix=${cid.slice(0, 4)} secretLen=${sec.length} — body=${body.slice(0, 300)}`
+    );
+  }
   const j = await r.json();
   return j.access_token;
 }
@@ -75,7 +80,12 @@ async function fetchPayPalOrder(orderId, token) {
   const r = await fetch(`${PAYPAL_BASE}/v2/checkout/orders/${orderId}`, {
     headers: { 'Authorization': `Bearer ${token}` },
   });
-  if (!r.ok) throw new Error(`PayPal order fetch failed: ${r.status}`);
+  if (!r.ok) {
+    const body = await r.text().catch(() => '');
+    throw new Error(
+      `PayPal order fetch failed: HTTP ${r.status} — base=${PAYPAL_BASE} orderId=${orderId} — body=${body.slice(0, 300)}`
+    );
+  }
   return r.json();
 }
 
