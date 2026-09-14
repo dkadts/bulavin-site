@@ -50,7 +50,10 @@ const supabase = createClient(
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
-const PAYPAL_BASE = process.env.PAYPAL_BASE_URL || 'https://api-m.paypal.com';
+// Hardcoded to Live — an earlier PAYPAL_BASE_URL env var pointing at sandbox
+// silently broke Live payments (Sandbox rejects Live client credentials with 401).
+// If sandbox testing is ever needed again, swap this line manually.
+const PAYPAL_BASE = 'https://api-m.paypal.com';
 
 // ─── PayPal helpers ────────────────────────────────────────────────
 
