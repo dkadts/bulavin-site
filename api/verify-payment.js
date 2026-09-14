@@ -223,13 +223,6 @@ module.exports = async function handler(req, res) {
 
   } catch (e) {
     console.error('[verify-payment]', e.message);
-    // Include the full error message in the response body so we can debug
-    // Sandbox/Live mismatches without needing to open Vercel logs.
-    // Safe to expose: contains HTTP status, base URL, client-id prefix,
-    // secret length, and PayPal's error body — no actual secret material.
-    return res.status(500).json({
-      error: 'Payment verification failed',
-      detail: e.message,
-    });
+    return res.status(500).json({ error: 'Payment verification failed' });
   }
 };
