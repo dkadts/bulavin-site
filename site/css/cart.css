@@ -121,6 +121,12 @@
 }
 .cart-disclaimer__body strong { font-weight: 600; }
 .cart-disclaimer__body em { font-style: italic; }
+.cart-disclaimer__body a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15vw;
+}
+.cart-disclaimer__body a:hover { opacity: 0.7; }
 
 /* Inline red warning callout — highlights quality caveat only */
 .cart-disclaimer__warn {
