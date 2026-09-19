@@ -49,6 +49,15 @@
     .vs-block--b { grid-column: 1 / 2; }
     .vs-block--c { grid-column: 2 / 3; }
 
+    /* Inline link inside body copy — minimalist underline, наследует цвет. */
+    .vs-link {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+      text-decoration-thickness: 1px;
+    }
+    .vs-link:hover { text-decoration-thickness: 2px; }
+
     .vs-cta {
       display: flex;
       justify-content: center;
@@ -133,13 +142,7 @@
 
   <section class="vs-body">
     <p class="vs-block vs-block--a">
-      Some collections take time to bloom. Every frame you'll find here started as a moment I had to sit with — sometimes weeks, sometimes seasons.
-    </p>
-    <p class="vs-block vs-block--b">
-      The videostock library is being assembled with the same care as the printed work — one clip at a time, no shortcuts, no filler.
-    </p>
-    <p class="vs-block vs-block--c">
-      In the meantime, the wallpapers section already holds motion pieces ready for your screens. The rest is on its way — slowly, deliberately.
+      The videostock is&nbsp;in&nbsp;development — soon full-quality videos available for&nbsp;commercial use will appear here. Meanwhile you can already explore part of&nbsp;the catalogue on&nbsp;my <a class="vs-link" href="https://www.youtube.com/@bulovein_art" target="_blank" rel="noopener">YouTube channel</a> and get in&nbsp;touch with collaboration proposals.
     </p>
   </section>
 
