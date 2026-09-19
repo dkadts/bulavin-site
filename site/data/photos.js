@@ -176,7 +176,7 @@ window.PHOTOS_DATA = {
       id: 'puddle',
       label: 'Puddle',
       rows: [
-        { layout: 'v-h', photos: [
+        { layout: 'h-h', photos: [
           { id: 'puddle_01_stranger', title: 'Stranger',
             src: R2_PRINTS + 'puddle_01_stranger.webp' },
           { id: 'puddle_03_bio',      title: 'Bio',

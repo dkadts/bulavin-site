@@ -500,6 +500,20 @@
   transition: transform 0.7s var(--ease);
 }
 
+/* Russian Youth cover — сдвиг кадра вверх, чтобы лицо/торс были видны,
+   а не центр композиции (по умолчанию object-position: center = 50%). */
+.ps-col-card[data-id="russian-youth"] .ps-col-card__img {
+  object-position: center 20%;
+}
+
+/* Puddle cover — показать верхнюю часть кадра (не в упор к верху).
+   Селектор покрывает и overview grid (.ps-col-card), и нав-карусель на
+   странице коллекции (.ps-col-nav__card). */
+.ps-col-card[data-id="puddle"] .ps-col-card__img,
+.ps-col-nav__card[data-id="puddle"] .ps-col-nav__img {
+  object-position: center 25% !important;
+}
+
 .ps-col-card:hover .ps-col-card__img {
   transform: scale(1.04);
 }

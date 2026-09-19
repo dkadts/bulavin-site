@@ -86,6 +86,7 @@
     orderedCols.forEach(function (col) {
       var card = document.createElement('div');
       card.className = 'ps-col-card';
+      card.setAttribute('data-id', col.id);
 
       var imgWrap = document.createElement('div');
       imgWrap.className = 'ps-col-card__img-wrap';

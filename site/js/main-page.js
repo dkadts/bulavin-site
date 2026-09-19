@@ -1172,31 +1172,9 @@ var WallpaperPhone = (function () {
 }());
 
 
-// ─── Hero slides parallax ────────────────────────────────────────────────────
-(function () {
-  var hero = document.getElementById('mpHero');
-  if (!hero) return;
-  var raf = null;
-  function update() {
-    raf = null;
-    var rect = hero.getBoundingClientRect();
-    if (rect.bottom < 0 || rect.top > window.innerHeight) return;
-    var sCenter = rect.top + rect.height * 0.5;
-    var vCenter = window.innerHeight * 0.5;
-    // clamp ±400px × 0.15 = max ±60px; image extends ±8% (~72px at 900px hero)
-    var offset = Math.max(-400, Math.min(400, vCenter - sCenter));
-    var imgs = hero.querySelectorAll('.mp-hero__slide img');
-    imgs.forEach(function (img) {
-      // scale(1.08) — buffer so translateY never reveals the hero background
-      // (also gives extra photo margin for adaptive viewports)
-      img.style.transform = 'scale(1.08) translateY(' + (offset * 0.1275) + 'px)';
-    });
-  }
-  window.addEventListener('scroll', function () {
-    if (!raf) raf = requestAnimationFrame(update);
-  }, { passive: true });
-  update();
-}());
+// ─── Hero slides parallax — DISABLED (kept as no-op for history) ─────────────
+// Ранее на скролл двигались слайды hero-блока (scale + translateY). Отключено:
+// теперь картинки статичны, позиция кадрируется только через CSS object-position.
 
 
 // ─── About author parallax (matches media page card pattern) ─────────────────

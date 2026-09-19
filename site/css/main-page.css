@@ -162,9 +162,9 @@ body.home {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Crop shifted upward — image content appears lower in the frame,
-     leaving more sky/space at the top. JS adds scale(1.08) as headroom. */
-  object-position: center 25%;
+  /* Кадр смещён вниз — видна нижняя часть композиции.
+     Parallax отключён, поэтому scale/translateY больше не применяются. */
+  object-position: center 40%;
   display: block;
   will-change: transform;
   transform: scale(1.08);        /* fallback in case JS hasn't run yet */
@@ -340,6 +340,115 @@ body.home {
 }
 .mp-wallpapers .mp-cta {
   padding: 1.18vw 0 3.5vw;
+}
+
+
+/* ─────────────────────────────────────────────────────
+   BLOCK 2.1 — MOSAIC (video / image + centered text)
+   Media занимает ~1/3 viewport, текст центрируется по обеим осям
+   в оставшейся колонке. Без заголовков, минимальные вертикальные
+   отступы — блок стоит вплотную к соседним секциям.
+───────────────────────────────────────────────────── */
+.mp-mosaic {
+  display: flex;
+  align-items: stretch;
+  /* Симметричный mirror-layout: медиа и текст равной ширины (30vw каждый),
+     центрированы через justify-content. Такая композиция обеспечивает
+     ОДНИ И ТЕ ЖЕ вертикальные оси во всех 3 блоках (--vt и --tv):
+       ось A: 19.25vw   — левый край блока
+       ось B: 49.25vw   — граница левой колонки / начало gap
+       ось C: 50.75vw   — конец gap / начало правой колонки
+       ось D: 80.75vw   — правый край блока
+     В --tv (row-reverse) медиа и текст меняются местами, но оси совпадают. */
+  justify-content: center;
+  gap: 3vw;         /* вертикальная щель между медиа и текстом — 2x от 1.5vw */
+  padding: 1vw 0;
+}
+
+.mp-mosaic__media {
+  flex: 0 0 30vw;         /* равная ширина с текстовой колонкой — для совпадения gap-оси */
+  align-self: flex-start; /* фиксирует высоту по контенту, не растягивается на всю секцию */
+  background: #d9d9d9;
+}
+
+/* Оригинальные пропорции контента — без кропа.
+   width: 100% фиксирует ширину контейнера, height: auto сохраняет натуральное
+   соотношение сторон исходника (видео/картинка). */
+.mp-mosaic__video,
+.mp-mosaic__media img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Видео в блоке 1 (.mp-mosaic--vt) — принудительный кроп 3:2.
+   aspect-ratio задаёт бокс, object-fit: cover заполняет и обрезает края,
+   object-position: center — симметричный вертикальный кроп (равные срезы
+   сверху и снизу от натурального 16:9). */
+.mp-mosaic__video {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* YouTube-iframe не имеет натурального размера — фиксируем стандартную
+   16:9 пропорцию плеера. Ширина берётся от контейнера (33.33vw). */
+.mp-mosaic__media iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: block;
+  border: 0;
+}
+
+.mp-mosaic__text {
+  flex: 0 0 30vw;         /* фиксированная ширина = ширине медиа */
+  display: flex;
+  flex-direction: column; /* несколько <p> стекаются вертикально */
+  justify-content: center; /* вертикальный центр по колонке */
+  padding: 0;
+}
+
+.mp-mosaic__text p {
+  width: 100%;            /* p занимает всю колонку — text-align считается от её краёв */
+  font-family: var(--font-display);
+  font-size: 1.25vw;      /* Playfair body по типографической шкале проекта */
+  color: #303030;
+  line-height: 1.55;
+  text-align: left;       /* по умолчанию (--vt): текст «смотрит» на медиа слева */
+  margin: 0;
+}
+
+/* Абзацный отступ = одна пустая строка (line-height = 1.55 × 1.25vw) */
+.mp-mosaic__text p + p {
+  margin-top: 1.9375vw;
+}
+
+/* Реверс-вариант — текст справа от медиа-оси, поэтому text-align: right,
+   чтобы строки были прижаты к правому краю колонки (к медиа). */
+.mp-mosaic--tv .mp-mosaic__text p {
+  text-align: right;
+}
+
+/* Инлайн-ссылка в теле мозаичного блока — минималистичный underline,
+   цвет наследуется от текста, чтобы не спорить с монохромной палитрой */
+.mp-mosaic__link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+.mp-mosaic__link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Вариант с медиа слева / текст справа — использует базовые значения. */
+.mp-mosaic--vt {
+  /* пусто — базовая раскладка */
+}
+
+/* Вариант с медиа справа / текст слева — только реверс, всё остальное из базы. */
+.mp-mosaic--tv {
+  flex-direction: row-reverse;
 }
 
 
@@ -1075,4 +1184,47 @@ body.home {
   .mp-footer__payments { flex-direction: column; gap: 3vw; padding: 5vw 0 6vw; }
   .mp-footer__payments-label { font-size: 3.2vw; }
   .mp-footer__payments img { height: 7vw; }
+}
+
+/* ─────────────────────────────────────────────────────
+   MOSAIC blocks — MOBILE (≤768px)
+   Всегда стек-вертикаль: медиа сверху → текст снизу
+   (порядок одинаков для --vt и --tv: media → text → media → text).
+   Выключка текста всегда слева.
+───────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .mp-mosaic,
+  .mp-mosaic--tv {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;   /* жёстко центрирует детей по горизонтали */
+    gap: 4vw;
+    padding: 6vw 0;        /* горизонтальный padding убран — центровка через align-items */
+  }
+
+  .mp-mosaic__media {
+    flex: 0 0 auto;
+    width: 80vw;           /* 80vw медиа + равные поля 10vw слева/справа = чёткий центр */
+    align-self: center;    /* override десктопного flex-start */
+  }
+
+  .mp-mosaic__text {
+    flex: 0 0 auto;
+    width: 80vw;           /* та же ширина = левый край текста совпадает с левым краем медиа */
+    align-self: center;    /* та же ось центрирования */
+    display: block;        /* сбрасываем flex-центрирование десктопа */
+  }
+
+  /* Выключка слева во всех блоках, включая --tv */
+  .mp-mosaic__text p,
+  .mp-mosaic--tv .mp-mosaic__text p {
+    text-align: left;
+    font-size: 4vw;        /* Playfair, читаемый мобильный кегль */
+    line-height: 1.5;
+  }
+
+  /* Абзацный отступ пересчитан под мобильный кегль */
+  .mp-mosaic__text p + p {
+    margin-top: 5vw;
+  }
 }

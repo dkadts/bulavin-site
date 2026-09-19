@@ -28,6 +28,12 @@ e-com-raif/
 # Vercel local state
 .vercel/
 
+# Локальные preview-ассеты для мозаичных блоков — не коммитим,
+# они залиты в R2 public bucket bulavin-preview и подтягиваются через pub CDN.
+site/backstage-block-*.mp4
+site/mosaic-block-*.jpg
+site/mosaic-block-*.mp4
+
 # OS
 .DS_Store
 Thumbs.db
