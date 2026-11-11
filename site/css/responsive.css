@@ -1122,6 +1122,7 @@ body.is-menu-open { overflow: hidden; }
     --donation-border: 1px;
   }
   .pmod__donation-value { font-size: 14px; }
+  .pmod__android-note { font-size: 2.7vw; }
   .pmod__donation .pmod__donation-select {
     padding-inline: var(--donation-inset) calc(var(--donation-inset) + var(--space-md)) !important;
   }

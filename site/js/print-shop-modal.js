@@ -7,6 +7,8 @@
   var photoEl  = document.getElementById('psmodPhoto');
   var titleEl  = document.getElementById('psmodTitle');
   var descEl   = document.getElementById('psmodDesc');
+  var download = document.getElementById('psmodDownload');
+  var moreSection = document.getElementById('psmodMoreSection');
   var psCursor = document.getElementById('psCursor');
 
   if (!modal) return;
@@ -288,15 +290,24 @@
   // ── Open modal ──
   function openModal(photo, collection, collections) {
     currentCollections = collections;
+    if (download) {
+      download.hidden = true;
+      download.removeAttribute('href');
+    }
 
     var infoCol = modal.querySelector('.pmod__info-col');
     if (infoCol) infoCol.classList.add('pmod__info-col--switching');
     var _update = function() {
       if (photoEl) { photoEl.src = photo.src || ''; photoEl.alt = photo.title || ''; }
       if (titleEl) titleEl.textContent = photo.title || '';
+      if (download && photo.downloadUrl) {
+        download.href = photo.downloadUrl;
+        download.hidden = false;
+      }
       var descs = window.PHOTO_DESCRIPTIONS || {};
       if (descEl) {
-        descEl.textContent = descs[photo.id] ||
+        descEl.classList.toggle('pmod__desc-text--expanded', Boolean(collection.desc));
+        descEl.textContent = descs[photo.id] || photo.desc || collection.desc ||
           'Fine art photographic print by Yaroslav Bulavin. Printed on premium archival paper. Available in multiple formats and sizes.';
       }
       if (infoCol) infoCol.classList.remove('pmod__info-col--switching');
@@ -324,6 +335,7 @@
             src:             p.src,
             price:           p.price,
             desc:            p.desc,
+            downloadUrl:     p.downloadUrl,
             collection:      col.id,
             collectionLabel: col.label,
             collectionObj:   col
@@ -341,6 +353,7 @@
     otherCol = otherCol.sort(function () { return Math.random() - 0.5; }).slice(0, 10);
 
     resizeHandlers.length = 0;
+    if (moreSection) moreSection.hidden = sameCol.length === 0;
     var r1 = buildPhotoCarousel('psmodMoreStage', 'psmodMoreTrack', 'psmodMoreDots', sameCol);
     var r2 = buildPhotoCarousel('psmodSuggStage', 'psmodSuggTrack', 'psmodSuggDots', otherCol);
     if (r1) resizeHandlers.push(r1);

@@ -3,6 +3,8 @@
 // Физические принты — приватная копия не нужна, заказ через WhatsApp/Telegram.
 var R2_PRINTS = 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/';
 
+var R2_PRINT_DOWNLOADS = 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/print-downloads/';
+
 window.PHOTOS_DATA = {
   filters: [
     { id: 'northern-lights', label: 'Northern Lights' },
@@ -13,7 +15,8 @@ window.PHOTOS_DATA = {
     { id: 'belgrade',        label: 'Belgrade' },
     { id: 'montenegro',      label: 'Montenegro' },
     { id: 'nature-portraits',label: 'Nature Portraits' },
-    { id: 'russian-north',   label: 'Russian North' }
+    { id: 'russian-north',   label: 'Russian North' },
+    { id: 'sve-mir',         label: 'SVE MIR' }
   ],
   collections: [
 
@@ -297,6 +300,42 @@ window.PHOTOS_DATA = {
         { layout: 'full', photos: [
           { id: 'north_05_leviathan', title: 'Leviathan',
             src: R2_PRINTS + 'north_05_leviathan.webp' }
+        ]}
+      ]
+    },
+    {
+      id: 'sve-mir',
+      label: 'SVE MIR',
+      desc: window.WALLPAPERS_DATA?.items.find(function (item) { return item.collection === 'sve-mir'; })?.desc,
+      rows: [
+        { layout: 'full', photos: [
+          { id: 'sve-mir-print', title: 'SVE MIR',
+            src: R2_PRINTS + 'sve-mir.webp',
+            downloadUrl: R2_PRINT_DOWNLOADS + 'sve-mir.jpg' }
+        ]},
+        { layout: 'h-h', photos: [
+          { id: 'sve-mir-15-march-01', title: '15 March 01',
+            src: R2_PRINTS + 'sve-mir-15-march-01.webp',
+            downloadUrl: R2_PRINT_DOWNLOADS + 'sve-mir-15-march-01.jpg' },
+          { id: 'sve-mir-15-march-02', title: '15 March 02',
+            src: R2_PRINTS + 'sve-mir-15-march-02.webp',
+            downloadUrl: R2_PRINT_DOWNLOADS + 'sve-mir-15-march-02.jpg' }
+        ]},
+        { layout: 'h-h', photos: [
+          { id: 'sve-mir-15-march-03', title: '15 March 03',
+            src: R2_PRINTS + 'sve-mir-15-march-03.webp',
+            downloadUrl: R2_PRINT_DOWNLOADS + 'sve-mir-15-march-03.jpg' },
+          { id: 'sve-mir-15-march-04', title: '15 March 04',
+            src: R2_PRINTS + 'sve-mir-15-march-04.webp',
+            downloadUrl: R2_PRINT_DOWNLOADS + 'sve-mir-15-march-04.jpg' }
+        ]},
+        { layout: 'h-h', photos: [
+          { id: 'sve-mir-15-march-05', title: '15 March 05',
+            src: R2_PRINTS + 'sve-mir-15-march-05.webp',
+            downloadUrl: R2_PRINT_DOWNLOADS + 'sve-mir-15-march-05.jpg' },
+          { id: 'sve-mir-25-oct-2026', title: '25 Oct 2026',
+            src: R2_PRINTS + 'sve-mir-25-oct-2026.webp',
+            downloadUrl: R2_PRINT_DOWNLOADS + 'sve-mir-25-oct-2026.jpg' }
         ]}
       ]
     }
