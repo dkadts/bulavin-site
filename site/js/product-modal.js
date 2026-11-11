@@ -26,7 +26,6 @@
   var addBtn       = document.getElementById('pmodAddBtn');
   var scrollEl     = document.getElementById('pmodScroll');
   var colNavEl     = document.getElementById('pmodColNav');
-  var bsPh         = document.getElementById('pmodBsPh');
   var bsWrap       = document.getElementById('pmodBsWrap');
   var lightbox     = document.getElementById('pmodLightbox');
   var lightboxImg  = document.getElementById('pmodLightboxImg');
@@ -35,6 +34,12 @@
   var vidOverlayV  = document.getElementById('pmodVidOverlayV');
   var vidOverlayX  = document.getElementById('pmodVidOverlayClose');
   if (!modal) return;
+  var freeActions = document.getElementById('pmodFreeActions');
+  var donationAmount = document.getElementById('pmodDonationAmount');
+  var donationValue = document.getElementById('pmodDonationValue');
+  var freeDownload = document.getElementById('pmodFreeDownload');
+  var paidDelivery = document.getElementById('pmodPaidDelivery');
+  var freeDelivery = document.getElementById('pmodFreeDelivery');
 
   // ── Description read-more toggle ──
   if (descToggle && descEl) {
@@ -93,6 +98,7 @@
   }
   function priceMarkupFor(itemId) {
     var base = itemBasePrice(itemId);
+    if (base === 0) return 'Free';
     var cart = window.CART;
     var cartHas    = cart && cart.count() > 0;
     var thisInCart = cart && cart.has(itemId);
@@ -105,6 +111,7 @@
   }
   function ccardPriceMarkupFor(itemId) {
     var base = itemBasePrice(itemId);
+    if (base === 0) return 'Free';
     var cart = window.CART;
     var cartHas    = cart && cart.count() > 0;
     var thisInCart = cart && cart.has(itemId);
@@ -405,7 +412,7 @@
         var row2 = document.createElement('div');
         row2.className = 'pmod__ccard-row';
         row2.innerHTML =
-          '<span class="pmod__ccard-coll">collection: ' + item.collection + '</span>' +
+          '<span class="pmod__ccard-coll">collection: ' + (item.freeDownload ? '<span style="text-transform:uppercase">SVE MIR</span>' : item.collection) + '</span>' +
           (item.badge ? '<span class="pmod__ccard-badge">' + item.badge + '</span>' : '');
 
         foot.appendChild(row1);
@@ -638,21 +645,27 @@
         });
       }
 
-      // Restore cart button state for this item
+      if (freeActions) {
+        freeActions.hidden = !item.freeDownload;
+        paidDelivery.hidden = !!item.freeDownload;
+        freeDelivery.hidden = !item.freeDownload;
+        freeDownload.checked = false;
+        donationAmount.disabled = false;
+        donationAmount.value = item.freeDownload && window.CART && window.CART.has(item.id)
+          ? String(window.CART.priceOf(item.id)) : '';
+      }
       updateCartBtn(item.id);
 
       // Backstage photos — per collection; up to N side-by-side. If no
       // backstages for this collection, show "coming soon" placeholder.
       var bsFiles = BACKSTAGES[item.collection];
       if (bsWrap) {
-        /* Clear any previously-injected <img> — keep the placeholder <span> */
+        /* Clear images from the previous product. */
         var oldImgs = bsWrap.querySelectorAll('.pmod__backstage-img');
         for (var bi = 0; bi < oldImgs.length; bi++) oldImgs[bi].remove();
 
         if (bsFiles && bsFiles.length) {
           bsWrap.style.display = '';
-          bsWrap.classList.remove('pmod__backstage--empty');
-          if (bsPh) bsPh.style.display = 'none';
           /* Inject one <img> per file. Click handled via delegation below. */
           for (var bj = 0; bj < bsFiles.length; bj++) {
             var img = document.createElement('img');
@@ -663,10 +676,7 @@
             bsWrap.appendChild(img);
           }
         } else {
-          /* No backstages — show placeholder in a compact grey box */
-          bsWrap.style.display = '';
-          bsWrap.classList.add('pmod__backstage--empty');
-          if (bsPh) bsPh.style.display = '';
+          bsWrap.style.display = 'none';
         }
       }
 
@@ -766,11 +776,20 @@
   function updateCartBtn(id) {
     if (!addBtn) return;
     var inCart = window.CART ? window.CART.has(id) : false;
+    if (currentItem && currentItem.freeDownload && freeActions) {
+      donationValue.textContent = freeDownload.checked ? '' : donationAmount.options[donationAmount.selectedIndex].text;
+      if (freeDownload.checked || !donationAmount.value) {
+        addBtn.textContent = freeDownload.checked ? 'Download' : 'Donate';
+        addBtn.classList.remove('pmod__add-to-cart--in-cart');
+        return;
+      }
+      inCart = inCart && window.CART.priceOf(id) === Number(donationAmount.value);
+    }
     if (inCart) {
-      addBtn.textContent = '✓ in cart';
+      addBtn.textContent = '✓ In cart';
       addBtn.classList.add('pmod__add-to-cart--in-cart');
     } else {
-      addBtn.textContent = 'add to cart';
+      addBtn.textContent = 'Add to cart';
       addBtn.classList.remove('pmod__add-to-cart--in-cart');
     }
   }
@@ -790,15 +809,40 @@
     if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
   }
 
+  if (freeActions) {
+    donationAmount.addEventListener('change', function () { updateCartBtn(currentItem.id); });
+    freeDownload.addEventListener('change', function () {
+      if (freeDownload.checked) donationAmount.value = '';
+      donationAmount.disabled = freeDownload.checked;
+      updateCartBtn(currentItem.id);
+    });
+  }
+
   if (addBtn) {
     addBtn.addEventListener('click', function () {
       if (!currentItem) return;
-      var wasInCart = window.CART ? window.CART.has(currentItem.id) : false;
+      var item = currentItem;
+      var wasInCart = window.CART ? window.CART.has(item.id) : false;
+      if (item.freeDownload && freeActions) {
+        if (freeDownload.checked) {
+          window.location.href = '/api/download-wallpaper?id=' + encodeURIComponent(item.id);
+          return;
+        }
+        if (!donationAmount.value) {
+          donationAmount.focus();
+          return;
+        }
+        item = Object.assign({}, item, { price: donationAmount.value + ' €', category: 'SVE MIR donation' });
+        if (wasInCart && window.CART.priceOf(item.id) !== Number(donationAmount.value)) {
+          window.CART.remove(item.id);
+          wasInCart = false;
+        }
+      }
       if (window.CART) {
         if (wasInCart) {
           window.CART.remove(currentItem.id);
         } else {
-          window.CART.add(currentItem);
+          window.CART.add(item);
         }
       }
       updateCartBtn(currentItem.id);

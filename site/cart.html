@@ -66,7 +66,7 @@
 <main class="page cart-page">
 
   <!-- ── Cart Table ── -->
-  <section class="cart-section">
+  <section class="cart-section" id="cartSection">
 
     <p class="cart-promo">One wallpaper at full price · each additional <strong>−€2 off</strong>. Your support keeps the original creative work of the author alive.</p>
 
@@ -211,7 +211,7 @@
 </main>
 
 <script src="js/media-protect.js?v=1"></script>
-<script src="data/wallpapers.js"></script>
+<script src="data/wallpapers.js?v=sve-mir"></script>
 <script src="js/cart-state.js"></script>
 <script src="js/cart-badge.js"></script>
 <script src="js/smooth-scroll.js"></script>
@@ -229,6 +229,16 @@
 <script>
 (function () {
   var cart = window.CART;
+  function checkoutDetails() {
+    var itemIds = Object.keys(cart.items);
+    var donations = {};
+    itemIds.filter(isDonation).sort().forEach(function (id) { donations[id] = cart.priceOf(id); });
+    return { itemIds: itemIds, donations: donations, buyerEmail: emailInput.value.trim() };
+  }
+
+  function isDonation(id) {
+    return cart.items[id].item.category === 'SVE MIR donation';
+  }
   if (!cart) return;
 
   /* ── Path encoder — passthrough for absolute R2/HTTP(S) URLs, otherwise per-segment ── */
@@ -276,6 +286,7 @@
 
   /* Parse the "N €" price stored on each item in WALLPAPERS_DATA */
   function itemBasePrice(itemId) {
+    if (cart.items[itemId] && isDonation(itemId)) return cart.priceOf(itemId);
     var data = window.WALLPAPERS_DATA;
     if (!data || !data.items) return 0;
     for (var i = 0; i < data.items.length; i++) {
@@ -318,7 +329,7 @@
      Matches api/catalog.js computeTotal exactly. */
   function sortedIdsByPriceDesc() {
     return Object.keys(cart.items).sort(function (a, b) {
-      return itemBasePrice(b) - itemBasePrice(a);
+      return Number(isDonation(a)) - Number(isDonation(b)) || itemBasePrice(b) - itemBasePrice(a);
     });
   }
   function computeTotalFromCart() {
@@ -326,7 +337,7 @@
     if (ids.length === 0) return 0;
     var total = itemBasePrice(ids[0]);
     for (var i = 1; i < ids.length; i++) {
-      total += extraPrice(itemBasePrice(ids[i]));
+      total += isDonation(ids[i]) ? itemBasePrice(ids[i]) : extraPrice(itemBasePrice(ids[i]));
     }
     return total;
   }
@@ -371,7 +382,7 @@
 
     var empty   = n === 0;
     var noEmail = !isEmailValid();
-    var blocked = empty || noEmail || sub < MIN_ORDER;
+    var blocked = noEmail || empty || (sub < MIN_ORDER && !ids.some(isDonation));
     if (payContainer) {
       payContainer.style.opacity       = blocked ? '0.35' : '';
       payContainer.style.pointerEvents = blocked ? 'none' : '';
@@ -425,7 +436,7 @@
     var priceCol = document.createElement('div');
     priceCol.className = 'ct-col--price';
     var basePrice = itemBasePrice(id);
-    if (index === 0) {
+    if (index === 0 || isDonation(id)) {
       var priceEl = document.createElement('span');
       priceEl.className   = 'cart-item-price';
       priceEl.textContent = fmt(basePrice);
@@ -529,7 +540,7 @@
     var collOrder = [];
     for (var i = 0; i < data.items.length; i++) {
       var it = data.items[i];
-      if (cartIds[it.id]) continue;
+      if (it.freeDownload || cartIds[it.id]) continue;
       if (!byCollection[it.collection]) {
         byCollection[it.collection] = [];
         collOrder.push(it.collection);
@@ -666,7 +677,7 @@
     var collOrder = [];
     for (var k = 0; k < data.items.length; k++) {
       var it = data.items[k];
-      if (cart.items[it.id]) continue;
+      if (it.freeDownload || cart.items[it.id]) continue;
       if (shown[it.id]) continue;
       if (!byCollection[it.collection]) {
         byCollection[it.collection] = [];
@@ -729,32 +740,48 @@
 
   function renderPayPalButtons() {
     if (!window.paypal || !window.paypal.Buttons) return;
+    var donationOrders = new Map();
     window.paypal.Buttons({
       style: { layout: 'horizontal', color: 'black', shape: 'pill', label: 'pay', tagline: false, height: 45 },
 
       createOrder: function (data, actions) {
-        var ids = Object.keys(cart.items || {});
+        var checkout = checkoutDetails();
+        var ids = checkout.itemIds;
         if (ids.length === 0) return Promise.reject(new Error('empty cart'));
         var total = computeTotalFromCart();
-        if (total < MIN_ORDER) return Promise.reject(new Error('below minimum'));
+        var hasDonation = Object.keys(checkout.donations).length > 0;
+        if (!hasDonation && total < MIN_ORDER) return Promise.reject(new Error('below minimum'));
         if (!requireGatePasses()) return Promise.reject(new Error('gate failed'));
+        var unit = {
+          amount: { value: total.toFixed(2), currency_code: 'EUR' },
+          description: 'Yaroslav Bulavin — video wallpapers (' + ids.length + ' items)',
+        };
+        if (hasDonation) {
+          unit.custom_id = 'wallpaper-donation:' + Object.entries(checkout.donations).map(function (entry) {
+            return entry.join('=');
+          }).join(',');
+        }
         return actions.order.create({
-          purchase_units: [{
-            amount:      { value: total.toFixed(2), currency_code: 'EUR' },
-            description: 'Yaroslav Bulavin — video wallpapers (' + ids.length + ' items)',
-          }],
+          purchase_units: [unit],
           application_context: { shipping_preference: 'NO_SHIPPING' },
+        }).then(function (orderId) {
+          donationOrders.set(orderId, checkout);
+          return orderId;
         });
       },
 
       onApprove: function (data, actions) {
         showStatus('Processing…', 'info');
-        var ids   = Object.keys(cart.items || {});
-        var email = (emailInput && emailInput.value || '').trim();
-        return fetch(API_VERIFY, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body:    JSON.stringify({ paypalOrderId: data.orderID, itemIds: ids, buyerEmail: email }),
+        var checkout = donationOrders.get(data.orderID);
+        if (!checkout) return Promise.reject(new Error('Missing checkout order'));
+        checkout.paypalOrderId = data.orderID;
+        var capture = Object.keys(checkout.donations).length ? actions.order.capture() : Promise.resolve();
+        return capture.then(function () {
+          return fetch(API_VERIFY, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(checkout),
+          });
         })
           .then(function (r) {
             return r.json().then(function (j) { return { ok: r.ok, body: j }; });
@@ -762,7 +789,8 @@
           .then(function (res) {
             if (res.ok && res.body && res.body.success) {
               showStatus('✓ Payment received. Download links sent to your email (valid 48 h).', 'ok');
-              cart.clear();
+              donationOrders.delete(data.orderID);
+              checkout.itemIds.forEach(function (id) { if (cart.has(id)) cart.remove(id); });
               renderCart();
               window.updateCartBadge && window.updateCartBadge();
             } else {
@@ -791,27 +819,30 @@
      and returns { gatewayUrl, fields }. We build a form and submit
      — browser navigates to the UPC gateway secure page. */
   function raifCheckoutClick() {
+    if (raifBtn.disabled) return;
     hideStatus();
-    var ids = Object.keys(cart.items || {});
-    if (ids.length === 0) { showStatus('Your cart is empty.', 'error'); return; }
+    var checkout = checkoutDetails();
+    if (checkout.itemIds.length === 0) { showStatus('Your cart is empty.', 'error'); return; }
     var total = computeTotalFromCart();
-    if (total < MIN_ORDER) { showStatus('Order below minimum (€' + MIN_ORDER + ').', 'error'); return; }
+    if (!Object.keys(checkout.donations).length && total < MIN_ORDER) { showStatus('Order below minimum (€' + MIN_ORDER + ').', 'error'); return; }
     if (!requireGatePasses()) return;
 
+    raifBtn.disabled = true;
     raifBtn.setAttribute('aria-disabled', 'true');
     showStatus('Redirecting to secure card page…', 'info');
 
-    var email = (emailInput && emailInput.value || '').trim();
+    var email = checkout.buyerEmail;
     fetch(API_RAIF, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ itemIds: ids, buyerEmail: email }),
+      body: JSON.stringify(checkout),
     })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
       .then(function (res) {
         if (!res.ok || !res.body || !res.body.gatewayUrl || !res.body.fields) {
           var msg = (res.body && res.body.error) || 'Checkout init failed';
           showStatus('Error: ' + msg, 'error');
+          raifBtn.disabled = false;
           raifBtn.removeAttribute('aria-disabled');
           return;
         }
@@ -837,6 +868,7 @@
       })
       .catch(function (e) {
         showStatus('Network error. Please try again.', 'error');
+        raifBtn.disabled = false;
         raifBtn.removeAttribute('aria-disabled');
         console.error('[raif-checkout]', e);
       });

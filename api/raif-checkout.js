@@ -11,12 +11,12 @@
  *   4. Build datastring per UPC spec (auto-realization, no Delay/Alt fields, empty SD):
  *        `${MID};${TID};${PurchaseTime};${OrderID};${Currency};${TotalAmount};;`
  *   5. Sign with RSA-SHA1 using RAIF_PRIVATE_KEY_PEM → base64
- *   6. Insert pending order into Supabase (raif_order_id UNIQUE)
+ *   6. Insert order awaiting payment into Supabase (raif_order_id UNIQUE)
  *   7. Return form fields to the client — client auto-submits POST to gatewayUrl
  */
 
 const crypto = require('crypto');
-const { PRICES, MIN_ORDER_EUR, computeTotal } = require('./catalog');
+const { MIN_ORDER_EUR, checkoutPricing } = require('./catalog');
 const { createClient } = require('@supabase/supabase-js');
 
 const supabase = createClient(
@@ -89,16 +89,10 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const { itemIds, buyerEmail } = req.body || {};
-
-    if (!Array.isArray(itemIds) || itemIds.length === 0) {
-      return res.status(400).json({ error: 'itemIds required' });
-    }
-    for (const id of itemIds) {
-      if (typeof id !== 'string' || !PRICES[id]) {
-        return res.status(400).json({ error: `Unknown item: ${id}` });
-      }
-    }
+    const { itemIds, buyerEmail, donations, donationAmount } = req.body || {};
+    const pricing = checkoutPricing(itemIds, donations, donationAmount);
+    if (!pricing) return res.status(400).json({ error: 'Invalid cart items or donation' });
+    const { donation } = pricing;
 
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     let email = null;
@@ -111,8 +105,8 @@ module.exports = async function handler(req, res) {
     }
     if (!email) return res.status(400).json({ error: 'buyerEmail required' });
 
-    const totalEur = computeTotal(itemIds);
-    if (totalEur < MIN_ORDER_EUR) {
+    const totalEur = pricing.total;
+    if (!donation && totalEur < MIN_ORDER_EUR) {
       return res.status(400).json({ error: `Below minimum order (${MIN_ORDER_EUR} €)` });
     }
     const { amountMinor: totalMinor, chargedInRsd } = convertForGateway(totalEur);
@@ -129,7 +123,9 @@ module.exports = async function handler(req, res) {
       buyer_email:   email,
       items:         itemIds,
       total_eur:     totalEur,
-      status:        'pending',
+      // The buyer has explicitly started card checkout. The bank notification
+      // will move this to paid/failed; stale attempts are expired by raif-expire.
+      status:        'awaiting_payment',
       provider:      'raiffeisen',
     });
     if (dbError && dbError.code !== '23505') {

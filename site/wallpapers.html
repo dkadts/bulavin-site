@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/main-page.css">
   <link rel="stylesheet" href="css/wallpapers.css">
-  <link rel="stylesheet" href="css/product-modal.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/product-modal.css?v=sve-connected">
+  <link rel="stylesheet" href="css/responsive.css?v=sve-connected">
   <link rel="stylesheet" href="css/page-transition.css">
   <script defer src="js/mobile-menu.js"></script>
 </head>
@@ -113,14 +113,26 @@
             Personal, non-commercial use only on your own devices (phones, PCs, TVs). Non-exclusive, non-transferable license — full copyright remains with Yaroslav Bulavin. See <a href="terms-of-service.html">Terms of Service</a>.
           </div>
           <div class="pmod__acc-panel" data-panel="del">
-            Digital delivery — a secure download link is sent to your email immediately after payment confirmation. All sales are final (digital goods, no refunds). Technical support: <a href="mailto:yasastudios@gmail.com">yasastudios@gmail.com</a> within 24–48h. See <a href="refund-and-cancellation-policy.html">Refund Policy</a>.
+            <span id="pmodPaidDelivery">Digital delivery — a secure download link is sent to your email immediately after payment confirmation. All sales are final (digital goods, no refunds). Technical support: <a href="mailto:yasastudios@gmail.com">yasastudios@gmail.com</a> within 24–48h. See <a href="refund-and-cancellation-policy.html">Refund Policy</a>.</span>
+            <span id="pmodFreeDelivery" hidden>Download the high-resolution MP4 directly. If you donate, a download link will also be sent to your email.</span>
           </div>
         </div>
-        <div class="pmod__backstage" id="pmodBsWrap">
-          <!-- JS injects <img class="pmod__backstage-img"> per file; falls back to placeholder if none -->
-          <span class="pmod__backstage-ph" id="pmodBsPh">coming soon</span>
+        <div class="pmod__backstage" id="pmodBsWrap"></div>
+        <div class="pmod__donation" id="pmodFreeActions" hidden>
+          <label class="pmod__donation-label" for="pmodDonationAmount">Donation amount</label>
+          <div class="pmod__donation-field">
+            <select id="pmodDonationAmount" class="pmod__add-to-cart pmod__donation-select">
+              <option value="">Choose amount</option>
+              <option value="5">€5</option>
+              <option value="10">€10</option>
+              <option value="15">€15</option>
+              <option value="20">€20</option>
+            </select>
+            <span class="pmod__donation-value" id="pmodDonationValue" aria-hidden="true">Choose amount</span>
+          </div>
+          <label class="pmod__donation-label pmod__donation-checkbox"><input type="checkbox" id="pmodFreeDownload"><span>Download for free</span></label>
         </div>
-        <button class="pmod__add-to-cart" id="pmodAddBtn">add to cart</button>
+        <button class="pmod__add-to-cart" id="pmodAddBtn">Add to cart</button>
       </div>
 
     </div>
@@ -244,13 +256,13 @@
 <div class="pmod__cursor" id="psCursor"></div>
 
 <script src="js/media-protect.js?v=1"></script>
-<script src="data/wallpapers.js"></script>
+<script src="data/wallpapers.js?v=sve-mir"></script>
 <script src="js/cart-state.js"></script>
 <script src="js/cart-badge.js"></script>
 <script src="js/main.js"></script>
 <script src="js/main-page.js"></script>
-<script src="js/wallpapers.js"></script>
-<script src="js/product-modal.js?v=43"></script>
+<script src="js/wallpapers.js?v=sve-mir"></script>
+<script src="js/product-modal.js?v=sve-center"></script>
 <script src="js/social.js"></script>
 
 <div class="pmod__lightbox" id="pmodLightbox" role="dialog" aria-modal="true" aria-label="Full size photo">

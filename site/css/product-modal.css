@@ -223,7 +223,8 @@
 
 /* ── Description ── */
 /* Label — Gilroy at mp-pill standard size */
-.pmod__desc-label {
+.pmod__desc-label,
+.pmod__donation-label {
   font-family: var(--font-ui);
   font-size: 0.948vw;
   font-weight: 400;
@@ -313,6 +314,136 @@
 .pmod__tab--active:hover {
   background: #303030 !important;
   color: #F2F2F2 !important;
+}
+
+.pmod__info-col:has(.pmod__donation:not([hidden])) .pmod__acc {
+  margin-bottom: max(0px, calc(1.875vw - var(--space-md)));
+}
+
+.pmod__donation:not([hidden]) {
+  --donation-gap: calc(var(--space-sm) + var(--space-2xs));
+  display: grid;
+  gap: var(--donation-gap);
+  margin-bottom: var(--donation-gap);
+}
+
+.pmod__donation .pmod__donation-label,
+.pmod__donation .pmod__donation-select {
+  margin: 0;
+}
+
+.pmod__donation-field {
+  --donation-inset: 2.1vw;
+  --donation-radius: 1.04vw;
+  --donation-border: 0.08vw;
+  position: relative;
+}
+
+.pmod__donation-field::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: var(--donation-inset);
+  inset-block: 0;
+  margin-block: auto;
+  inline-size: var(--space-sm);
+  block-size: var(--space-xs);
+  background: var(--ink);
+  clip-path: polygon(0 0, 50% 72%, 100% 0, 100% 25%, 50% 100%, 0 25%);
+  pointer-events: none;
+}
+
+.pmod__donation .pmod__donation-select {
+  appearance: none;
+  display: block;
+  padding-inline: var(--donation-inset) calc(var(--donation-inset) + var(--space-md));
+}
+
+.pmod__donation .pmod__donation-field .pmod__donation-select { color: transparent !important; }
+.pmod__donation-select option { color: var(--ink); background: white; }
+
+@supports (appearance: base-select) and selector(::picker(select)) {
+  .pmod__donation .pmod__donation-select,
+  .pmod__donation-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .pmod__donation-select::picker-icon { display: none; }
+
+  .pmod__donation .pmod__donation-field .pmod__donation-select:open {
+    background: white !important;
+    border-bottom-color: transparent;
+    border-radius: var(--donation-radius) var(--donation-radius) 0 0 !important;
+  }
+
+  .pmod__donation-select::picker(select) {
+    position-area: block-end;
+    position-try-fallbacks: none;
+    inline-size: anchor-size(width);
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    background: white;
+    color: var(--ink);
+    border: var(--donation-border) solid #303030;
+    border-top: 0;
+    border-radius: 0 0 var(--donation-radius) var(--donation-radius);
+    overflow: auto;
+  }
+
+  .pmod__donation-select option {
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .pmod__donation-select option:hover {
+    background: var(--ink);
+    color: white;
+  }
+}
+
+.pmod__donation-value {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--donation-inset);
+  align-content: center;
+  font-family: var(--font-ui);
+  font-size: 0.948vw;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .pmod__donation .pmod__donation-select:enabled:hover:not(:open) {
+    background: #303030 !important;
+  }
+
+  .pmod__donation-select:enabled:hover:not(:open) + .pmod__donation-value {
+    color: var(--light);
+  }
+
+  .pmod__donation-field:has(.pmod__donation-select:enabled:hover:not(:open))::after {
+    background: var(--light);
+  }
+}
+.pmod__donation-value,
+.pmod__donation-checkbox span {
+  line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.pmod__donation-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  cursor: pointer;
+}
+
+.pmod__donation-checkbox input {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  margin: 0;
+  accent-color: var(--ink);
 }
 
 /* ── Add to cart — mp-pill style ── */
