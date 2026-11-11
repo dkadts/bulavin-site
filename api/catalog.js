@@ -23,8 +23,41 @@ const PRICES = {
   bb01: 8, bb02: 8, bb03: 8, bb04: 8,
 };
 
+const FREE_WALLPAPERS = Object.freeze({
+  sv01: 'Svemir I',
+  sv02: 'Svemir II',
+  sv03: 'Stars I',
+  sv04: 'Stars II',
+  sv05: 'Silence',
+  sv06: 'Svemir III',
+});
+const DONATION_AMOUNTS = [5, 10, 15, 20];
+
+function isFreeWallpaper(id) {
+  return typeof id === "string" && Object.hasOwn(FREE_WALLPAPERS, id);
+}
+
+function checkoutPricing(itemIds, donations = {}, donationAmount) {
+  if (!Array.isArray(itemIds) || !itemIds.length || new Set(itemIds).size !== itemIds.length) return null;
+  if (donationAmount !== undefined) {
+    if (itemIds.length !== 1 || !isFreeWallpaper(itemIds[0]) || Object.keys(donations || {}).length) return null;
+    donations = { [itemIds[0]]: donationAmount };
+  }
+  if (!donations || typeof donations !== "object" || Array.isArray(donations)) return null;
+  const freeIds = itemIds.filter(isFreeWallpaper).sort();
+  const paidIds = itemIds.filter(id => !isFreeWallpaper(id));
+  if (paidIds.some(id => typeof id !== "string" || !Object.hasOwn(PRICES, id))) return null;
+  if (Object.keys(donations).length !== freeIds.length ||
+      freeIds.some(id => !Object.hasOwn(donations, id) || !DONATION_AMOUNTS.includes(donations[id]))) return null;
+  const donationTotal = freeIds.reduce((total, id) => total + donations[id], 0);
+  const total = computeTotal(paidIds) + donationTotal;
+  return { total, donation: freeIds.length > 0,
+    customId: "wallpaper-donation:" + freeIds.map(id => id + "=" + donations[id]).join(",") };
+}
+
 /** Отображаемое имя товара для email — синхронизировано с wallpapers.js title. */
 const TITLES = {
+  ...FREE_WALLPAPERS,
   wr01: 'Tiger Waves I',      wr02: 'Tiger Waves II',
   wr03: 'Neon Pink Waves III', wr04: 'Neon Pink Waves IV',
   wr05: 'Golden Waves V',     wr06: 'Golden Waves VI',
@@ -76,4 +109,4 @@ function r2Path(id) {
   return `full/${id}.mp4`;
 }
 
-module.exports = { PRICES, TITLES, MIN_ORDER_EUR, DOWNLOAD_TTL_SECONDS, r2Path, EXTRA_DISCOUNT, computeTotal };
+module.exports = { PRICES, TITLES, MIN_ORDER_EUR, DOWNLOAD_TTL_SECONDS, r2Path, EXTRA_DISCOUNT, computeTotal, isFreeWallpaper, checkoutPricing };

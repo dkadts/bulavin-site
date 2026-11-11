@@ -20,7 +20,7 @@
  * TranCode "000" = authorised. Anything else = failure.
  *
  * Side effects on success:
- *   1. Mark the corresponding pending order in Supabase as `paid`
+ *   1. Mark the corresponding awaiting order in Supabase as `paid`
  *   2. Generate R2 presigned URLs (48 h)
  *   3. Send email with links via Resend
  *   4. Reply "approve"
@@ -29,7 +29,7 @@
 
 const crypto = require('crypto');
 const {
-  PRICES, TITLES, DOWNLOAD_TTL_SECONDS, r2Path, computeTotal,
+  TITLES, DOWNLOAD_TTL_SECONDS, r2Path, computeTotal, isFreeWallpaper,
 } = require('./catalog');
 const {
   buildReceiptEmail, formatPurchaseTime, maskCard, formatAmount,
@@ -134,17 +134,18 @@ module.exports = async function handler(req, res) {
 
   // 2. TranCode 000 = authorised
   if (p.TranCode !== '000') {
-    // Mark order as failed but do NOT deliver
+    // Mark an unfinished order as failed but do NOT overwrite a paid order.
     if (p.OrderID) {
       await supabase.from('orders')
         .update({ status: 'failed', raif_tran_code: p.TranCode })
-        .eq('raif_order_id', p.OrderID);
+        .eq('raif_order_id', p.OrderID)
+        .in('status', ['pending', 'awaiting_payment']);
     }
     return replyPlainText(res, 'approve', `tran_code ${p.TranCode}`);  // ack failure notification
   }
 
   try {
-    // 3. Fetch pending order, sanity-check amount/currency
+    // 3. Fetch order awaiting a result, sanity-check amount/currency
     const { data: order, error: fetchErr } = await supabase.from('orders')
       .select('id, items, buyer_email, total_eur, status, raif_approval_code')
       .eq('raif_order_id', p.OrderID)
@@ -161,8 +162,10 @@ module.exports = async function handler(req, res) {
     }
 
     // Verify amount matches (defence-in-depth vs tampering)
-    const expectedMinor = expectedAmountMinor(computeTotal(order.items));
-    if (String(expectedMinor) !== String(p.TotalAmount)) {
+    const savedTotal = Number(order.total_eur);
+    const donation = order.items.some(isFreeWallpaper);
+    const expectedMinor = expectedAmountMinor(donation ? savedTotal : computeTotal(order.items));
+    if (String(expectedMinor) !== String(p.TotalAmount) || (donation && String(p.Currency) !== CURRENCY)) {
       console.warn('[raif-notify] amount mismatch', { expectedMinor, got: p.TotalAmount });
       return replyPlainText(res, 'reverse', 'amount mismatch');
     }
@@ -194,7 +197,7 @@ module.exports = async function handler(req, res) {
     //    Card amount shows RSD as charged + EUR equivalent for the buyer's reference.
     const amountLine = p.Currency === '978'
       ? formatAmount(p.TotalAmount, '978')
-      : `${formatAmount(p.TotalAmount, p.Currency)} <span style="color:#888">(≈ € ${order.total_eur.toFixed(2)})</span>`;
+      : `${formatAmount(p.TotalAmount, p.Currency)} <span style="color:#888">(≈ € ${savedTotal.toFixed(2)})</span>`;
 
     const { html, text } = buildReceiptEmail({
       itemIds: order.items,

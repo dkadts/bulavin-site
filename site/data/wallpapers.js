@@ -9,6 +9,8 @@
 
   var WAVES_LOC = '\n\nShot with telescope during the white nights on lake Ladoga, Russia, 2020.';
 
+  var SVE_MIR_DESC = "March 15, 2025, the largest student protest in the history of Serbia. Yaroslav Bulavin, a Russian citizen living in Serbia, used a drone to make a historical video chronicle and a famous panoramic picture called \"Sve Mir\", which captures the minutes of silence on Slavia Square. Shortly after this shooting, Yaroslav was banned from entering Serbia for a year. Now he returned and continues to live and work in Belgrade.\n\nYaroslav shared all the materials, and you can download or print it for free. But If you want to support him and his future art, leave a donation for downloading these video wallpapers, or buy another video wallpaper from this website, or order a signed print of the \"Sve Mir\" from him. Thank you!";
+
   global.WALLPAPERS_DATA = {
     collections: [
       { id: 'waves',   label: 'waves',   disabled: false },
@@ -18,6 +20,7 @@
       { id: 'urban',        label: 'urban',        disabled: false },
       { id: 'alien-puddle', label: 'alien puddle', disabled: false },
       { id: 'bubbles',      label: 'bubbles',      disabled: false },
+      { id: 'sve-mir',      label: 'SVE MIR',      disabled: false },
     ],
     items: [
       // Waves — listed first
@@ -258,6 +261,19 @@
         videoFull: full('bb04'),
         desc: 'Oil bubbles in the water create mesmerizing lighting effects. The shot from "Incipience" movie.'
       },
+
+      { id: 'sv01', collection: 'sve-mir', title: 'Svemir I', price: '0 €', freeDownload: true,
+        video: prv('sv01'), videoFull: full('sv01'), desc: SVE_MIR_DESC },
+      { id: 'sv02', collection: 'sve-mir', title: 'Svemir II', price: '0 €', freeDownload: true,
+        video: prv('sv02'), videoFull: full('sv02'), desc: SVE_MIR_DESC },
+      { id: 'sv03', collection: 'sve-mir', title: 'Stars I', price: '0 €', freeDownload: true,
+        video: prv('sv03'), videoFull: full('sv03'), desc: SVE_MIR_DESC },
+      { id: 'sv04', collection: 'sve-mir', title: 'Stars II', price: '0 €', freeDownload: true,
+        video: prv('sv04'), videoFull: full('sv04'), desc: SVE_MIR_DESC },
+      { id: 'sv05', collection: 'sve-mir', title: 'Silence', price: '0 €', freeDownload: true,
+        video: prv('sv05'), videoFull: full('sv05'), desc: SVE_MIR_DESC },
+      { id: 'sv06', collection: 'sve-mir', title: 'Svemir III', price: '0 €', freeDownload: true,
+        video: prv('sv06'), videoFull: full('sv06'), desc: SVE_MIR_DESC },
     ]
   };
 })(window);

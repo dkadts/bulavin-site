@@ -31,7 +31,8 @@
     'solaris':      'data/collection-preview/solaris.jpg',
     'urban':        'data/collection-preview/urban.jpg',
     'alien-puddle': 'data/collection-preview/alien-puddle.jpg',
-    'bubbles':      'data/collection-preview/bubbles.jpg'
+    'bubbles':      'data/collection-preview/bubbles.jpg',
+    'sve-mir':      'data/collection-preview/sve-mir.jpg'
   };
 
   var FRAMES_BASE = 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/frames/';
@@ -65,6 +66,7 @@
   }
   function priceMarkupFor(itemId) {
     var base = itemBasePrice(itemId);
+    if (base === 0) return 'Free';
     var cart = window.CART;
     var cartHas    = cart && cart.count() > 0;
     var thisInCart = cart && cart.has(itemId);
@@ -152,6 +154,7 @@
     var name = document.createElement('span');
     name.className   = 'wp-detail-nav__name';
     name.textContent = col.label;
+    if (col.id === 'sve-mir') name.style.textTransform = 'uppercase';
     imgWrap.appendChild(name);
 
     card.appendChild(imgWrap);
@@ -314,7 +317,7 @@
           '<span class="wp-card__price" data-id="' + item.id + '">' + priceMarkupFor(item.id) + '</span>' +
         '</div>' +
         '<div class="wp-card__row">' +
-          '<span class="wp-card__coll">collection: ' + item.collection + '</span>' +
+          '<span class="wp-card__coll">collection: ' + (item.freeDownload ? '<span style="text-transform:uppercase">SVE MIR</span>' : item.collection) + '</span>' +
           (item.badge ? '<span class="wp-badge">' + item.badge + '</span>' : '') +
         '</div>';
 

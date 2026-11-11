@@ -17,12 +17,11 @@
  */
 
 const {
-  PRICES,
   TITLES,
   MIN_ORDER_EUR,
   DOWNLOAD_TTL_SECONDS,
   r2Path,
-  computeTotal,
+  checkoutPricing,
 } = require('./catalog');
 const { buildReceiptEmail, nowUTC } = require('./receipt');
 
@@ -105,20 +104,13 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST')    return res.status(405).json({ error: 'Method not allowed' });
 
   try {
-    const { paypalOrderId, itemIds, buyerEmail: buyerEmailInput } = req.body || {};
-
-    // 1. Валидация входа
+    const { paypalOrderId, itemIds, buyerEmail: buyerEmailInput, donations, donationAmount } = req.body || {};
     if (typeof paypalOrderId !== 'string' || paypalOrderId.length < 5) {
       return res.status(400).json({ error: 'Invalid paypalOrderId' });
     }
-    if (!Array.isArray(itemIds) || itemIds.length === 0) {
-      return res.status(400).json({ error: 'itemIds required' });
-    }
-    for (const id of itemIds) {
-      if (typeof id !== 'string' || !PRICES[id]) {
-        return res.status(400).json({ error: `Unknown item: ${id}` });
-      }
-    }
+    const pricing = checkoutPricing(itemIds, donations, donationAmount);
+    if (!pricing) return res.status(400).json({ error: 'Invalid cart items or donation' });
+    const { donation } = pricing;
 
     // Email от клиента (опционально) — валидируем формат перед использованием
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -133,8 +125,8 @@ module.exports = async function handler(req, res) {
     }
 
     // 2. Сумма — discount: first item BASE, extras EXTRA (see catalog.computeTotal)
-    const expectedTotal = computeTotal(itemIds);
-    if (expectedTotal < MIN_ORDER_EUR) {
+    const expectedTotal = pricing.total;
+    if (!donation && expectedTotal < MIN_ORDER_EUR) {
       return res.status(400).json({ error: `Below minimum order (${MIN_ORDER_EUR} €)` });
     }
 
@@ -142,7 +134,7 @@ module.exports = async function handler(req, res) {
     const token = await getPayPalToken();
     const order = await fetchPayPalOrder(paypalOrderId, token);
 
-    if (order.status !== 'COMPLETED' && order.status !== 'APPROVED') {
+    if (order.status !== 'COMPLETED' && (donation || order.status !== 'APPROVED')) {
       return res.status(400).json({ error: `PayPal order status: ${order.status}` });
     }
 
@@ -150,12 +142,20 @@ module.exports = async function handler(req, res) {
     if (!pu || !pu.amount) {
       return res.status(400).json({ error: 'PayPal order missing amount' });
     }
-    const paidAmount = parseFloat(pu.amount.value);
-    const paidCurrency = pu.amount.currency_code;
+    if (!donation && String(pu.custom_id || '').startsWith('wallpaper-donation:')) {
+      return res.status(400).json({ error: 'Donation checkout required' });
+    }
+    const donationCapture = pu.payments?.captures?.[0];
+    if (donation && (pu.custom_id !== pricing.customId || donationCapture?.status !== 'COMPLETED')) {
+      return res.status(400).json({ error: 'Donation capture mismatch' });
+    }
+    const amount = donation ? donationCapture.amount : pu.amount;
+    const paidAmount = Number(amount?.value);
+    const paidCurrency = amount?.currency_code;
     if (paidCurrency !== 'EUR') {
       return res.status(400).json({ error: `Currency mismatch: ${paidCurrency}` });
     }
-    if (Math.abs(paidAmount - expectedTotal) > 0.01) {
+    if (!Number.isFinite(paidAmount) || (donation ? paidAmount !== expectedTotal : Math.abs(paidAmount - expectedTotal) > 0.01)) {
       return res.status(400).json({ error: 'Amount mismatch' });
     }
 

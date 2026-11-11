@@ -21,7 +21,7 @@
  */
 
 const {
-  PRICES, TITLES, DOWNLOAD_TTL_SECONDS, r2Path,
+  PRICES, TITLES, DOWNLOAD_TTL_SECONDS, r2Path, isFreeWallpaper,
 } = require('./catalog');
 const { buildReceiptEmail, nowUTC } = require('./receipt');
 
@@ -79,7 +79,7 @@ module.exports = async function handler(req, res) {
     // Merge original items + optional bonus items (dedupe)
     const items = Array.from(new Set([...(order.items || []), ...(Array.isArray(bonusItemIds) ? bonusItemIds : [])]));
     for (const id of items) {
-      if (!PRICES[id]) return res.status(400).json({ error: `Item '${id}' not in catalog` });
+      if (!Object.hasOwn(PRICES, id) && !isFreeWallpaper(id)) return res.status(400).json({ error: `Item '${id}' not in catalog` });
     }
 
     const buyerEmail = (overrideEmail && overrideEmail.trim()) || order.buyer_email;

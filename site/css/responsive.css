@@ -1079,7 +1079,8 @@ body.is-menu-open { overflow: hidden; }
   .pmod__title { font-size: 22px !important; }
   .pmod__price { font-size: 20px !important; margin-left: 8px !important; }
   .pmod__divider { margin: 0 0 20px !important; border-width: 1px !important; }
-  .pmod__desc-label { font-size: 12px !important; margin: 0 0 8px !important; letter-spacing: 0.05em; }
+  .pmod__desc-label, .pmod__donation-label { font-size: 12px !important; letter-spacing: 0.05em; }
+  .pmod__desc-label { margin: 0 0 8px !important; }
   .pmod__desc-text {
     font-size: 15px !important;
     line-height: 1.6 !important;
@@ -1092,6 +1093,9 @@ body.is-menu-open { overflow: hidden; }
   }
   /* Accordion panels под tabs */
   .pmod__acc { margin-bottom: 20px !important; }
+  .pmod__info-col:has(.pmod__donation:not([hidden])) .pmod__acc {
+    margin-bottom: calc(20px - var(--space-md)) !important;
+  }
   .pmod__acc-panel {
     font-size: 15px !important;
     line-height: 1.5 !important;
@@ -1111,6 +1115,15 @@ body.is-menu-open { overflow: hidden; }
     border-width: 1px !important;
     font-size: 14px !important;
     min-height: 48px;
+  }
+  .pmod__donation-field {
+    --donation-inset: 20px;
+    --donation-radius: 16px;
+    --donation-border: 1px;
+  }
+  .pmod__donation-value { font-size: 14px; }
+  .pmod__donation .pmod__donation-select {
+    padding-inline: var(--donation-inset) calc(var(--donation-inset) + var(--space-md)) !important;
   }
   /* Sticky :hover на iOS/Android — кнопка залипает в чёрном после тапа.
      Возвращаем в белый когда НЕ добавлен в корзину, независимо от hover. */

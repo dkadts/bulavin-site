@@ -512,6 +512,7 @@
     /* Pick 2 random items per collection, shuffle */
     var byCol = {};
     wData.items.forEach(function (item) {
+      if (item.freeDownload) return;
       if (!byCol[item.collection]) byCol[item.collection] = [];
       byCol[item.collection].push(item);
     });
