@@ -385,6 +385,8 @@
   margin: 0 0 1.875vw;
 }
 
+.psmod__download[hidden] { display: none; }
+
 /* WhatsApp / Telegram buttons — mp-pill base style (outlined, transparent bg) */
 .psmod__social-btn {
   display: inline-flex;
@@ -717,6 +719,17 @@
   height: 29vw;
 }
 
+/* Keep the entire SVE MIR preview visible at its native proportions. */
+.ps-sections .ps-photo[data-id="sve-mir-print"] .ps-photo__img-wrap {
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.ps-sections .ps-photo[data-id="sve-mir-print"] .ps-photo__img {
+  position: static;
+  height: auto;
+  transform: none;
+}
 /* Etudes special: keep original proportion (52vw) for its mixed-ratio compositions */
 .ps-sections .ps-collection[data-id="etudes"] .ps-row--h-v .ps-photo__img-wrap,
 .ps-sections .ps-collection[data-id="etudes"] .ps-row--v-h .ps-photo__img-wrap {

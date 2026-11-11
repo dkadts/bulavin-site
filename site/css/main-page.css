@@ -170,6 +170,11 @@ body.home {
   transform: scale(1.08);        /* fallback in case JS hasn't run yet */
 }
 
+.mp-hero__slide.mp-hero__slide--banner img {
+  object-position: right center;
+  transform: none !important; /* Keep the banner text inside the frame on mobile, too. */
+}
+
 
 /* ─────────────────────────────────────────────────────
    BLOCK 2 — WALLPAPER VIDEOS

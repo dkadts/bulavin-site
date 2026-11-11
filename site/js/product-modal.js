@@ -40,6 +40,7 @@
   var freeDownload = document.getElementById('pmodFreeDownload');
   var paidDelivery = document.getElementById('pmodPaidDelivery');
   var freeDelivery = document.getElementById('pmodFreeDelivery');
+  var androidNote = document.getElementById('pmodAndroidNote');
 
   // ── Description read-more toggle ──
   if (descToggle && descEl) {
@@ -647,6 +648,7 @@
 
       if (freeActions) {
         freeActions.hidden = !item.freeDownload;
+        if (androidNote) androidNote.hidden = !item.freeDownload;
         paidDelivery.hidden = !!item.freeDownload;
         freeDelivery.hidden = !item.freeDownload;
         freeDownload.checked = false;

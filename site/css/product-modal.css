@@ -446,6 +446,19 @@
   accent-color: var(--ink);
 }
 
+.pmod__android-note {
+  margin: 0 0 1.875vw;
+  font-family: var(--font-ui);
+  font-size: 0.75vw;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.pmod__android-note a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 /* ── Add to cart — mp-pill style ── */
 .pmod__add-to-cart {
   display: flex;

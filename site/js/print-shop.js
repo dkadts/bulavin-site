@@ -57,7 +57,7 @@
   /* Overview order — swamps and russian-youth moved to positions 1-2 */
   var OVERVIEW_ORDER = [
     'swamps', 'russian-youth', 'northern-lights', 'etudes',
-    'puddle', 'belgrade', 'montenegro', 'nature-portraits', 'russian-north'
+    'puddle', 'belgrade', 'montenegro', 'nature-portraits', 'russian-north', 'sve-mir'
   ];
 
   /* Cover images keyed by collection id */
@@ -70,7 +70,8 @@
     'belgrade':         'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/bel_01_neon.webp',
     'montenegro':       'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/mn_01_wildfire.webp',
     'nature-portraits': 'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/portrait_01_witch.webp',
-    'russian-north':    'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/north_01_visitor.webp'
+    'russian-north':    'https://pub-9a90f315f4bf486f9d70082f9c37c59f.r2.dev/prints/north_01_visitor.webp',
+    'sve-mir':          R2_PRINTS + 'sve-mir.webp'
   };
 
   /* Build id → collection object map */
