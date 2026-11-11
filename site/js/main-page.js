@@ -374,6 +374,7 @@ var WallpaperPhone = (function () {
     { id: 'wr06', src: R2 + 'wr06-prv.mp4', poster: POSTER_BASE + '4.jpg',  name: 'Golden Waves VI',      col: 'waves',        badge: 'bestseller' },
     { id: 'wr03', src: R2 + 'wr03-prv.mp4', poster: POSTER_BASE + '5.jpg',  name: 'Neon Pink Waves III',  col: 'waves',        badge: 'special offer' },
     { id: 'sp01', src: R2 + 'sp01-prv.mp4', poster: POSTER_BASE + '6.jpg',  name: 'Aqua Sphere',          col: 'spheres',      badge: 'new' },
+    { id: 'sv02', src: R2 + 'sv02-prv.mp4', poster: 'data/wallpaper-posters/svemir-ii.jpg', name: 'Svemir II', col: 'sve-mir', badge: 'new' },
     { id: 'bb03', src: R2 + 'bb03-prv.mp4', poster: POSTER_BASE + '7.jpg',  name: 'Bubble II',            col: 'bubbles',      badge: 'bestseller' },
     { id: 'sl01', src: R2 + 'sl01-prv.mp4', poster: POSTER_BASE + '8.jpg',  name: 'Lava I',               col: 'solaris',      badge: 'new' },
     { id: 'bb01', src: R2 + 'bb01-prv.mp4', poster: POSTER_BASE + '9.jpg',  name: 'Air & Light',          col: 'bubbles',      badge: 'new' },
@@ -399,6 +400,7 @@ var WallpaperPhone = (function () {
   }
   function priceMarkupFor(itemId) {
     var base = itemBasePrice(itemId);
+    if (base === 0) return 'Free';
     var cart = window.CART;
     var cartHas    = cart && cart.count() > 0;
     var thisInCart = cart && cart.has(itemId);
