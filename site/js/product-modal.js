@@ -827,6 +827,7 @@
       var wasInCart = window.CART ? window.CART.has(item.id) : false;
       if (item.freeDownload && freeActions) {
         if (freeDownload.checked) {
+          window.YBAnalytics?.trackFreeWallpaperDownload(item.id);
           window.location.href = '/api/download-wallpaper?id=' + encodeURIComponent(item.id);
           return;
         }

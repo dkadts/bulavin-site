@@ -1,0 +1,47 @@
+.analytics-consent[hidden] {
+  display: none;
+}
+
+.analytics-consent {
+  position: fixed;
+  inset-inline: var(--space-md);
+  bottom: max(var(--space-md), env(safe-area-inset-bottom));
+  z-index: calc(var(--z-modal) + 1);
+  max-inline-size: 36rem;
+  margin-inline: auto;
+  padding: var(--space-md);
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  font: 1rem/1.4 var(--font-ui);
+}
+
+.analytics-consent p {
+  margin: 0 0 var(--space-sm);
+}
+
+.analytics-consent a,
+.analytics-settings {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.analytics-consent__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.analytics-consent button {
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.analytics-settings {
+  font: inherit;
+  cursor: pointer;
+}
