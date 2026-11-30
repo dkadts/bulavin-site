@@ -52,8 +52,25 @@
   }
 
   window.YBAnalytics = {
-    trackFreeWallpaperDownload: function (id) {
-      if (allowed) window.gtag('event', 'free_wallpaper_download', { wallpaper_id: id });
+    trackFreeWallpaperDownload: function (id, proceed) {
+      if (typeof proceed !== 'function') proceed = function () {};
+      if (!allowed) {
+        proceed();
+        return;
+      }
+      var finished = false;
+      function finish() {
+        if (finished) return;
+        finished = true;
+        window.clearTimeout(fallback);
+        proceed();
+      }
+      var fallback = window.setTimeout(finish, 400);
+      window.gtag('event', 'free_wallpaper_download', {
+        wallpaper_id: id,
+        event_callback: finish,
+        event_timeout: 400,
+      });
     },
   };
   applyPreference(preference);
